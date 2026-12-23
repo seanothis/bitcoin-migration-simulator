@@ -1,2 +1,17 @@
-# bitcoin-migration-simulator
-Private preview of the Bitcoin Migration Simulator for comparing wallet adoption, timing and migration costs.
+# Bitcoin Migration Simulator
+
+**Version 3.1 · Private review**
+
+[Open the simulator](https://congenial-halibut-wr465gwv5gq2v64q-8000.app.github.dev/) · [Start or resume the Codespace](https://congenial-halibut-wr465gwv5gq2v64q.github.dev/)
+
+Sign in as the GitHub account that owns this Codespace. If the preview is asleep, open the workspace link, wait for the connection to finish and reload the simulator. The preview uses private port 8000. GitHub Pages is disabled.
+
+For offline use, open [index.html](./index.html), select **Download raw file** and open the downloaded file in your browser. The simulator runs locally. No installation is required.
+
+## Review status
+
+This private preview contains the self-contained page from v3.1 with the original code and font notices. It is a scenario tool. Its results depend on assumed behaviour and timing. Fractional matches near sudden changes in recovery and some delayed wallet defaults have known issues.
+
+## Hosting
+
+The startup configuration copies only index.html to a temporary directory, listens on localhost and forwards the preview through GitHub Codespaces. Keep port 8000 private. To stop the workspace, use [Your codespaces](https://github.com/codespaces). A new workspace gets a different preview address. Remove these personal workspace links before a public release.
