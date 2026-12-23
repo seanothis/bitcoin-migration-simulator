@@ -1,6 +1,6 @@
 # Bitcoin Migration Simulator
 
-**Version 3.1 · Private review**
+**Version 3.2.1 · Private review**
 
 [Open the simulator](https://congenial-halibut-wr465gwv5gq2v64q-8000.app.github.dev/) · [Start or resume the Codespace](https://congenial-halibut-wr465gwv5gq2v64q.github.dev/)
 
@@ -10,7 +10,9 @@ For offline use, open [index.html](./index.html), select **Download raw file** a
 
 ## Review status
 
-This private preview contains the self-contained page from v3.1 with the original code and font notices. It is a scenario tool. Its results depend on assumed behaviour and timing. Fractional matches near sudden changes in recovery and some delayed wallet defaults have known issues.
+This private preview contains the self-contained v3.2.1 page with the original code and font notices. The results depend on the migration and wallet assumptions you choose. Use whole months for timing comparisons. Fractional dates are estimates.
+
+The page, copied summaries and JSON exports warn when using smaller time steps changes the outcome at the selected dates. CSV exports contain the numbers only. Saved v3.2 links remain compatible.
 
 ## Hosting
 
