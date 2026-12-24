@@ -8,6 +8,8 @@ Sign in as the GitHub account that owns this Codespace. If the preview is asleep
 
 For offline use, open [index.html](./index.html), select **Download raw file** and open the downloaded file in your browser. The simulator runs locally. No installation is required.
 
+[MODEL.md](MODEL.md) explains the evidence, assumptions and calculations behind the simulator. It includes a worked example through month 48 and a standalone calculation you can run without the simulator. The regression tests and source files it references are in the full v3.2.1 package.
+
 ## Review status
 
 This private preview contains the self-contained v3.2.1 page with the original code and font notices. The results depend on the migration and wallet assumptions you choose. Use whole months for timing comparisons. Fractional dates are estimates.
