@@ -1,0 +1,361 @@
+The version 3.2 audit's own scripts, run on version 3.2.2.
+== key-results.js
+Baseline W {"pool":18091141.17261675,"moved":15697378.096561134,"strong":15697378.096561134,"slow":475501.64715159906,"fast":2393763.0760556143,"feeBTC":97.33725314769308,"months":[54,54,50]}
+Baseline H {"pool":18091141.17261675,"moved":16296272.63957193,"strong":13455409.111799775,"slow":920850.6274999188,"fast":2586837.963420923,"feeBTC":103.32544338327281,"months":[48,132,48]}
+Baseline HX {"pool":18091141.17261675,"moved":16296272.63957193,"strong":14721952.877224917,"slow":669261.9666698722,"fast":2233753.792131366,"feeBTC":102.0521309849401,"months":[48,72,48]}
+Result H slow {"d":445348.98034831975,"w":28,"wLevel":[{"from":28.61039000095197,"to":28.61039000095197}],"h":null,"hLevel":[],"short":224993.2998786897}
+Result H fast {"d":193074.8873653086,"w":19,"wLevel":[{"from":19.324179231882336,"to":19.324179231882336}],"h":16,"hLevel":[{"from":16.502697085176035,"to":16.502697085176035}],"short":0}
+Result HX slow {"d":193760.3195182731,"w":23,"wLevel":[{"from":23.656599774420442,"to":23.656599774420442}],"h":7,"hLevel":[{"from":7.743895153406631,"to":7.743895153406631}],"short":0}
+Result HX fast {"d":-160009.28392424807,"w":16,"wLevel":[{"from":16.794620634933672,"to":16.794620634933672}],"h":19,"hLevel":[{"from":19.120611564033375,"to":19.120611564033375}],"short":0}
+Earlier wallet case s32-T-24-rK-18-interim-100-defStart-12 {"v31":600333.8726128694,"v32":0}
+Earlier wallet case s32-rK-18-interim-100-hold-0-covS-100-covO-100-accept-100-defStart-12 {"v31":545583.3520218737,"v32":0}
+Original jump {"fixed":18,"now":18,"lag":6,"T":24,"latest":18,"earliest":6,"whole":[{"from":6,"to":18}],"wholeTie":[],"wholeLevel":[],"level":[],"ok":[{"from":6,"to":18}],"tie":[],"jump":{"at":18,"before":109230.21008085087,"after":-417100.60017110966},"fixedIdle":false,"short":0,"best":6,"why":"some","simple":true}
+Equality AT the jump {"fixed":18,"now":18,"lag":6,"T":24,"latest":18,"earliest":6,"whole":[{"from":6,"to":18}],"wholeTie":[{"from":18,"to":18}],"wholeLevel":[{"from":18,"to":18}],"level":[{"from":18,"to":18}],"ok":[{"from":6,"to":18}],"tie":[{"from":17.942909719667995,"to":18}],"jump":{"at":18,"before":0,"after":-542568.034470221},"fixedIdle":false,"short":0,"best":6,"why":"some","simple":true}
+Monthly multiple crossings [{"from":17.132425737768777,"to":17.132425737768777},{"from":17.256406522888323,"to":17.256406522888323},{"from":18.09752327986959,"to":18.09752327986959},{"from":18.499325077669745,"to":18.499325077669745},{"from":19.061801738545284,"to":19.061801738545284},{"from":19.780596360537146,"to":19.780596360537146},{"from":20.0255129819683,"to":20.0255129819683}]
+Five sign changes at 64 steps [[20.657,315.43294],[20.659,-148.13742],[20.666,135.27343],[20.675,-340.51762],[20.685,64.1626],[20.689,-365.74153]]
+Whole months at 1 [21,22,23,24]
+Whole months at 16 [21,22,23,24]
+Whole months at 64 [21,22,23,24]
+Whole months at 256 [21,22,23,24]
+Rapid change, H fast at 1,16,64,256 [114031.16185614374,-105898.34774871357,-119536.56846166495,-122992.45911682677]
+H slow, H fast, HX slow, HX fast s32 [445348.98035,193074.88737,193760.31952,-160009.28392]
+H slow, H fast, HX slow, HX fast s32-rP-12 [409929.82993,814743.68872,256072.46594,598817.42368]
+H slow, H fast, HX slow, HX fast s32-rP-12-commit-m6 [409929.82993,-4801.96232,256072.46594,-220728.22736]
+H slow, H fast, HX slow, HX fast s32-backupPerm-0 [445348.98035,486905.76391,193760.31952,133821.59262]
+H slow, H fast, HX slow, HX fast s32-covO-0 [445348.98035,193074.88737,290525.18907,-24207.67958]
+H slow, H fast, HX slow, HX fast s32-block-3 [526306.34149,346065.6104,233767.51848,-64488.77449]
+H slow, H fast, HX slow, HX fast s32-block-3-order-shared [504844.31636,708507.83372,267898.68442,375973.9595]
+H slow, H fast, HX slow, HX fast s32-xW-2 [385926.79162,-106067.38085,134338.13079,-459151.55214]
+H slow, H fast, HX slow, HX fast s32-xH-2 [500820.96199,486496.99777,250650.62334,135403.326]
+H slow, H fast, HX slow, HX fast s32-hold-15 [485328.32103,421957.06952,206775.54883,31030.96654]
+H slow, H fast, HX slow, HX fast s32-hold-36 [401371.7056,-58695.51301,179443.56727,-370153.55944]
+H slow, H fast, HX slow, HX fast s32-rot-30 [106928.29018,-192865.4633,46521.85272,-373885.63356]
+Public permanent holders and 90% to 50% effect on only-usable-path BTC [80928.06426896321,32371.225707585283]
+Effective wallet conversion threshold {"why":"ok","level":[31.98920209200713],"tie":[{"from":23.70505842927324,"to":40.273345754741214}],"full":-410487.7985997512}
+Permanent holdout backup threshold {"at0":133821.59262405336,"at100":-192657.1590962815,"moves":true,"level":40.98937279038801,"tie":{"from":25.67444042908367,"to":56.30430515169234},"whole":{"W":{"from":0,"to":25},"tie":{"from":26,"to":56},"O":{"from":57,"to":100}}}
+exit 0
+== near.js
+64 steps/month [
+  { root: 20.65789172017423, residual: -0.0000035820994526147842 },
+  { root: 20.6626588573755, residual: 6.379559636116028e-8 },
+  { root: 20.67292937422928, residual: -0.0000023797620087862015 },
+  { root: 20.68341447842715, residual: 3.811437636613846e-7 },
+  { root: 20.68796697540267, residual: 5.755573511123657e-7 }
+]
+20.657 315.43294394994155
+20.659 -148.13741661445238
+20.666 135.27342720422894
+20.675 -340.5176215269603
+20.685 64.16260150680318
+20.689 -365.7415297413245
+256 steps/month [
+  { root: 20.687968422574777, residual: 4.752073436975479e-7 },
+  { root: 20.688593408248998, residual: -9.73232090473175e-8 },
+  { root: 20.691727772598533, residual: -0.0000010398216545581818 },
+  { root: 20.6937844908204, residual: -1.909211277961731e-8 },
+  { root: 20.69548711936266, residual: 0.0000010309740900993347 },
+  { root: 20.698976192204718, residual: -5.052424967288971e-8 },
+  { root: 20.699246462896262, residual: 2.130400389432907e-7 }
+]
+exit 0
+== wallet.js
+PASS future default invariance and identity {
+  pre: 15172,
+  cells: 561364,
+  maxBTC: 2.4028122425079346e-7,
+  maxOther: 0.0000019073486328125,
+  back: 21880,
+  par: 13420,
+  fee: 53680
+}
+Backup language sensitivity { rP: 12, rot: 30, later: 0, backup: 0, backupPerm: 0, backupPub: 0 } {
+  early: 1338887.2765233836,
+  gain: 66463.18243237316,
+  perm: 387975.9877583202,
+  safe: 0,
+  unbacked: 3259254.527914386,
+  allBare: 3259254.5279143853,
+  sensitive: true
+}
+Backup language sensitivity {
+  rP: 12,
+  rot: 30,
+  later: 0,
+  backup: 50,
+  backupPerm: 50,
+  backupPub: 50
+} {
+  early: 1338887.2765233836,
+  gain: 66463.18243237316,
+  perm: 387975.9877583202,
+  safe: 947620.295548425,
+  unbacked: 2265839.3110026973,
+  allBare: 3259254.5279143853,
+  sensitive: true
+}
+Backup language sensitivity {
+  rP: 12,
+  rot: 30,
+  later: 0,
+  backup: 100,
+  backupPerm: 100,
+  backupPub: 100
+} {
+  early: 1338887.2765233836,
+  gain: 66463.18243237316,
+  perm: 387975.9877583202,
+  safe: 1895240.59109685,
+  unbacked: 1272424.0940910103,
+  allBare: 3259254.5279143853,
+  sensitive: true
+}
+Backup language sensitivity { bL: 0, minBand: 5, backupPerm: 0 } {
+  early: 0,
+  gain: 0,
+  perm: 120179.86919949664,
+  safe: 646055.1175440934,
+  unbacked: 239548.0513722389,
+  allBare: 1045748.3232285127,
+  sensitive: false
+}
+Backup language sensitivity { bL: 0, minBand: 5, backupPerm: 100 } {
+  early: 0,
+  gain: 0,
+  perm: 120179.86919949664,
+  safe: 766234.9867435901,
+  unbacked: 89577.8079840301,
+  allBare: 1045748.3232285127,
+  sensitive: false
+}
+Shared exposure rate with paid hiding 10 whole months [ { from: 7, to: 12 } ] HX @12 minus W @18 -868.7616731910384
+Shared exposure rate with paid hiding 50 whole months [ { from: 8, to: 10 } ] HX @12 minus W @18 5969.74004216399
+exit 0
+== accounting.js
+V1 control W V1, V2, V3.2 [fast, slow] [ 3616553.2387165413, 723310.6477433081 ] [ 3616553.3480491033, 723310.6696098207 ] [ 3616553.228825126, 723310.6457650253 ] V3.2 milestone months [ 51, 51 ]
+V1 control H V1, V2, V3.2 [fast, slow] [ 3708260.510413511, 1181847.0062281592 ] [ 3708260.6218625307, 1181847.0386769492 ] [ 3708260.4962691786, 1181846.9829852807 ] V3.2 milestone months [ 42, null ]
+V1 control HX V1, V2, V3.2 [fast, slow] [ 3194699.788910477, 815017.9194402783 ] [ 3194699.8885073466, 815017.9434232465 ] [ 3194699.7985824924, 815017.9132090765 ] V3.2 milestone months [ 42, 62 ]
+V1 control D V1, V2, V3.2 [fast, slow] [ 4346976.76285718, 1256791.9832544464 ] [ 4346976.895770467, 1256792.018777591 ] [ 4346976.760114723, 1256791.9647404596 ] V3.2 milestone months [ 45, null ]
+V2 released W [ 479281.8937839315, 2396409.4689196576 ]
+V2 released H [ 924382.0482484138, 2587868.902288701 ]
+V2 released HX [ 673010.0276376923, 2235948.073433692 ]
+V2 gaps [ 10.54833984375, 1.31103515625, 5.62060546875, -1.20849609375 ]
+V3.2 DoubleStone -6 {
+  fixed: 12,
+  now: 18,
+  lag: 6,
+  T: 48,
+  latest: 14,
+  earliest: 6,
+  whole: [ { from: 6, to: 14 } ],
+  wholeTie: [ { from: 14, to: 14 } ],
+  wholeLevel: [],
+  level: [ { from: 14.120782786901358, to: 14.120782786901358 } ],
+  ok: [ { from: 6, to: 14.120782786901358 } ],
+  tie: [ { from: 13.632256344434346, to: 14.592236611363411 } ],
+  jump: null,
+  fixedIdle: false,
+  short: 0,
+  best: 6,
+  why: 'some',
+  simple: true
+}
+V3.2 active/idle {
+  fixed: 18,
+  now: 6,
+  lag: 6,
+  T: 18,
+  latest: 18,
+  earliest: 6,
+  whole: [ { from: 6, to: 18 } ],
+  wholeTie: [ { from: 18, to: 18 } ],
+  wholeLevel: [ { from: 18, to: 18 } ],
+  level: [ { from: 18, to: 18 } ],
+  ok: [ { from: 6, to: 18 } ],
+  tie: [ { from: 17.8084677663337, to: 18 } ],
+  jump: null,
+  fixedIdle: true,
+  short: 0,
+  best: 6,
+  why: 'always',
+  simple: true
+}
+V3.2 no exact match, inside tie band {
+  fixed: 18,
+  now: 6,
+  lag: 6,
+  T: 84,
+  latest: null,
+  earliest: null,
+  whole: [],
+  wholeTie: [ { from: 6, to: 9 } ],
+  wholeLevel: [],
+  level: [],
+  ok: [],
+  tie: [ { from: 6, to: 9.809447768067152 } ],
+  jump: null,
+  fixedIdle: false,
+  short: 28988.701477072784,
+  best: 6,
+  why: 'never',
+  simple: false
+} {
+  w: 537524.2451281049,
+  x: 508535.54365103215,
+  d: -28988.701477072784,
+  lead: 'tie'
+}
+Long milestones and ceilings [
+  { month: 2358, why: 'beyond', top: 0.975 },
+  { month: 1458, why: 'beyond', top: 0.975 }
+] [
+  { lo: 0.8928138853733499, hi: 0.8928138853733499 },
+  { lo: 0.8155254825212056, hi: 0.8155254825212056 }
+]
+Infeasible holdouts false effective 0.019999999999999997
+V3.2 perfect defaults, tight space [moved outputs, strong BTC] [ [ 21888000, 17124671.740997277 ], [ 21888000, 16900789.07568721 ] ]
+Independent seeded stress pass, 240 draws, feasible settings, runs, monthly records 234 1170 141570
+exit 0
+== summary-check.js
+s32-T-20-half-1-hold-75-temp-100-come-1 {
+  seen: true,
+  warning: "Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.",
+  clipboardSameSummary: true,
+  warnedInCopy: true,
+  warnedInSummary: true
+}
+Full warning in copy? true Full warning in JSON summary? true
+Against plain Hashstone, fast break: Waystone: 114k less. This depends on the time step: with 16 steps a month it's Hashstone 106k less. Latest Waystone start that matches: month 18. Level at about month 18.0. No whole month is within 50k BTC. Latest Hashstone start that matches: month 17. Level at about month 18.0. No whole month is within 50k BTC.
+s32-T-24-hold-0-bareX-0-backup-100-use-6 {
+  seen: false,
+  warning: '',
+  clipboardSameSummary: true,
+  warnedInCopy: false,
+  warnedInSummary: false
+}
+latest, earliest, whole, wholeTie and wholeLevel are whole months, calculated directly. level, ok and tie are estimates between them. jump marks a date after which the result changes at once: before and after are BTC by which the moving design leaves less. If the two are equal at that date, wholeLevel lists it. If not, the result can pass zero there without being level. depends_on_time_step is true when 16 steps a month give a different answer at the chosen dates. Other start dates are not checked that way. estimates_too_fine is true when the level points between whole months should not be used. Against Hashstone with strict defaults, fast break: Exactly equal. Latest Waystone start that matches: month 18. Exactly level in month 18. Within 50k BTC in month 18. Latest Hashstone start that matches: month 18. Exactly level in month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps straight to 543k BTC more. Within 50k BTC in month 18.
+Level months [ { from: 18, to: 18 } ]
+exit 0
+== edge-browser.js
+Code s32-T-24-hold-0-bareX-0-backup-100-use-6
+Headline If k1 breaks slowly in Dec 2028: Waystone leaves exactly the same at risk as plain Hashstone, and Waystone leaves exactly the same at risk as Hashstone with strict defaults. If it breaks fast: Waystone leaves exactly the same at risk as plain Hashstone, and Waystone leaves exactly the same at risk as Hashstone with strict defaults.
+Structured dates {"whole":[{"from":6,"to":18}],"level":[{"from":18,"to":18}],"wholeLevel":[{"from":18,"to":18}],"jump":{"at":18,"before":0,"after":-542568.034470221},"tie":[{"from":18,"to":18}]}
+Summary [
+  "Against Hashstone with strict defaults, fast break: Exactly equal. Latest Waystone start that matches: month 18. Exactly level in month 18. Within 50k BTC in month 18. Latest Hashstone start that matches: month 18. Exactly level in month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps straight to 543k BTC more. Within 50k BTC in month 18."
+]
+Code s32-minBand-5-bL-0
+Headline If k1 breaks slowly in Dec 2030: Waystone leaves exactly the same at risk as plain Hashstone, and Waystone leaves exactly the same at risk as Hashstone with strict defaults. If it breaks fast: Waystone leaves exactly the same at risk as plain Hashstone, and Waystone leaves exactly the same at risk as Hashstone with strict defaults.
+{
+  permB: 120179.86919949664,
+  earlyB: 0,
+  gainB: 0,
+  safeB: 754216.9998236404,
+  bareB: 1045748.3232285127,
+  unbacked: 104574.83232285082,
+  dates: {
+    act: 12,
+    strong: 18,
+    bare: 18,
+    first: 18,
+    lag: 6,
+    def: Infinity,
+    commit: 18,
+    use: 18
+  }
+}
+UI 120k BTC of permanent holdouts is on bare k1 with a hidden key. With the other settings as they are, their backup rate doesn't change the at-risk figures.
+Code s32-rP-12-later-0-rot-30-backup-0-backupPub-0-backupPerm-0
+Headline If k1 breaks slowly in Dec 2030: Waystone leaves 117k BTC less at risk than plain Hashstone, and 75k BTC less than Hashstone with strict defaults. If it breaks fast: Waystone leaves 2.45M BTC less at risk than plain Hashstone, and 1.57M BTC less than Hashstone with strict defaults.
+{
+  permB: 387975.9877583202,
+  earlyB: 1338887.2765233836,
+  gainB: 66463.18243237316,
+  safeB: 0,
+  bareB: 3259254.5279143853,
+  unbacked: 3259254.527914386,
+  dates: {
+    act: 12,
+    strong: 24,
+    bare: 18,
+    first: 18,
+    lag: 6,
+    def: Infinity,
+    commit: 24,
+    use: 24
+  }
+}
+UI 1.34M BTC of Hashstone's bare k1 was created before wallets could add a backup path. 66k BTC of that has been spent again since then, to hide a public key, so it could have one now. The rest can't. At the rates you set, none of the 3.26M BTC on bare k1 has a usable backup.
+Code s32-T-20-half-1-hold-75-temp-100-come-1
+Headline If k1 breaks slowly in Aug 2028: Waystone leaves 398k BTC less at risk than plain Hashstone, and 188k BTC less than Hashstone with strict defaults. If it breaks fast: Waystone leaves 114k BTC less at risk than plain Hashstone, and Hashstone with strict defaults leaves 181k BTC less at risk than Waystone.
+Visible warning Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.
+In JSON summary? true [
+  'Waystone vs Hashstone: Bitcoin migration simulator, version 3.2.2',
+  'If k1 breaks slowly in Aug 2028: Waystone leaves 398k BTC less at risk than plain Hashstone, and 188k BTC less than Hashstone with strict defaults. If it breaks fast: Waystone leaves 114k BTC less at risk than plain Hashstone, and Hashstone with strict defaults leaves 181k BTC less at risk than Waystone.',
+  "Warning: Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.",
+  'Months are when the first wallets are ready. Whole months are calculated directly. Dates with a decimal are estimates between them.',
+  'Against plain Hashstone, slow break: Waystone: 398k less. Latest Waystone start that matches: month 18. Level at about month 18.5. No whole month is within 50k BTC. Latest Hashstone start that matches: month 16. Level at about month 17.0. Within 50k BTC in month 17.',
+  "Against plain Hashstone, fast break: Waystone: 114k less. This depends on the time step: with 16 steps a month it's Hashstone 106k less. Latest Waystone start that matches: month 18. Level at about month 18.0. No whole month is within 50k BTC. Latest Hashstone start that matches: month 17. Level at about month 18.0. No whole month is within 50k BTC.",
+  'Against Hashstone with strict defaults, slow break: Waystone: 188k less. Latest Waystone start that matches: month 18. Level at about month 18.3. No whole month is within 50k BTC. Latest Hashstone start that matches: month 17. Level at about month 17.6. No whole month is within 50k BTC.',
+  'Against Hashstone with strict defaults, fast break: Hashstone: 181k less. Latest Waystone start that matches: month 17. Level at about month 17.9. No whole month is within 50k BTC. Latest Hashstone start that matches: month 18. Level at about month 18.1. No whole month is within 50k BTC.',
+  'Waystone: 90% on new addresses month 22, 90% with no bare-k1 path month 22',
+  'Hashstone: 90% on new addresses month 22, 90% with no bare-k1 path month 100',
+  'Hashstone + strict defaults: 90% on new addresses month 22, 90% with no bare-k1 path month 33',
+  'DoubleStone: 90% on new addresses month 22, 90% with no bare-k1 path month 100',
+  'DoubleStone + strict defaults: 90% on new addresses month 22, 90% with no bare-k1 path month 33'
+]
+H fast differences [
+  114031.16185614374,
+  -105898.34774871357,
+  -119536.56846166495,
+  -122992.45911682677
+]
+Code s32-T-24-block-3-rot-30-order-shared
+Headline If k1 breaks slowly in Dec 2028: Waystone leaves 59k BTC less at risk than plain Hashstone, and Waystone is too close to call against Hashstone with strict defaults. If it breaks fast: Waystone leaves 104k BTC less at risk than plain Hashstone, and 57k BTC less than Hashstone with strict defaults.
+Structured dates {"whole":[{"from":21,"to":24}],"level":[{"from":17.132425737768777,"to":17.132425737768777},{"from":17.256406522888323,"to":17.256406522888323},{"from":18.09752327986959,"to":18.09752327986959},{"from":18.499325077669745,"to":18.499325077669745},{"from":19.061801738545284,"to":19.061801738545284},{"from":19.780596360537146,"to":19.780596360537146},{"from":20.0255129819683,"to":20.0255129819683}],"wholeLevel":[],"jump":null,"tie":[{"from":17,"to":24}]}
+Summary [
+  'Against Hashstone with strict defaults, slow break: Too close to call. Latest Waystone start that matches: any month. It leaves no more at risk whenever it starts. Within 50k BTC in months 10 to 20. Latest Hashstone start that matches: months 21 to 24. Only then. Starting sooner is worse. Estimates between whole months cross level 7 times from month 17.1 to 20.0. Monthly steps are too coarse to trust that, so use the whole months. Within 50k BTC in months 17 to 24.'
+]
+Code s32-T-24-use-6
+Headline If k1 breaks slowly in Dec 2028: Waystone leaves 199k BTC less at risk than plain Hashstone, and 83k BTC less than Hashstone with strict defaults. If it breaks fast: Waystone leaves 54k BTC less at risk than plain Hashstone, and Hashstone with strict defaults leaves 109k BTC less at risk than Waystone.
+Structured dates {"whole":[{"from":6,"to":18}],"level":[],"wholeLevel":[],"jump":{"at":18,"before":109230.21008085087,"after":-417100.60017110966},"tie":[]}
+Summary [
+  "Against Hashstone with strict defaults, fast break: Hashstone: 109k less. Latest Waystone start that matches: month 17. Level at about month 17.9. No whole month is within 50k BTC. Latest Hashstone start that matches: month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps from 109k BTC less to 417k BTC more and is never level."
+]
+exit 0
+== verify-browser.js
+This script expects version '3.2' by name. This run uses a copy with '3.2' changed to '3.2.2' in that one check and nothing else.
+Chromium 158.0.8127.107
+0 Starting point s32-fee-0-riv-HX-brk-fast reopened exactly
+1 10/30/60 preferences s32-bL-10-bM-30-bS-60-fee-2p1-riv-HX-brk-fast reopened exactly
+2 Key exposure by coin size s32-fee-7p77-expMode-size-riv-HX-brk-fast reopened exactly
+3 No coins left out as never moving s32-dorm-0-fee-150p5-riv-HX-brk-fast reopened exactly
+4 Few holdouts s32-hold-5-fee-5000-riv-HX-brk-fast reopened exactly
+5 Many holdouts s32-hold-60-fee-0-riv-HX-brk-fast reopened exactly
+6 Permanent holdouts have no backup s32-backupPerm-0-fee-2p1-riv-HX-brk-fast reopened exactly
+7 Hidden-key backups at 50% s32-backup-50-backupPerm-50-fee-7p77-riv-HX-brk-fast reopened exactly
+8 Stronger-key wallets come 6 months later s32-rP-12-fee-150p5-riv-HX-brk-fast reopened exactly
+9 The same, but early bare k1 includes a backup s32-rP-12-commit-m6-fee-5000-riv-HX-brk-fast reopened exactly
+10 Early backups, and half take the first wallet s32-rP-12-interim-50-commit-m6-fee-0-riv-HX-brk-fast reopened exactly
+11 Bare-k1 wallets come 12 months later s32-rK-18-fee-2p1-riv-HX-brk-fast reopened exactly
+12 The same, but nobody waits s32-rK-18-interim-100-fee-7p77-riv-HX-brk-fast reopened exactly
+13 Waystone wallets take 6 months longer s32-xW-6-fee-150p5-riv-HX-brk-fast reopened exactly
+14 Hashstone wallets take 6 months longer s32-xH-6-fee-5000-riv-HX-brk-fast reopened exactly
+15 Defaults cover single-signer wallets only s32-covO-0-fee-0-riv-HX-brk-fast reopened exactly
+16 Owners hide public keys s32-rot-30-fee-2p1-riv-HX-brk-fast reopened exactly
+17 Very little block space s32-block-3-fee-7p77-riv-HX-brk-fast reopened exactly
+18 The same, but everyone shares it s32-block-3-fee-150p5-order-shared-riv-HX-brk-fast reopened exactly
+19 Two-year timeline s32-T-24-rP-0-rK-0-half-3p6123599479677746-fee-5000-riv-HX-brk-fast reopened exactly
+20 Everything favours Waystone s32-xW-m6-bL-40-bM-40-bS-40-hold-5-temp-100-later-0-covS-40-covO-10-accept-60-backup-50-backupPerm-50-fee-0-riv-HX-brk-fast reopened exactly
+21 Everything favours Hashstone s32-xW-6-bL-10-bM-10-bS-10-hold-60-temp-0-later-25-covS-95-covO-90-accept-95-backup-100-backupPerm-100-fee-2p1-riv-HX-brk-fast reopened exactly
+{
+  rows: 13310,
+  fields: 319440,
+  feeCells: 13310,
+  roundtripMismatches: 0
+}
+Probe { T: 24, use: 6 } Against Hashstone with strict defaults, fast break: Hashstone: 109k less. Latest Waystone start that matches: month 17. Level at about month 17.9. No whole month is within 50k BTC. Latest Hashstone start that matches: month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps from 109k BTC less to 417k BTC more and is never level. Against plain Hashstone, Waystone leaves less at every setting. From 93%, the two are within 50k BTC, which is too close to call.Against Hashstone with strict defaults, the two are level at about 9%. Up to 45%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.
+Probe { T: 36, use: 18 } Against Hashstone with strict defaults, fast break: Hashstone: 172k less. Latest Waystone start that matches: month 17. Level at about month 17.5. No whole month is within 50k BTC. Latest Hashstone start that matches: month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps from 172k BTC less to 833k BTC more and is never level. Against plain Hashstone, Waystone leaves less at every setting.Against Hashstone with strict defaults, the two are level at about 27%. From 9% to 44%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.
+Probe { T: 24, rP: 18 } Against Hashstone with strict defaults, fast break: Exactly equal. Latest Waystone start that matches: any month. It leaves no more at risk whenever it starts. Within 50k BTC in month 24. Latest Hashstone start that matches: any month. Waystone hasn't started by month 24. 134k BTC of permanent holdouts is on bare k1 with a hidden key. Nobody can spend through a backup by month 24, so this setting makes no difference here.
+Probe { hold: 25, backupPerm: 41 } Against Hashstone with strict defaults, fast break: Too close to call. Latest Waystone start that matches: month 17. Level at about month 18.0. Within 50k BTC in month 18. Latest Hashstone start that matches: month 18. Level at about month 18.0. Within 50k BTC in month 18. Against plain Hashstone, Waystone leaves less at every setting.Against Hashstone with strict defaults, the two are level at about 41%. From 26% to 56%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.
+Probe { rK: 18, interim: 100 } Against Hashstone with strict defaults, fast break: Hashstone: 241k less. Latest Waystone start that matches: month 16. Level at about month 16.1. Within 50k BTC in month 16. Latest Hashstone start that matches: month 19. Level at about month 19.6. No whole month is within 50k BTC. Against plain Hashstone, the two are level at about 53%. From 35% to 70%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.Against Hashstone with strict defaults, the two are level at about 1%. Up to 19%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.
+Errors [] HTTP requests []
+exit 0

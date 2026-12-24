@@ -1,16 +1,18 @@
 # How the Bitcoin Migration Simulator works
 
-**Version 3.2.1 · Model reference · December 2026**
+**Version 3.2.2 · Model reference · December 2026**
 
 If Bitcoin allows a new address to be spent with secp256k1 alone, how much faster would owners need to migrate for the extra uptake to outweigh the remaining reliance on that key?
 
 The simulator follows the same starting bitcoin under different rules. It tracks **how much BTC moves to new addresses**, **how much loses its last standalone secp256k1 spending path**, and **how much remains exposed under a chosen scenario**. These measures can move in different directions.
 
-The model is deterministic. A date for a hypothetical failure of secp256k1 is an input. The model assigns no probability to that event, to adoption rates or to losses. All results below use the v3.2.1 starting settings unless a change is specified.
+The model is deterministic. A date for a hypothetical failure of secp256k1 is an input. The model assigns no probability to that event, to adoption rates or to losses. All results below use the v3.2.2 starting settings, which are the same as in v3.2 and v3.2.1, unless a change is specified. Results use monthly steps unless they say otherwise.
 
 In the [worked example](#worked-example), Hashstone with strict wallet defaults moves about 599,000 BTC more than Waystone by month 48. It also leaves about 975,000 BTC more with a standalone secp256k1 path. Which policy leaves less BTC exposed depends on how exposure is defined and what share of BTC has a usable backup.
 
-[Policy choices](#policy-choices) · [Evidence and assumptions](#evidence-and-assumptions) · [Worked example](#worked-example) · [Monthly calculation](#monthly-calculation) · [Timing and sensitivity](#timing-and-sensitivity) · [Reproduction](#reproduction)
+In a fast break, the result can go either way. It turns largely on how many owners who prefer bare k1 would refuse every Waystone-compatible option, and on their backups. Neither has been measured. See [refusal sensitivity](#refusal-sensitivity).
+
+[Policy choices](#policy-choices) · [Evidence and assumptions](#evidence-and-assumptions) · [Worked example](#worked-example) · [Monthly calculation](#monthly-calculation) · [Timing and sensitivity](#timing-and-sensitivity) · [Refusal sensitivity](#refusal-sensitivity) · [Reproduction](#reproduction)
 
 ## Policy choices
 
@@ -23,7 +25,7 @@ In the [worked example](#worked-example), Hashstone with strict wallet defaults 
 | `HX` | Hashstone with strict wallet defaults | Same permission as H. Participating wallets offer k1 + P-521 first. Eligible owners can decline. |
 | `D`, `DX` | DoubleStone, without or with strict defaults | Illustrates separate address types with visible rules. The model can vary the effect of a public label and the activation date. |
 
-These are the behaviours v3.2.1 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
+These are the behaviours v3.2.2 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
 
 ### What counts as exposure?
 
@@ -252,6 +254,58 @@ These are hypothetical trajectories even beyond the selected event date. The cod
 - **Sensitivity ranges.** The chart varies one setting at a time over up to five distinct points per hand-chosen range. The headline range excludes the event month. Range widths influence the ranking. The bars have no statistical confidence interpretation.
 - **Different thresholds.** `holdoutBackups()` varies permanent-holdout backup coverage. `reachNeeded()` varies effective take-up of wallet defaults among flexible users. The starting fast comparison reaches equality at about 41% for the former and 32% for the latter. They refer to different populations.
 
+### Refusal sensitivity
+
+**Refusal** is the share of bare-k1-preferring BTC whose owners initially refuse every Waystone-compatible option (`hold`). The starting setting is 25%, and half of that BTC can reconsider. Both figures are illustrative assumptions. No public survey of either was found.
+
+This table changes refusal alone, one whole percentage at a time. It uses the simulator's normal monthly steps.
+
+| Refusal, fast break in month 48 | Strict defaults | Plain Hashstone |
+|---|---:|---:|
+| Waystone leaves less exposed | 0% to 14% | 0% to 31% |
+| Practical tie, 50,000 BTC or less | 15% to 19% | 32% to 35% |
+| Hashstone leaves less exposed | 20% to 100% | 36% to 100% |
+| Mathematically equal | 16.6% | 33.4% |
+
+So at the starting settings, a number nobody has measured decides who leads in a fast break. **In a slow break, Waystone leaves less exposed at every refusal share from 0% to 100%**, against both forms of Hashstone and at both step sizes below.
+
+**Numerical resolution.** Finer steps change two of these classifications. Both sit at the edge of the tie band, so treat 14% and 31% as borderline. No other whole percentage changes. The points of mathematical equality move by about 0.3 percentage points at most.
+
+| Result that depends on the time step | 1 step a month | 256 steps a month |
+|---|---:|---:|
+| Strict defaults, 14% refusal | Waystone by 50,135 BTC | Tie, 47,363 BTC |
+| Plain Hashstone, 31% refusal | Waystone by 55,746 BTC | Tie, 48,914 BTC |
+| Strict defaults, equality | 16.6% | 16.5% |
+| Plain Hashstone, equality | 33.4% | 33.1% |
+
+**Linked and fixed holdouts.** The two modes describe the same thing in different units. The code turns a fixed holdout share into a refusal share by dividing it by the share of the pool that prefers bare k1. Holdouts of 5% of the pool mean 25% refusal when 20% prefer bare k1, but 12.5% when 40% do.
+
+| Prefer bare k1 | Holdout mode | Refusal | Strict defaults, fast break |
+|---:|---|---:|---:|
+| 20% | Linked, 25% | 25% | Hashstone by 160,009 BTC |
+| 20% | Fixed, 5% of the pool | 25% | Hashstone by 160,009 BTC |
+| 40% | Linked, 25% | 25% | Hashstone by 320,019 BTC |
+| 40% | Fixed, 5% of the pool | 12.5% | Waystone by 157,582 BTC |
+| 40% | Linked, 12.5% | 12.5% | Waystone by 157,582 BTC |
+
+In linked mode, raising the bare-k1 preference makes each gap bigger in proportion. It doesn't change which design leaves less exposed, as long as block space isn't short. In fixed mode it also lowers refusal, and that is what reverses the result.
+
+**No backup for permanent holdouts.** Set `backupPerm` to 0% and leave the other backup rates at 90%. In a fast break, Waystone then leaves 133,822 BTC less exposed than strict defaults and 486,906 less than plain Hashstone. At 256 steps a month those are 129,974 and 480,742. At the starting 90%, strict defaults leave 160,009 less than Waystone.
+
+**Break-even refusal and backups.** This table sets `backup`, `backupPub` and `backupPerm` to the same rate. It shows the refusal share at which the two designs are mathematically equal in a fast break, at 256 steps a month, with the simulator's monthly figure in brackets. Below it Waystone leaves less exposed. Above it Hashstone does.
+
+| Usable backups, all owners | Strict defaults | Plain Hashstone | Strict ÷ plain |
+|---:|---:|---:|---:|
+| 90% | 16.5% (16.6%) | 33.1% (33.4%) | 0.50 |
+| 50% | 50.1% (50.5%) | 75.4% (76.0%) | 0.66 |
+| 40% | 63.4% (63.8%) | 86.7% (87.3%) | 0.73 |
+
+At 90% coverage, strict defaults roughly halve the break-even refusal share. At 40% they lower it by only about a quarter. So how much defaults help depends heavily on backups. At 20% coverage, neither form of Hashstone reaches equality, even if every owner who prefers bare k1 refuses. `backupPub` is included for consistency and doesn't affect the fast score. No backup rate affects the slow score.
+
+These tables show which assumptions decide the result. They are not evidence of what owners will do. The question for wallet developers is: of the users who would choose bare k1, how many would stay on old addresses rather than use any Waystone-compatible option, and how many of those would keep a working backup?
+
+`node tests/refusal.js` prints all four tables from the model.
+
 ### Assumptions worth challenging
 
 Change only the listed values from the starting settings. The entries show **HX minus W** in the fast scenario. Each pair isolates a policy question.
@@ -267,9 +321,9 @@ The first pair shows why wallet readiness and recovery capability should be esti
 
 ## Reproduction
 
-**In the browser**, reset the page and export JSON for settings, timing intervals and warnings. The CSV contains months 0–120 for all five options. Its values are rounded and it carries no warnings. For current bare BTC without a usable backup, subtract `old_address_btc` from `k1_only_usable_way_btc`. The column `bare_k1_created_before_backups_btc` records creation history. It can include outputs subsequently re-spent. Saved v3.2 and v3.2.1 settings use the prefix `s32`.
+**In the browser**, reset the page and export JSON for settings, timing intervals and warnings. The CSV contains months 0–120 for all five options. Its values are rounded and it carries no warnings. For current bare BTC without a usable backup, subtract `old_address_btc` from `k1_only_usable_way_btc`. The column `bare_k1_created_before_backups_btc` records creation history. It can include outputs subsequently re-spent. Settings saved in v3.2, v3.2.1 or v3.2.2 use the prefix `s32` and give the same numbers in all three.
 
-**With the full source package**, run the following from its root using Node.js 20 or newer. The first command prints the four signed differences and latest qualifying dates above. The other commands run the regression suite and its optional Python 3 cross-check.
+**With the full source package**, run the following from its root using Node.js 20 or newer. The first command prints the four signed differences and latest qualifying dates above. The second prints the refusal tables. The other commands run the regression suite and its optional Python 3 cross-check.
 
 ```sh
 node - <<'JS'
@@ -283,6 +337,7 @@ for (const option of ['H', 'HX']) {
   }
 }
 JS
+node tests/refusal.js
 node tests/run.js
 node tests/run.js --python
 ```
@@ -337,7 +392,7 @@ The offline `index.html` contains the complete running simulator. To follow the 
 | `state.js` | Allowed ranges, 22 named scenarios, saved-link encoding, sensitivity ranges and `timeStep` |
 | `ui.js` | Presentation, sensitivity sweeps, costs, address labels, CSV and JSON |
 | `data/inputs.json` | Input provenance, blocks, units, transformations and reuse notes |
-| `checks.js`, `tests/` | In-page checks, regression cases, browser tests and the independent Python implementation |
+| `checks.js`, `tests/` | In-page checks, regression cases, browser tests, the refusal tables and the independent Python implementation |
 | `shell.html`, `build.py` | Page template and assembly of the offline `index.html` |
 
-The Python implementation checks a subset of BTC balances and timing cases under the same assumptions. Its scope excludes congestion, paid hiding, size-specific exposure, fees, DoubleStone and multiple crossings within one month. Agreement checks arithmetic. Evidence about production wallet support, user choices and recovery practices must come from outside the simulator.
+The Python implementation checks a subset of BTC balances and timing cases under the same assumptions. It uses monthly steps only. Its scope excludes congestion, paid hiding, size-specific exposure, size cutoffs, fixed holdouts, output counts, fees, milestones, DoubleStone and multiple crossings within one month. Agreement checks arithmetic. Evidence about production wallet support, user choices and recovery practices must come from outside the simulator.

@@ -1,0 +1,161 @@
+
+1. Earlier versions are preserved and still reproduce
+  pass  Version 1 gives its eight published totals
+  pass  Version 2 passes its own 16 tests
+  pass  Version 3 still gives its four published gaps
+  pass  Version 3.2 with version 1 settings gives the same eight totals  [within 1 BTC, because of the 0.42 BTC data correction]
+  pass  Version 3.2 equals version 3 wherever no rule changed  [11 configurations, 5 options, 132 months, largest difference 1.2e-7 BTC or outputs]
+  pass  Version 3.1 still gives its four published differences
+  pass  Version 3.2 equals version 3.1 in every named scenario  [22 scenarios, 5 options, 132 months, largest difference 2.2e-8 BTC or outputs]
+  pass  The model's code is the version 3.2 code: only comments differ  [17,395 characters compared]
+  pass  Every balance and every date is identical to version 3.2, to the last digit  [559,825 values in 25 scenarios]
+  pass  The headline results are unchanged  [445,349, 193,075, 193,760 and -160,009 BTC; Waystone months 28, 19, 23, 16; Hashstone none, 16, 7, 19]
+
+2. The checks that also run in the page
+  pass  Source data adds up to the satoshi
+  pass  In every size band, exposed and hidden coins can both have a possible average size
+  pass  Six separately calculated groups add up to every bitcoin and every output
+  pass  Nothing is negative, and at-risk BTC never exceeds BTC that k1 alone can spend
+  pass  Block space is never overspent
+  pass  Nothing moves before activation, whatever the wallet settings
+  pass  Defaults never convert anyone before stronger-key wallets exist
+  pass  Owners who want stronger keys wait for them under every option
+  pass  Same final policy, same result: nobody waits for a wallet they wouldn't use
+  pass  A coin created without a backup path never gains one while it stays put
+  pass  A backup that was added early only counts once it can be spent
+  pass  A strict default changes nothing before it's offered
+  pass  Same final policy, same result, even when the default comes late
+  pass  Every matching date found is exact, in both directions
+  pass  Two separate matching dates are both reported
+  pass  A sudden change in the result is not reported as a match or a tie
+  pass  Two level points inside one month are both found
+  pass  Identical policies match on exactly the same month
+  pass  A target met exactly counts in that month
+  pass  A target exactly at the ceiling is approached, not reached
+  pass  Very slow upgrades are found late, not called "never"
+  pass  "Never" is backed by an upper limit that includes everyone still waiting
+  pass  Under Waystone, moving and losing the bare-k1 path happen in the same month
+  pass  DoubleStone equals Hashstone when it starts together and its label persuades nobody
+  pass  With one public-key rate everywhere and nobody hiding keys, that rate can't move the slow-break match
+  pass  Perfect defaults can still do worse than Waystone when block space is short
+  pass  A fixed holdout group stays the same size when bare-k1 preference changes
+  pass  Hiding public keys takes block space and applies to old addresses and bare k1 alike
+  pass  Every named scenario survives being saved and reopened, to the last digit
+
+3. Defects found in the version 2 review stay fixed
+  pass  DoubleStone's own date offset is counted once
+  pass  A wallet offset can't move coins before activation
+  pass  One design active and the other not is reported as such
+  pass  A gap inside the tie band is called a tie
+  pass  A two-month delay to stronger-key wallets reverses the plain fast result when both designs wait  [Waystone only -106,067; shared 134,137 if early bare k1 includes a backup, 441,581 BTC if it doesn't]
+  pass  Late milestones and ceilings match the review
+  pass  Willing BTC uses one fixed group
+  pass  The public-key rate follows the census
+  pass  Nothing is created and upgraded in the same month
+
+4. Counterexamples from the version 3 review: timing
+  pass  The three balances in the double-crossing case  [100,101, -94,934, 407,697 BTC with Hashstone in month 6, 12, 18]
+  pass  Both crossings are reported, wherever Hashstone is set  [9.617 and 13.366]
+  pass  Zero bare-k1 preference matches on month 18 exactly, not 17
+  pass  Both activated today, identical policies: month 6 exactly in both directions
+  pass  Before anything moves, and with no bare k1, every level of defaults is equal
+  pass  With no holdouts, full conversion is level
+  pass  No exact match but a practical tie: both are reported  [28,989 BTC apart at best, within the tie band to month 9.81]
+  pass  50% and 75% are reached in months 27 and 36
+  pass  Default conversion needed, with its tie range  [fast 31.99%, or 23.71 to 40.27%; slow never, a tie from 91.93%; 85.06% with hidden-key backups at 50%]
+  pass  The starting dates match the review's own search
+
+5. Counterexamples from the version 3 review: wallets and backups
+  pass  No recovery credit before stronger-key wallets exist  [version 3 credited 965,635 BTC]
+  pass  That credit returns only if early backups can be both added and spent
+  pass  Six-month shared delay, both treatments of early backups  [without 814,744 and 598,817, with -4,802 and -220,728 BTC]
+  pass  Everyone on the strict default: a late bare-k1 wallet makes no difference  [version 3 left 545,583 BTC behind]
+  pass  Permanent holdouts' backups are separate, and can reverse the strict fast result  [133,822 BTC with none, -160,009 at 90%]
+  pass  When blocks are full, a shared delay can cost Waystone more than its own delay, but only if early bare k1 includes a backup  [months to spare: 35.91 with no delay, 29.91 with its own, 27.57 shared with early backups, 36.07 shared without]
+
+6. Counterexamples from the version 3 review: exposure, space and costs
+  pass  Shared block space also applies to hiding keys  [282,387 shared, 435,682 largest first]
+  pass  Owners who hid a key keep that benefit when they move to bare k1  [plain fast -192,865 BTC]
+  pass  Size mode can't put all of a band's BTC in only part of its outputs  [version 3 gave 100% of BTC but 77.68% of outputs]
+  pass  At 3% block space, who goes first changes the strict fast result
+  pass  Costs at the starting settings  [97.34, 103.33, 102.05 BTC at 2 sat/vB]
+
+7. Saved scenarios
+  pass  A setting between slider steps keeps every digit
+  pass  Fees and the selected view are part of the saved state
+  pass  Every named scenario gives identical results after reopening  [22 scenarios]
+  pass  So do 300 random scenarios with unrounded settings
+  pass  Links use only letters, digits and hyphens
+  pass  Links from version 3.2 still open, with the same settings
+  pass  Links from versions 3 and 3.1 are recognised, not misread
+  pass  The two-year scenario reaches 90% under Hashstone in month 24, and 86% under Waystone
+
+8. Numerical method
+  pass  Sixteen steps a month move the starting dates by less than 0.07 months  [largest shift 0.0613]
+  pass  Settings too fast for monthly steps are flagged  [gap 114,031 BTC monthly, -105,898 at 16 steps]
+  pass  The shortcut that reads every start date from one run is exact
+
+9. Counterexamples from the version 3.1 review
+  pass  The review's own eight checks pass, with its file unchanged
+  pass  A backup that comes too late makes the result jump, with no match and no tie  [-109,230 at month 18, 417,101 just after; version 3.1 called this exactly level]
+  pass  Both level points inside month 18 are found, as in the review  [7 in all: 17.132, 17.256, 18.098, 18.499, 19.062, 19.781, 20.026]
+  pass  Whole months are the answer there: only 21 to 24
+  pass  Whole months 21 to 24 qualify, and no others, at 1, 16, 64 and 256 steps a month  [all 19 whole months tested at each]
+  pass  Finer steps don't give one level point: at 64 there are at least five near month 20.7  [315, -148, 135, -341, 64, -366 BTC between months 20.657 and 20.689]
+  pass  Monthly estimates inside a month can be far from finer ones  [at 18.25, -10,625 BTC with monthly steps and 29,982 with 64]
+  pass  A default that isn't out yet no longer delays anyone  [version 3.1 put Hashstone with strict defaults 600,334 BTC behind]
+  pass  Identical policies give identical results when the default comes late  [version 3.1 left 545,583 BTC behind]
+  pass  Coins created before backups and coins with no backup now are different amounts  [1,338,887 created before, 66,463 of that backed up since, 1,272,424 with none]
+  pass  The CSV column says which of the two it is
+  pass  Permanent holdouts' backups: level at 41%, and a tie from 26% to 56%  [exactly 40.989%, tie 25.674 to 56.304%]
+  pass  All 101 whole percentages agree with a separate formula and a full run
+  pass  Holdouts on bare k1 are counted even when no backup can be used yet
+  pass  A small lead with no defaults at all is still called a tie
+  pass  Defaults can change when people move, so the page doesn't say they never do
+  pass  On 30 random settings, the solver agrees with a direct run at every eighth of a month  [34,096 dates; 206 level points, largest gap at one 9.8e-5 BTC]
+
+10. Reporting: findings from the version 3.2 review
+  pass  The time-step warning names the comparison it affects, and only that one  [plain fast: 114,031 BTC monthly, -105,898 at 16 steps]
+  pass  No named scenario triggers it  [22 scenarios, 4 comparisons each]
+  pass  A jump can start from an exactly level month  [level in month 18, then 542,568 BTC apart]
+  pass  Coins spent again after backups arrive are not counted as backed up  [66,463 BTC could have one; with no coverage, all 3,259,255 on bare k1 still has none]
+  pass  A backup setting can have no effect without coins being early
+  pass  Permanent holdouts' rate also covers their public keys  [32,371 BTC on the only-usable-way measure]
+  pass  With paid key hiding and little block space, the public-key rate can move the slow-break date  [month 12 at 10% public, month 10 at 50%, both inside the tie band; no change without hiding]
+  pass  Withdrawn wording is gone from the page and README
+
+11. Refusal, backups and MODEL.md
+  pass  Settings, ranges, sweeps and named scenarios are identical to version 3.2.1  [START, RANGE, WHOLE, MODES, VIEW, SC, TR, CODE]
+  pass  Coins spent again are reported however small the amount  [216.78 BTC in the review's scenario; the browser test checks the sentence]
+  pass  The refusal tables in MODEL.md are what the model gives  [4 tables]
+  pass  Two classifications depend on the time step: strict defaults at 14% and plain at 31%  [1 steps: 50,135 and 55,746; 16 steps: 47,527 and 49,318; 64 steps: 47,396 and 48,995; 256 steps: 47,363 and 48,914]
+  pass  No other whole percentage changes at 256 steps  [strict W 0-13, tie 14-19, HX 20-100; plain W 0-30, tie 31-35, H 36-100]
+  pass  In a slow break Waystone leaves less at every refusal share, at 1 and 256 steps  [smallest gap 95,725 BTC]
+  pass  Fixed holdouts are exactly linked holdouts at the matching refusal share  [40 random settings, uneven preferences and full blocks included, largest difference 1.9e-9 BTC]
+  pass  With linked holdouts, preference scales every gap and changes no sign  [5% to 60% preference]
+  pass  Permanent holdouts with no backup: Waystone leaves less against both  [133,822, 486,906, 129,974, 480,742]
+  pass  Break-even refusal at 90%, 50% and 40% backups  [16.5, 33.1, 50.1, 75.4, 63.4, 86.7%; none at 20% backups]
+  pass  Public-key backups change neither risk score, and no backup rate changes the slow one
+  pass  Both code examples in MODEL.md run and print what it says
+  pass  The worked example, pool, fees and sensitivity figures in MODEL.md match the model  [29 entries]
+  pass  Every file names the same version  [3.2.2]
+  pass  Every file named in MODEL.md and README.md is in the package  [20 names]
+  pass  Every link inside MODEL.md goes somewhere
+
+12. Independent Python version, 20 configurations
+  pass  Balances agree  [420 balances, largest difference 7.8 satoshis]
+  pass  Every whole-month result agrees  [5,920 start dates in 160 comparisons, largest difference 0.0005 BTC, with the same months matching and tying]
+  pass  Level points agree, including how many there are  [167 dates, largest difference 0.0005 months, and 18 comparisons where neither finds one]
+  pass  Python refuses what it doesn't cover  [DoubleStone, blocks that could fill up, and settings it doesn't have]
+
+13. The package
+  pass  The reversal table in README.md is what the model gives
+  pass  index.html contains exactly the code tested here
+  pass  index.html includes the full code licence and both font licences
+  pass  index.html loads nothing from the network
+  pass  The model uses exactly the pinned inputs
+  pass  Shares of outputs by size follow from the pinned counts
+
+131 of 131 passed
+exit 0
+Live Python output is byte-identical to the saved file

@@ -1,0 +1,15 @@
+300 settings, 1,554,528 dates tested, 50,904 of them whole months, 130 jumps
+2117 level points, largest gap at one 2.2e-4 BTC
+2 disagreements, 0 of them in a whole month
+{"setting":82,"option":"H","moves":"O","kind":"slow","test":"match","month":6.71875,"btcFromTheLimit":709}
+{"setting":82,"option":"HX","moves":"O","kind":"slow","test":"match","month":6.71875,"btcFromTheLimit":709}
+exit 0
+120 settings, 1,180,348 dates tested, 19,384 of them whole months, 54 jumps
+859 level points, largest gap at one 3.1e-4 BTC
+5 disagreements, 0 of them in a whole month
+{"setting":30,"option":"H","moves":"O","kind":"slow","test":"tie","month":7.140625,"btcFromTheLimit":1431}
+{"setting":30,"option":"H","moves":"O","kind":"slow","test":"tie","month":7.15625,"btcFromTheLimit":3134}
+{"setting":30,"option":"H","moves":"O","kind":"slow","test":"tie","month":7.171875,"btcFromTheLimit":2312}
+{"setting":30,"option":"H","moves":"O","kind":"slow","test":"tie","month":7.1875,"btcFromTheLimit":1490}
+{"setting":30,"option":"H","moves":"O","kind":"slow","test":"tie","month":7.203125,"btcFromTheLimit":667}
+exit 0

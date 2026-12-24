@@ -1,0 +1,68 @@
+Named scenarios, saved and reopened
+  pass  Starting point
+  pass  10/30/60 preferences
+  pass  Key exposure by coin size
+  pass  No coins left out as never moving
+  pass  Few holdouts
+  pass  Many holdouts
+  pass  Permanent holdouts have no backup
+  pass  Hidden-key backups at 50%
+  pass  Stronger-key wallets come 6 months later
+  pass  The same, but early bare k1 includes a backup
+  pass  Early backups, and half take the first wallet
+  pass  Bare-k1 wallets come 12 months later
+  pass  The same, but nobody waits
+  pass  Waystone wallets take 6 months longer
+  pass  Hashstone wallets take 6 months longer
+  pass  Defaults cover single-signer wallets only
+  pass  Owners hide public keys
+  pass  Very little block space
+  pass  The same, but everyone shares it
+  pass  Two-year timeline  [half-life 3.6123599479677746, fee 15.299999999999999]
+  pass  Everything favours Waystone
+  pass  Everything favours Hashstone
+Pages, state and counterexamples
+  pass  Reset clears the link, the fee and the view
+  pass  Changing the fee changes the saved file
+  pass  The fee survives a reload
+  pass  Break in month 12: no winner claimed  [In a slow break, defaults make no difference on these dates: the two are equal. In a fast break, defaults make no difference on these dates: the two are equal.]
+  pass  No bare k1: month 18, not 17
+  pass  A backup that comes too late: month 18, a jump, no level point and no tie  [Latest Hashstone start that matches Waystone in month 18 Month 18 Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps from 109k BTC less to 417k BTC more and is never level.]
+  pass  Crossings inside one month: whole months lead, and the estimates are marked as unreliable  [Latest Hashstone start that matches Waystone in month 18 Months 21 to 24 Only then. Starting sooner is worse. Estimates between whole months cross level 7 times from month 17.1 to 20.0. Monthly steps are too coarse to trust that, so use the whole months. Within 50k BTC in months 17 to 24.]
+  pass  A default that isn't out yet changes nothing
+  pass  Holdout backups: 41% shown with its tie range  [Against plain Hashstone, Waystone leaves less at every setting. Against Hashstone with strict defaults, the two are level at about 41%. From 26% to 56%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.]
+  pass  The 90% backup rate is marked as unverified
+  pass  The overlap statement follows the settings  [In the first chart the two Hashstone lines are up to 996k BTC apart, because wallet dates or block space make defaults change when people move.]
+  pass  Holdouts with no usable backup yet are still counted  [134k BTC of permanent holdouts is on bare k1 with a hidden key. Nobody can spend through a backup by month 24, so this setting makes no difference here.]
+  pass  Early coins spent again since are described as able to have a backup  [1.34M BTC of Hashstone's bare k1 was created before wallets could add a backup path. 66k BTC of that has been spent again since then, to hide a public key, so it could have one now. The rest can't. At the rates you set, 1.27M of the 3.26M BTC on bare k1 has no usable backup.]
+  pass  A lead at 0% that is inside the tie band says so  [In a slow break, even 100% leaves Hashstone 21k BTC higher, though it's within 50k BTC from 93%. In a fast break, Hashstone leaves less even at 0%, though it's within 50k BTC up to 3%.]
+  pass  The CSV column has its new name
+  pass  Two crossings: the same answer wherever Hashstone is set  [Latest Hashstone start that matches Waystone in month 18 Months 10 to 13 Only then. Starting sooner or later is worse. Level at about months 9.6 and 13.4. Within 50k BTC in months 9 to 10 and 13 to 14.]
+  pass  No exact match still shows the tie range  [Latest Waystone start that matches Hashstone in month 18 None Waystone leaves at least 29k BTC more at risk, even if it activates today. Within 50k BTC in months 6 to 9.]
+  pass  Settings too fast for monthly steps show a warning
+  pass  and the starting point doesn't
+  pass  An impossible holdout size isn't exported as if it were used
+Reporting: the version 3.2 review
+  pass  The time-step warning is on the page, in the copied summary and in the JSON file, word for word  [Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.]
+  pass  Only the affected comparison is marked
+  pass  No warning at the starting point
+  pass  Estimates too fine for monthly steps are marked in the JSON file
+  pass  A jump from exact equality is reported as level  [Latest Hashstone start that matches Waystone in month 18 Month 18 Exactly level in month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps straight to 543k BTC more. Within 50k BTC in month 18.]
+  pass  With no backup coverage, nothing is called backed up  [1.34M BTC of Hashstone's bare k1 was created before wallets could add a backup path. 66k BTC of that has been spent again since then, to hide a public key, so it could have one now. The rest can't. At the rates you set, none of the 3.26M BTC on bare k1 has a usable backup.]
+  pass  An amount under 500 BTC is not reported as none  [1.33M BTC of Hashstone's bare k1 was created before wallets could add a backup path. 217 BTC of that has been spent again since then, to hide a public key, so it could have one now. The rest can't. At the rates you set, 1.35M of the 1.50M BTC on bare k1 has no usable backup.]
+  pass  and none is still reported as none  [1.33M BTC of Hashstone's bare k1 was created before wallets could add a backup path. None of it has been spent again since then, so it has none. At the rates you set, 1.35M of the 1.50M BTC on bare k1 has no usable backup.]
+  pass  No cause is given when it isn't certain  [120k BTC of permanent holdouts is on bare k1 with a hidden key. With the other settings as they are, their backup rate doesn't change the at-risk figures.]
+  pass  The public-key note says what it covers
+  pass  The slow-break statement has its condition
+  pass  The unsupported statement about a lab is gone
+  pass  An older link explains itself: #s3-100-1n-14-5
+  pass  An older link explains itself: #s31-T-24
+  pass  Live checks  [29 checks]
+  pass  60 random settings: no broken text
+  pass  No sideways scrolling at 1366 px
+  pass  No sideways scrolling at 390 px
+  pass  No sideways scrolling at 320 px
+  pass  No script errors and no network requests
+
+62 of 62 passed, 158.0.8127.107
+exit 0

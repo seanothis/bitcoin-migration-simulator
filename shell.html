@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waystone vs Hashstone: Bitcoin migration simulator</title>
+<meta name="claude:search" content="Version 3.2.2 of an interactive simulator comparing two draft Bitcoin signature upgrades, Waystone and Hashstone, with and without strict wallet defaults. Shows which leaves less bitcoin at risk if secp256k1 breaks, how start dates change that in both directions, milestones, migration costs and which assumptions move the answer. White journal-style page with line charts, a start-date map, a sensitivity chart, scenario tables, equations and sources.">
+<style>
+@@FONTS@@
+/* Journal article: white, ink, ultramarine lead; one colour per option everywhere; ink ramp for risk groups */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eeeef5);--soft:light-dark(#5a5b66,#a9abbd);--line:light-dark(#dcdde4,#2c2e40);--rule:light-dark(#c6c8d3,#3c3f55);--panel:light-dark(#f3f3f7,#171926);--way:light-dark(#1d2bd8,#6a80ff);--hash:light-dark(#d9480f,#e8692f);--str:light-dark(#a11d7a,#a6388f);--dbl:light-dark(#008f80,#2fae9c);
+--g1:light-dark(#d3d5e2,#34384f);--g2:light-dark(#a4a7bd,#5c617f);--g3:light-dark(#6a6d85,#9498b5);--g4:light-dark(#14110f,#eeeef5);--g5:repeating-linear-gradient(135deg,var(--g2) 0 2px,transparent 2px 6px);--g6:transparent}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:110px}
+pre.note{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-width:80ch;margin:18px 0 0;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(25px,3.2vw,36px)}h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}a{color:var(--way)}h2+p{margin-top:12px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.alt{background:var(--panel)}.in{max-width:1180px;margin:auto}
+.soft{color:var(--soft)}.sm{font-size:14px;line-height:1.5}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:var(--k)}.dot.ring{background:none;border:3px solid var(--k)}
+.ln{display:inline-block;width:20px;height:0;border-top:3px solid var(--k);margin-right:7px;vertical-align:middle}.sq{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-2px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--way);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;font-size:14px;color:var(--soft)}td small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
+.scroll{overflow-x:auto}
+summary{cursor:pointer;font-weight:500;padding:12px 0;min-height:44px}summary::marker{color:var(--soft)}
+.data summary{font-weight:400;font-size:14px;color:var(--soft)}.data td,.data th{padding:6px 14px 6px 0;font-size:14px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:10.5em;font-size:15px}.stack td::before{content:attr(data-l);float:inline-start;width:10em;margin-inline-start:-10.5em;color:var(--soft);font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:22px}.top p{margin-top:14px;font-size:17px}.top .sm{font-size:15px}
+#bar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px)}
+#bar .in{display:grid;grid-template-columns:1fr 1fr;gap:2px 32px;font-size:15px;line-height:1.4}#barT{grid-column:1/-1;opacity:.78;font-size:13px}
+#bar b{font-weight:600}
+@media(max-width:700px){#bar .in{grid-template-columns:1fr;font-size:14px}}
+</style>
+<header class="band top"><div class="in">
+<h1>Waystone vs Hashstone</h1>
+<p class="soft" style="margin-top:6px">Bitcoin migration simulator</p>
+<p>Two draft Bitcoin upgrades would let owners move to new addresses with stronger keys. Waystone rules out keys that secp256k1 (k1) alone can spend, called bare k1. Hashstone still allows them. The case for allowing them is that people may move sooner. The case against is that more bitcoin could stay easier to attack.</p>
+<p>Choose your own assumptions and see when each design leaves less bitcoin at risk. This page doesn't predict anything or recommend a proposal.</p>
+<p class="soft sm">Nic Carter's <a href="https://bitcoinmigration.pages.dev/">How long does Bitcoin have to migrate?</a> estimates how much time there may be. This page asks a different question: which design leaves less bitcoin at risk in that time, under assumptions you choose.</p>
+</div></header>
+<div id="bar" role="status" aria-live="polite"><div class="in"><div id="barT"></div><div id="vSlow"></div><div id="vFast"></div></div></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:44px;margin-top:26px}@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+.ctl{display:grid;gap:16px;align-content:start}
+.c label,.lab{display:flex;justify-content:space-between;gap:12px;font-weight:500;line-height:1.35}
+.c output{font-variant-numeric:tabular-nums;white-space:nowrap}.c small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink);margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:8px;overflow:hidden}.seg button{border:0;background:none;min-height:44px;padding:0 14px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--rule);background:none;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}.btn:hover{border-color:var(--ink)}
+#lead{font:500 clamp(21px,2.3vw,26px)/1.3 Spectral,Georgia,serif;max-width:34em}
+.hr{display:grid;grid-template-columns:1fr 1fr;gap:18px 32px;padding:22px 0;border-top:1px solid var(--rule)}.hr>div:first-child{grid-column:1/-1}.when{margin:14px 0 0;display:grid;gap:12px}.when dt{color:var(--soft);font-size:14px;line-height:1.4}.when dd{margin:2px 0 0}.when dd b{font-weight:600}.when small{display:block;font-size:14px;line-height:1.5}[data-range]{margin-top:12px}.warn{margin-top:12px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.hr .big{font:500 26px/1.2 Spectral,Georgia,serif;margin:3px 0 4px}
+#hs{margin-top:26px}@media(max-width:700px){.hr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="band" id="play"><div class="in">
+<h2>Which design leaves less bitcoin at risk?</h2>
+<div class="grid"><div>
+<p id="lead"></p>
+<p class="sm" style="margin-top:12px" id="start"></p>
+<p class="sm warn" id="step" role="status" hidden></p>
+<p class="sm" style="margin-top:16px"><b>At risk</b> isn't the same as stolen. In a <b>slow break</b> it means the k1 key is already public. In a <b>fast break</b> it also includes coins with a hidden key and no safe way to spend, because a payment could be attacked before it confirms. A design <b>starts</b> when its first wallets are ready. Changing a start date below moves its activation too.</p>
+<p class="soft sm" style="margin-top:12px">Whole months are calculated directly, so go by those. A date such as 28.6 is an estimate between them, because the model moves a month at a time.</p>
+<div id="hs"></div>
+</div><div class="ctl" id="cMain"></div></div>
+</div></section>
+
+<style>
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:36px}@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
+.ch{position:relative;margin-top:10px}.ch svg{display:block;width:100%;height:320px;touch-action:pan-y;cursor:pointer}#reg svg{height:400px;cursor:crosshair}
+svg text{fill:var(--soft);font:13px Inter,system-ui,sans-serif}
+.tip{position:absolute;z-index:2;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.55;box-shadow:0 6px 20px rgb(0 0 0/.14);white-space:nowrap;max-width:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-top:16px}.pick{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+</style>
+<section class="band alt"><div class="in">
+<h2>Both start dates at once</h2>
+<p>Delaying one design isn't the mirror image of bringing the other forward, because most coins move early on. The first chart covers every pair of whole months, and the ring marks yours.</p>
+<div class="pick"><div class="seg" role="group" aria-label="Compare Waystone with"><button data-r="H">Hashstone</button><button data-r="HX">Hashstone + strict defaults</button></div><div class="seg" role="group" aria-label="Break type"><button data-b="slow">Slow break</button><button data-b="fast">Fast break</button></div></div>
+<div class="duo" style="margin-top:20px;align-items:start"><div><h3>Who leaves less at risk, by start dates</h3><div class="ch" id="reg"><svg role="img" aria-label="Map of start dates showing which design leaves less bitcoin at risk. The table below gives the same data."></svg><div class="tip" hidden></div></div><div class="leg" id="leg4" style="margin-top:8px"></div><p class="soft sm" style="margin-top:8px">The dashed line is an equal start.</p><details class="data"><summary>Show as a table</summary><div class="scroll" id="d2"></div></details></div>
+<div><h3>Difference in BTC at risk, by when k1 breaks</h3><div class="ch" id="c3"><svg role="img" aria-label="Line chart of BTC at risk under Hashstone minus BTC at risk under Waystone, by the month k1 breaks. The table below gives the same data."></svg><div class="tip" hidden></div></div><div class="leg" id="leg3" style="margin-top:8px"></div><p class="sm" style="margin-top:10px">BTC, with your dates. Above zero, Waystone leaves less. Below zero, Hashstone does. Every number here depends on when k1 breaks, so don't quote one without its month.</p><details class="data"><summary>Show as a table</summary><div class="scroll" id="d3"></div></details></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Moving sooner, or losing the bare-k1 path sooner</h2>
+<p>These are two different races, and one design can win the first while the other wins the second.</p>
+<div class="leg" id="leg1"></div>
+<div class="duo" style="margin-top:14px"><div><h3>BTC moved to new addresses</h3><div class="ch" id="c1"><svg role="img" aria-label="Line chart of the share of starting BTC moved to new addresses by month. The table below gives the same data."></svg><div class="tip" hidden></div></div></div>
+<div><h3>BTC with no bare-k1 path</h3><div class="ch" id="c2"><svg role="img" aria-label="Line chart of the share of starting BTC with no bare-k1 path by month. The table below gives the same data."></svg><div class="tip" hidden></div></div></div></div>
+<p class="soft sm" style="margin-top:10px"><span id="overlap"></span> <span id="poolTxt"></span></p>
+<details class="data"><summary>Show as a table</summary><div class="scroll" id="d1"></div></details>
+<table class="stack" style="margin-top:22px"><thead><tr><th>Option</th><th><span data-tgt></span> on new addresses</th><th><span data-tgt></span> with no bare-k1 path</th><th><span data-tgt></span> of willing BTC moved</th><th>Moved by <span data-t></span></th><th>No bare-k1 path by <span data-t></span></th></tr></thead><tbody id="mile"></tbody></table>
+<p class="soft sm" style="margin-top:12px"><b>Willing BTC</b> is everyone who would ever move under that option. It's a different group for each one, so don't compare that column across rows. An output is one unspent coin. It isn't a person or a wallet.</p>
+<p class="soft sm" style="margin-top:8px" id="twin"></p>
+</div></section>
+
+<style>#meas .sum td{background:color-mix(in srgb,var(--ink) 5%,transparent)}#meas td:first-child,#meas th:first-child{padding-left:10px}
+.sb{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;font-size:15px}.sb div{display:flex;gap:2px;height:30px}.sb i{display:block;min-width:2px}.sb i:first-child{border-radius:4px 0 0 4px}.sb i:last-child{border-radius:0 4px 4px 0}@media(max-width:600px){.sb{grid-template-columns:minmax(0,1fr);gap:4px}}#led{min-width:640px}</style>
+<section class="band alt"><div class="in">
+<h2>Having a bare-k1 path isn't the same as being at risk</h2>
+<p>The first three rows follow from which keys people choose. The last three also depend on your assumptions about public keys and backups. Who leads can change with the row you pick.</p>
+<table class="stack" id="meas" style="margin-top:20px"></table>
+<p class="soft sm" style="margin-top:12px">If one public-key rate applies everywhere, nobody hides keys and every coin size counts, the slow-break row is just that rate times "k1 alone can spend it". Change any of those and the link disappears. A backup helps an owner whose key is hidden. It doesn't stop an attacker who already has a public k1 key. <span id="measTxt"></span></p>
+<details style="margin-top:14px"><summary>Where every bitcoin is, added up</summary>
+<div class="leg" id="leg5" style="margin-top:4px"></div><div id="stack" style="margin-top:8px"></div>
+<div class="scroll" style="margin-top:22px" tabindex="0" role="region" aria-label="Table of every bitcoin by group"><table id="led"></table></div>
+<p class="soft sm" style="margin-top:12px">The six groups never overlap and are calculated separately, so the total is a real check. Neither at-risk group is a prediction of losses.</p></details>
+</div></section>
+
+<style>
+#tor{margin-top:22px}
+.t{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.8fr) minmax(0,.85fr);gap:22px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.t .m{font-weight:500}.t .b{position:relative;height:22px}.t .b::before{content:"";position:absolute;left:var(--t0);width:var(--t1);top:-9px;bottom:-9px;background:color-mix(in srgb,var(--soft) 28%,transparent);border-inline:0}.t .b::after{content:"";position:absolute;left:50%;top:-9px;bottom:-9px;width:1px;background:var(--soft)}
+.t .b i{position:absolute;top:5px;height:12px;border-radius:2px;z-index:1}.t .b s{position:absolute;z-index:2;top:0;width:3px;height:22px;margin-left:-1.5px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.t.h{color:var(--soft);font-size:14px;padding-top:0}.t.h div:nth-child(2){display:flex;justify-content:space-between}.f{font-variant-numeric:tabular-nums}
+@media(max-width:680px){.t{grid-template-columns:minmax(0,1fr);gap:7px}.t.h div:nth-child(1),.t.h div:nth-child(3){display:none}}
+.lk{border:0;background:none;padding:0;text-align:left;color:var(--way);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
+</style>
+<section class="band"><div class="in">
+<h2>Which assumptions move the answer</h2>
+<p>Each bar changes one setting and leaves the rest where you put them. It shows how the difference in BTC at risk moves with your dates.</p>
+<div class="pick"><div class="seg" role="group" aria-label="Compare Waystone with"><button data-r="H">Hashstone</button><button data-r="HX">Hashstone + strict defaults</button></div><div class="seg" role="group" aria-label="Break type"><button data-b="slow">Slow break</button><button data-b="fast">Fast break</button></div></div>
+<div id="tor"></div>
+<p class="soft sm" style="margin-top:12px" id="flat"></p>
+<p class="soft sm" style="margin-top:8px">The black mark is your current answer and the shaded strip is your tie band. Each range was chosen by hand and tried at five points. They aren't confidence intervals. A wider range makes a longer bar, so a short bar doesn't prove a setting is unimportant. When holdouts are a share of BTC preferring bare k1, changing that preference changes the number of holdouts too.</p>
+<h3 style="margin-top:44px">Do permanent holdouts have backups?</h3>
+<p class="soft sm" style="margin-top:6px">They refuse every Waystone key type for everyday use. Whether they'd still accept one as a backup is unknown, and it can decide a fast break. It makes no difference in a slow one.</p>
+<table class="stack" style="margin-top:12px;max-width:640px"><thead><tr><th>Permanent holdouts with a backup</th><th>Plain Hashstone, fast</th><th>Strict defaults, fast</th></tr></thead><tbody id="perm"></tbody></table>
+<p class="sm" style="margin-top:12px" id="permTxt"></p>
+<h3 style="margin-top:44px">Named scenarios</h3>
+<p class="soft sm" style="margin-top:6px">Which design leaves less BTC at risk, and by how much, if k1 breaks in <span data-t></span> unless the scenario says otherwise. Each one starts from the starting point, not your settings. They were picked to answer common objections, so they aren't a range of likely outcomes. Choose one to load it.</p>
+<table class="stack" style="margin-top:12px"><thead><tr><th>Scenario</th><th>Plain Hashstone, slow</th><th>Strict defaults, slow</th><th>Plain Hashstone, fast</th><th>Strict defaults, fast</th></tr></thead><tbody id="sc"></tbody></table>
+<p class="soft sm" style="margin-top:12px">The two-year timeline is Nic Carter's adaptation of Chaincode's plan: 12 months to activation and 12 to move coins. Here that means 90% of BTC has moved by month 24 under Hashstone and 86% under Waystone, because this model never quite reaches 100% and some holdouts wait. His two-year default is when attacking one 31,000 BTC wallet starts to pay, not when every coin is at risk. If you use his date, raise "smallest coin worth attacking" too.</p>
+</div></section>
+
+<style>#fee{width:110px;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}</style>
+<section class="band alt"><div class="in">
+<h2>What moving costs</h2>
+<p>Someone who starts on bare k1 and upgrades later pays twice. These totals run to <span data-t></span>, and the options have moved different amounts by then, so the lowest bill isn't the cheapest design.</p>
+<div style="display:flex;gap:12px;align-items:center;margin-top:18px"><label for="fee">Fee rate, sat/vB</label><input id="fee" type="number" min="0" max="5000" step="0.1" value="2" inputmode="decimal"></div>
+<table class="stack" style="margin-top:14px"><thead id="costH"></thead><tbody id="cost"></tbody></table>
+<p class="soft sm" style="margin-top:12px">The fee rate is your choice and stays constant. The model doesn't predict fees, and cost doesn't change what anyone does. The totals leave out 123.2M outputs under 0.001 BTC. About 25M of those hold 10,000 to 99,999 sats, so many could afford to move, and counting them would raise both fees and block use.</p>
+<details style="margin-top:10px"><summary>What an everyday payment costs with each kind of key</summary><div class="scroll"><table><thead><tr><th>Payment</th><th>Size</th><th>Fee</th><th>Against bare k1</th></tr></thead><tbody id="pay"></tbody></table></div><p class="soft sm" style="margin-top:10px"><b>Derived.</b> One input, two outputs and a two-path address, from the draft signature and key sizes. Sizes are rounded up to whole virtual bytes. The two proposals can differ by a virtual byte or so.</p></details>
+</div></section>
+
+<style>.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:24px}@media(max-width:920px){.tri{grid-template-columns:minmax(0,1fr);gap:28px}}.tri ul,.two ul{padding-left:20px;margin:12px 0 0}.tri li,.two li{margin-bottom:9px}</style>
+<section class="band"><div class="in">
+<h2>What's built in, and what isn't</h2>
+<div class="tri">
+<div><h3>Follows from the rules or the arithmetic</h3><ul>
+<li>Under Waystone, a coin loses its bare-k1 path when it moves, so its two milestones fall in the same month.</li>
+<li>DoubleStone equals Hashstone when both start together and the label persuades nobody.</li>
+<li>If the same share of keys is public everywhere and nobody pays to hide them, changing that share can't move the slow-break date. Hiding keys uses block space, so when that runs short it can.</li>
+<li>A month of extra wallet time for one design alone moves its start by a month. A delay shared by both affects each of them differently, depending on who waits, how full blocks are, and whether the earliest bare-k1 coins include a backup.</li>
+<li>A bare-k1 coin created without a backup path can't gain one until it's spent again.</li>
+<li>Even perfect wallet defaults can do worse than Waystone when block space is short.</li></ul></div>
+<div><h3>Depends on wallets and people</h3><ul>
+<li>When P-521 wallets are ready, and how much of that work both designs share.</li>
+<li>How much BTC would use bare k1 if allowed, and how much a default would change.</li>
+<li>How many owners would reject every Waystone key type, and for how long.</li>
+<li>Whether bare-k1 users, and holdouts in particular, have a backup they can really use, and whether they upgrade later.</li>
+<li>Whether owners stop reusing addresses.</li></ul></div>
+<div><h3>This can't tell you</h3><ul>
+<li>Whether or when k1 breaks, or whether either design activates.</li>
+<li>How likely any of these settings are.</li>
+<li>How a large theft would affect people whose own coins are safe.</li>
+<li>Whether P-521, SHRINCS or new wallet code has flaws of its own.</li>
+<li>What public labels are worth, or what they cost in privacy.</li>
+<li>Who owns what, or why anyone moves coins.</li></ul></div>
+</div></div></section>
+
+<style>
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:22px}@media(max-width:820px){.sizes{grid-template-columns:minmax(0,1fr)}}.sizes>div{display:grid;gap:14px;align-content:start}
+.pair{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:14px}.pair i{display:block;height:10px;background:var(--line);border-radius:0 4px 4px 0}.pair i b{display:block;height:100%;background:var(--ink);border-radius:0 4px 4px 0;min-width:2px}
+.set{border-top:1px solid var(--rule);padding:4px 0}#sets{margin-top:30px;border-bottom:1px solid var(--rule)}.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 36px;margin:10px 0 18px}@media(max-width:920px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.more{grid-template-columns:minmax(0,1fr)}}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.lab{margin:0 0 8px}
+</style>
+<section class="band alt"><div class="in">
+<h2>All the settings</h2>
+<p>Outputs of 100 BTC or more hold 57% of all bitcoin in 22,843 coins. What happens to those decides most of the BTC totals, and the rest decide most of the output counts.</p>
+<div class="sizes" id="sizes"></div>
+<p class="soft sm" style="margin-top:14px">The sliders set how much of the BTC whose owners will move would prefer bare k1. The starting 20% everywhere is a placeholder, not a measurement.</p>
+<div id="sets"></div>
+<div class="act"><button class="btn" id="link">Save settings in the link</button><button class="btn" id="csv">Download results (CSV)</button><button class="btn" id="json">Download settings (JSON)</button><button class="btn" id="copy">Copy a summary</button><button class="btn" id="reset">Reset everything</button></div>
+<p class="soft sm" id="msg" role="status" style="margin-top:10px;min-height:1.5em"></p>
+</div></section>
+
+<style>.eq{display:grid;gap:14px;margin:14px 0 0;max-width:none}.eq div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 24px;padding-bottom:14px;border-bottom:1px solid var(--rule)}.eq dt{font-weight:500}.eq dd{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.6}@media(max-width:700px){.eq div{grid-template-columns:minmax(0,1fr)}}
+.method>details{border-top:1px solid var(--rule)}.method>details:last-child{border-bottom:1px solid var(--rule)}.method{margin-top:22px}.method details>*:last-child{margin-bottom:18px}</style>
+<section class="band"><div class="in">
+<h2>What's measured, derived and assumed</h2>
+<div class="tri">
+<div><h3>Measured on the blockchain</h3><ul>
+<li>BTC and outputs by coin size: 20,121,520 BTC in 161.9M outputs at block 978,959, 6 December 2026.</li>
+<li>Public keys: 5,617,017 BTC, or 27.9%, at block 981,048, 21 December. A separate count found 35.7% on 6 December, so this is falling quickly and any fixed figure is a snapshot.</li>
+<li>Of that, 2,024,170 BTC is in coins ten or more years old. 1.69M is in Bitcoin's earliest address type.</li>
+<li>Public keys by coin size, at block 980,871, 20 December.</li></ul></div>
+<div><h3>Derived from measurements</h3><ul>
+<li>19.9% of the starting BTC has a public key: (5.62M − 2.02M) ÷ (20.13M − 2.02M). It's used for outputs too, as a stand-in. By count, 20% of outputs of 0.01 BTC or more were exposed, or 18% after leaving out never-moving coins.</li>
+<li>146 vB for a first move: spending sizes by address type, averaged over all 161.9M outputs. That includes outputs under 0.001 BTC, so the true figure for this pool may differ.</li>
+<li>128 vB for a later upgrade: one input and one output.</li></ul></div>
+<div><h3>Assumed</h3><ul>
+<li>Everything about dates, wallets and what people choose. No public survey was found.</li>
+<li>That 90% of bare-k1 owners have a backup they can really use. This is an illustration. No source supports it, and it decides who leads against strict defaults in a fast break.</li>
+<li>That the 2.02M BTC in old exposed coins never moves, how it splits by size (90% medium, 6% large, 4% small), and the size of those outputs. Their age is measured. That they're lost isn't.</li>
+<li>That a bare-k1 key becomes public as often as an old one, because addresses get reused. On a new address the key stays hidden until its first spend.</li>
+<li>That sizes on 6 December and public keys on 21 December can be combined.</li></ul></div>
+</div>
+<div class="method">
+<details><summary>The equations and the order of events each month</summary><dl class="eq">
+<div><dt>1. When wallets exist</dt><dd>activation + shared wallet time + any extra for that design, never before activation. Stronger-key and bare-k1 wallets have separate dates. Strict defaults need stronger-key wallets first.</dd></div>
+<div><dt>Who waits for what</dt><dd>owners wait for the wallet they want, unless you set them to take the first one. A strict default changes nothing until it's offered. Until then, owners who'll accept it act like everyone else who prefers bare k1. Nobody waits for a wallet they wouldn't use.</dd></div>
+<div><dt>Backups</dt><dd>a new bare-k1 coin includes a backup path at the rate you set, from the month wallets can add one. It counts once owners can spend through it. A coin created before then has none until it's spent again. In the CSV, bare_k1_created_before_backups_btc is those early coins, including any that have been spent again since and could have a backup now. To get bare k1 with no usable backup today, subtract old_address_btc from k1_only_usable_way_btc.</dd></div>
+<div><dt>2. Holdouts come round</dt><dd>share × (1 − 2^(−1 ÷ months for half)), counted from when stronger-key wallets exist under that design</dd></div>
+<div><dt>3. Owners decide to move</dt><dd>people still waiting × (1 − 2^(−1 ÷ months for half to move)), from the month their kind of wallet exists</dd></div>
+<div><dt>4. First moves</dt><dd>30.4 days × 144 blocks × 1,000,000 vB × share allowed ÷ space per move. Largest coins first, or shared.</dd></div>
+<div><dt>5. Later upgrades</dt><dd>bare k1 held at the start of the month × (1 − (1 − yearly rate)^(1 ÷ 12)). Uses the space left over. Owners who used bare k1 only while waiting upgrade at the normal moving pace.</dd></div>
+<div><dt>6. Hiding public keys</dt><dd>coins with a public k1 key × (1 − (1 − yearly rate)^(1 ÷ 12)). Each one is a payment to a fresh address of the same type. A coin that later moves to bare k1 is public as often as its owner's old coins were by then.</dd></div>
+<div><dt>Defaults win over</dt><dd>(single-signer share × its reach + the rest × its reach) × share who keep the default. Applies to flexible owners, by BTC, for new outputs only.</dd></div>
+<div><dt>At risk, slow break</dt><dd>old addresses × public rate + bare k1 × its public rate</dd></div>
+<div><dt>At risk, fast break</dt><dd>slow-break figure + old addresses × hidden rate + bare k1 × hidden rate × (1 − usable backup share). Permanent holdouts have their own backup share.</dd></div>
+<div><dt>k1 is the only usable way</dt><dd>old addresses + bare k1 without a usable backup, public or hidden</dd></div>
+<div><dt>Matching starts</dt><dd>keep one design's dates and try every whole activation month for the other, from today to the break. Those whole-month results are the answer, and every stretch that matches is listed, because starting sooner isn't always better. Dates with a decimal are estimates, found by sampling inside each month. One is only called level if the two balances there are equal. If the result jumps, because backups would come too late to use, it can pass zero without ever being level.</dd></div>
+<div><dt>"Never"</dt><dd>the most that could ever qualify, counting everyone still waiting after 3,000 months, is still below the target</dd></div>
+</dl><p class="soft sm" style="margin-top:14px">A Waystone holdout is someone who would use Hashstone but rejects every Waystone key type. The model assumes all of them prefer bare k1. Stronger-key coins never count as at risk, so it also assumes P-521 and SHRINCS hold. A fast break counts a public key and a stuck coin equally. A Waystone user who pairs k1 with a throwaway P-521 key isn't modelled. Using 16 steps a month instead of one moves the starting dates by up to 0.06 months. When people move or change their minds within a month or two, monthly steps can be too coarse. The page warns you if finer steps would change who leads. When blocks are full, the estimates between whole months can cross level several times inside one month. That comes from working in steps, so the page says to use the whole months. Finer steps make those wobbles smaller, but don't remove them.</p></details>
+<details><summary>Recent behaviour, and why it isn't an input</summary><p>Between 30 November and 13 December, BTC behind public keys fell by 878,277, and 92.2% of the net fall was in outputs of 100 BTC or more. The authors call that check descriptive only. In a separate sample of 199 blocks, the share of value paid to already-exposed addresses fell from 74% to 30%, while the share of outputs barely changed, at 45% to 47%. One measures what's left and the other measures payments. Neither identifies owners or their reasons, or shows which keys people would choose on a new address.</p></details>
+<details><summary>What an address shows, and what a hypothetical freeze could reach</summary><p>An address type and a spending rule aren't the same thing. A permissive address can hold coins with no bare-k1 path, so the first column is a lower bound.</p>
+<table class="stack" style="margin-top:16px"><thead><tr><th>Option</th><th>Address type rules out bare k1</th><th>Address type permits bare k1</th><th>Really has a bare-k1 path</th><th>Still on old addresses</th><th>Locked if spending with k1 alone were banned</th></tr></thead><tbody id="lab"></tbody></table>
+<p class="soft sm" style="margin-top:12px">Figures for <span data-t></span>. DoubleStone here means two address types that differ by one rule. A flag in the address would show the same thing. Both freezes are hypothetical, and this says nothing about how likely either is.</p></details>
+<details><summary>Two answers from wallet makers that would narrow this most</summary><ol style="padding-left:20px;margin:0;max-width:72ch"><li style="margin-bottom:12px"><b>Readiness.</b> "For the BTC your users hold, what share could receive, sign and recover with each key type in production 0, 3, 6 and 12 months after activation, under each proposal? Which of that work is the same for both?"</li>
+<li><b>Choices.</b> "With the same dates and fees, where would that BTC be after 12 and 24 months if bare k1 were allowed, if k1 + P-521 were the default, and if bare k1 weren't allowed? Please split it into old addresses, bare k1 with a usable backup, bare k1 without one, and no bare-k1 path. Would the earliest bare-k1 coins already include a backup?"</li></ol></details>
+<details><summary>What changed</summary>
+<p class="sm"><b>Version 3.2.2.</b> One wording fix. The model and its results are the same as in versions 3.2 and 3.2.1.</p><ul style="padding-left:20px;margin:8px 0 20px;max-width:78ch">
+<li>The note about early bare-k1 coins said none had been spent again when the amount was under 500 BTC. It now gives the amount.</li></ul>
+<p class="sm"><b>Version 3.2.1.</b> Reporting only. The model and its results are the same as in version 3.2.</p><ul style="padding-left:20px;margin:8px 0 20px;max-width:78ch">
+<li>The copied summary and the JSON file now carry the same time-step warning as the page, and say which comparisons it affects.</li>
+<li>If the two designs are exactly equal just before a jump, that month is now reported as level.</li>
+<li>Several notes about backups, holdouts and public keys now say only what the model shows.</li></ul>
+<p class="sm"><b>Version 3.2.</b></p><ul style="padding-left:20px;margin:8px 0 0;max-width:78ch">
+<li>A strict default no longer affects anyone before it's offered. Version 3.1 made some owners wait for one that didn't exist yet, which favoured Waystone. No named scenario was affected.</li>
+<li>A sudden change in the result is no longer reported as a level point or a tie.</li>
+<li>Level points that come in pairs inside one month are now found, and marked as too fine for monthly steps.</li>
+<li>Whole months lead every timing result. The map shows whole months only.</li>
+<li>Permanent holdouts' backups are shown with their tie range, 26% to 56% at the starting settings, as well as the level point, about 41%.</li>
+<li>The 90% backup rate is marked as illustrative and unverified.</li>
+<li>The CSV column for early bare-k1 coins has a name that says what it counts.</li></ul></details>
+<details id="chk"><summary>Live checks on the model</summary><p class="soft sm">These run in your browser when you open this section.</p><ul id="checks" class="sm" style="padding-left:20px;margin:10px 0 0"></ul></details>
+</div>
+</div></section>
+
+<footer class="band alt"><div class="in">
+<h2>Related tools and sources</h2>
+<p>These answer other questions and are worth using alongside this one. We haven't found another tool that compares these designs.</p>
+<ul style="padding-left:20px;margin:16px 0 0;max-width:82ch">
+<li><a href="https://bitcoinmigration.pages.dev/">How long does Bitcoin have to migrate?</a> by <a href="https://x.com/nic_carter/status/2133308074043875506">Nic Carter</a>: how much time there may be before an attack pays. One scenario here uses his two-year timeline, adapted from <a href="https://chaincode.com/bitcoin-post-quantum.pdf#page=38">Chaincode</a>. Apart from that timeline, this page uses none of his code or data.</li>
+<li><a href="https://bitcoinyears.com/quantum/">Bitcoin Years</a>: exposure and migration arithmetic. <a href="https://github.com/Salehin-Sammo/bitcoin-pq-transition-artifacts">Bitcoin PQ transition experiments</a>: adoption and fees. <a href="https://github.com/VanvikTOR03/bitcoin-pq-exposure-migration-policy-engine">Migration Policy Engine</a>, <a href="https://leoxbt.github.io/pq-multisig-calculator/">PQ cost calculator</a> and <a href="https://delvingbitcoin.org/t/3885">Q-Day</a>.</li></ul>
+<h3 style="margin-top:30px">Sources</h3>
+<ul style="padding-left:20px;margin:12px 0 0;max-width:82ch">
+<li>Coins by size: <a href="https://github.com/FF-GardenFn/shrincs-plus-research/blob/af713c381eda214ea861f114a5da7fe3c2096b6e/proposal/background/spend-affordability/data/bands.json">band totals, version af713c3</a>, from <a href="https://bitview.space/">Bitview</a> data, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, regrouped here.</li>
+<li>Public keys: <a href="https://delvingbitcoin.org/t/3834/29">21 December census</a>, <a href="https://writteninbitcoin.com/en/quantum">Written in Bitcoin by size</a>, whose data tables are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and the <a href="https://github.com/FF-GardenFn/shrincs-plus-research/tree/af713c381eda214ea861f114a5da7fe3c2096b6e/proposal/background/migration/exposure-census">6 December count</a>.</li>
+<li>Space per move: <a href="https://gist.github.com/anlan666/711de4b0dc6e3a93bcb83ff3dc5cd5c3">estimates by address type</a> at block 978,959.</li>
+<li>Recent behaviour: <a href="https://arxiv.org/abs/2612.26891">Kumar and Sahay, Table V</a>, and <a href="https://delvingbitcoin.org/t/3802/10">sampled payments</a>.</li>
+<li>Rules, as read on 23 December: <a href="https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789">Waystone</a>, posted 17 December, the <a href="https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md">Hashstone draft, version 621d3bb</a>, and <a href="https://bips.dev/360/">BIP 360</a>. All are drafts with no activation date.</li>
+<li>Wallet pledge: <a href="https://delvingbitcoin.org/t/3967">Waycover</a>, which leaves out multisig and custom scripts. Two address types: <a href="https://x.com/Excellion/status/2134117641417605181">Samson Mow's Stonecover</a>. Address flag: raised by <a href="https://delvingbitcoin.org/t/3835/130">Greg Maxwell</a>.</li></ul>
+<p class="soft sm" style="margin-top:18px">Nobody named here has reviewed or endorsed this page. Built with Claude, made by Anthropic, and audited with ChatGPT, made by OpenAI. The model uses only public information. Version 3.2.2, 24 December 2026.</p>
+<details style="margin-top:14px"><summary>Licences and notices</summary><p class="sm">The code is under the MIT licence. The coin-size data is from Bitview under CC BY 4.0, with the smallest bands added together. The public-key shares by coin size are from Written in Bitcoin, also CC BY 4.0. Here its counts of exposed outputs are divided by Bitview's output counts at block 978,959, and the 0.01 to 0.1 BTC share is copied to the band below it. Inter and Spectral are under the SIL Open Font License. The full texts follow.</p>@@NOTICES@@</details>
+</div></footer>
+</main>
+
+@@SCRIPTS@@
+</body>
+</html>

@@ -1,0 +1,28 @@
+| Refusal, fast break in month 48 | Strict defaults | Plain Hashstone |
+|---|---:|---:|
+| Waystone leaves less exposed | 0% to 14% | 0% to 31% |
+| Practical tie, 50,000 BTC or less | 15% to 19% | 32% to 35% |
+| Hashstone leaves less exposed | 20% to 100% | 36% to 100% |
+| Mathematically equal | 16.6% | 33.4% |
+
+| Result that depends on the time step | 1 step a month | 256 steps a month |
+|---|---:|---:|
+| Strict defaults, 14% refusal | Waystone by 50,135 BTC | Tie, 47,363 BTC |
+| Plain Hashstone, 31% refusal | Waystone by 55,746 BTC | Tie, 48,914 BTC |
+| Strict defaults, equality | 16.6% | 16.5% |
+| Plain Hashstone, equality | 33.4% | 33.1% |
+
+| Prefer bare k1 | Holdout mode | Refusal | Strict defaults, fast break |
+|---:|---|---:|---:|
+| 20% | Linked, 25% | 25% | Hashstone by 160,009 BTC |
+| 20% | Fixed, 5% of the pool | 25% | Hashstone by 160,009 BTC |
+| 40% | Linked, 25% | 25% | Hashstone by 320,019 BTC |
+| 40% | Fixed, 5% of the pool | 12.5% | Waystone by 157,582 BTC |
+| 40% | Linked, 12.5% | 12.5% | Waystone by 157,582 BTC |
+
+| Usable backups, all owners | Strict defaults | Plain Hashstone | Strict ÷ plain |
+|---:|---:|---:|---:|
+| 90% | 16.5% (16.6%) | 33.1% (33.4%) | 0.50 |
+| 50% | 50.1% (50.5%) | 75.4% (76.0%) | 0.66 |
+| 40% | 63.4% (63.8%) | 86.7% (87.3%) | 0.73 |
+exit 0

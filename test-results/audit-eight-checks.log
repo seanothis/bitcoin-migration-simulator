@@ -1,0 +1,10 @@
+PASS Both old crossings are retained
+PASS Month 18 is the last qualifying whole month
+PASS The recovery jump has no exact match
+PASS The recovery jump has no 50,000 BTC tie
+PASS Before the default is available, first-wallet adopters match under H and HX
+PASS Identical policies follow identical paths with a late default
+PASS No fallback credit before usability
+PASS Independent practical tie boundaries on the whole-percent slider
+8 of 8 passed
+exit 0
