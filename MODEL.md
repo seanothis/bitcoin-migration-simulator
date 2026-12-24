@@ -1,12 +1,12 @@
 # How the Bitcoin Migration Simulator works
 
-**Version 3.2.2 · Model reference · December 2026**
+**Version 3.2.3 · Model reference · December 2026**
 
 If Bitcoin allows a new address to be spent with secp256k1 alone, how much faster would owners need to migrate for the extra uptake to outweigh the remaining reliance on that key?
 
 The simulator follows the same starting bitcoin under different rules. It tracks **how much BTC moves to new addresses**, **how much loses its last standalone secp256k1 spending path**, and **how much remains exposed under a chosen scenario**. These measures can move in different directions.
 
-The model is deterministic. A date for a hypothetical failure of secp256k1 is an input. The model assigns no probability to that event, to adoption rates or to losses. All results below use the v3.2.2 starting settings, which are the same as in v3.2 and v3.2.1, unless a change is specified. Results use monthly steps unless they say otherwise.
+The model is deterministic. A date for a hypothetical failure of secp256k1 is an input. The model assigns no probability to that event, to adoption rates or to losses. All results below use the v3.2.3 starting settings, which are the same as in v3.2 to v3.2.2, unless a change is specified. Results use monthly steps unless they say otherwise.
 
 In the [worked example](#worked-example), Hashstone with strict wallet defaults moves about 599,000 BTC more than Waystone by month 48. It also leaves about 975,000 BTC more with a standalone secp256k1 path. Which policy leaves less BTC exposed depends on how exposure is defined and what share of BTC has a usable backup.
 
@@ -25,7 +25,7 @@ In a fast break, the result can go either way. It turns largely on how many owne
 | `HX` | Hashstone with strict wallet defaults | Same permission as H. Participating wallets offer k1 + P-521 first. Eligible owners can decline. |
 | `D`, `DX` | DoubleStone, without or with strict defaults | Illustrates separate address types with visible rules. The model can vary the effect of a public label and the activation date. |
 
-These are the behaviours v3.2.2 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
+These are the behaviours v3.2.3 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
 
 ### What counts as exposure?
 
@@ -91,12 +91,13 @@ None of the following starting values is a measured adoption forecast. Percentag
 | Who accepts a strict default? | 50% of eligible BTC in single-signer wallets. Reach of 80% there and 50% elsewhere. Acceptance of 90% when offered, with no extra rollout delay. | `single`, `covS`, `covO`, `accept`, `defStart` |
 | What happens after a move? | Flexible bare-k1 users upgrade at 10% per year. No paid key hiding. | `later`, `rot` |
 | Can owners use backups? | 90% coverage for each eligible class. Commitment and use start with stronger wallets. **The 90% assumption is unverified**, including for permanent holdouts. | `backup`, `backupPub`, `backupPerm`, `commit`, `use` |
+| What does a DoubleStone label do? | It persuades nobody at the start. **What persuaded owners would do next is also an assumption**, described under [population and wallet availability](#population-and-wallet-availability). | `vis`, `strictUse` |
 | What constrains migration? | 30% of block space, large outputs first, 2 sat/vB. | `block`, `order`, `fee` |
 | What comparison is shown? | Hypothetical event in month 48, all included sizes counted, 90% adoption target and a 50,000 BTC practical tie band. | `T`, `minBand`, `target`, `tie` |
 
 ## Worked example
 
-Choose **Reset everything** or open the page with `#s32`. The question is why strict defaults can leave **more** BTC with a bare path than Waystone while leaving **less** BTC exposed in the fast scenario.
+Choose **Reset everything** or open the page with `#s323`. The question is why strict defaults can leave **more** BTC with a bare path than Waystone while leaving **less** BTC exposed in the fast scenario.
 
 ### 1. Follow the first month of migration
 
@@ -180,14 +181,18 @@ A shared delay in `rP` affects every stronger wallet. It can leave a period when
 
 Owners normally wait for the wallet they prefer. Among owners willing to use either type, the `interim` fraction takes the first available type. Holdouts wait for bare k1 unless they reconsider. Before a strict offer exists, those who would accept it behave like other bare-preferring owners. The offer does not retroactively upgrade existing outputs. The model assumes no extra adoption friction from making an option the default.
 
-For DoubleStone, `vis` shifts a share of flexible bare-preferring BTC towards stronger keys through a public label. The remaining flexible group can respond to defaults. At `vis = 0` and `actD = 0`, D matches H and DX matches HX. The separate `strictUse` setting (80%) affects the displayed address split only. A permissive address can contain no bare path.
+**How a DoubleStone label works here.** `vis` is the share of flexible bare-preferring BTC whose owners a public label persuades. From activation, those owners follow every rule for owners who prefer stronger keys. They wait for a stronger wallet, except for the `interim` fraction, which takes whichever wallet comes first. Anyone who took bare k1 that way upgrades at the normal pace and pays for a second move. Defaults act on the flexible owners the label did not persuade. Holdouts ignore the label unless they reconsider. Those who had not yet moved then respond like other flexible owners. Those already on bare k1 stay there until they upgrade at the `later` rate.
+
+**This is an assumption about behaviour.** No measurement was found of how many owners a label would persuade, or of what they would do before a stronger wallet exists. Another reading is that a label works only at the moment of choice. Owners would then take bare k1 if it came first and upgrade slowly. Versions 3.2 to 3.2.2 gave that result, without documenting it. The two readings differ only when `vis` is above zero and bare wallets come first. `BEFORE-AND-AFTER.md` compares them.
+
+At `vis = 0` and `actD = 0`, D matches H and DX matches HX. The separate `strictUse` setting (80%) affects the displayed address split only. A permissive address can contain no bare path.
 
 ### Order of events in `sim()`
 
 For an eligible interval of `d` months, a half-life of `h` months gives a transition fraction of `1 − 2^(−d/h)`. An annual fraction `a` gives `1 − (1 − a)^(d/12)`. The normal step is one month. Dates inside a step use the available fraction of that step.
 
 1. **Reconsider.** Once stronger wallets exist, temporary holdouts move into the flexible group at the `come` rate. This can affect owners waiting, already queued or already on bare k1.
-2. **Calculate upgrade demand from existing balances.** Flexible bare users follow `later`. Users who wanted stronger keys but took bare k1 in the meantime catch up using the normal adoption half-life. New bare outputs cannot upgrade in this same step.
+2. **Calculate upgrade demand from existing balances.** Flexible bare users follow `later`. Users who wanted stronger keys but took bare k1 in the meantime, including those a DoubleStone label persuaded, catch up using the normal adoption half-life. New bare outputs cannot upgrade in this same step.
 3. **Queue and serve first moves.** Apply the adoption fraction to eligible BTC still waiting. Waystone's half-life is `half × (1 + paceW/100)`. A first move ends on a stronger or a bare path according to the policy and wallet availability when served.
 4. **Serve upgrades.** Spend remaining capacity on second moves from bare to stronger paths. Unserved first moves and upgrades stay queued.
 5. **Hide keys.** If `rot` is positive, owners can pay to move public-key coins to fresh addresses of the same type using spare capacity. This can occur even before activation. A later migration retains the reduction in public exposure. The common `stay` group never rotates.
@@ -239,7 +244,7 @@ The search changes activation while preserving the moving design's implementatio
 
 **A qualifying month, an equal result and a practical tie are different.** The code uses a tolerance of 0.001 BTC for numerical equality. The practical band is a user choice in thousands of BTC. For plain Hashstone in the slow scenario, Waystone leaves 36,272 BTC less at month 28 and 24,024 BTC more at month 29. Both are practical ties. Only month 28 of those two qualifies. Rounding the estimated equality date of 28.61 to 29 would give the wrong answer.
 
-JSON lists all qualifying runs in `whole`, exact whole-month matches in `wholeLevel` and practical ties in `wholeTie`. Check the intervals if there is more than one. The solver samples between whole months, checks turning points and verifies candidate equalities. A backup deadline can cause a jump across zero without an equal result. In `#s32-T-24-use-6`, moving HX against fixed W in the fast case gives 109,230 BTC less exposure at month 18 and 417,101 more immediately afterwards.
+JSON lists all qualifying runs in `whole`, exact whole-month matches in `wholeLevel` and practical ties in `wholeTie`. Check the intervals if there is more than one. The solver samples between whole months, checks turning points and verifies candidate equalities. A backup deadline can cause a jump across zero without an equal result. In `#s323-T-24-use-6`, moving HX against fixed W in the fast case gives 109,230 BTC less exposure at month 18 and 417,101 more immediately afterwards.
 
 ### Milestones and uncertainty
 
@@ -250,9 +255,9 @@ JSON lists all qualifying runs in `whole`, exact whole-month matches in `wholeLe
 
 These are hypothetical trajectories even beyond the selected event date. The code does not simulate a response to that event. `milestone()` checks the 120 months shown and can search to month 3,000. `ceiling()` distinguishes targets above the attainable limit from targets approached asymptotically. The separate *willing BTC* measure excludes the common stayers for all options and also excludes permanent holdouts for Waystone. Its target therefore covers less BTC for Waystone at the starting settings.
 
-- **Time resolution.** The page reruns the four selected comparisons at 16 steps per month and warns when the result category changes. It does not repeat that check for every alternative start. In `#s32-T-24-block-3-rot-30-order-shared`, moving HX in the slow case produces several estimated crossings. Only months 21–24 qualify at 1, 16, 64 and 256 steps. Give priority to whole months.
+- **Time resolution.** The page reruns the four selected comparisons at 16 steps per month and warns when the result category changes. It does not repeat that check for every alternative start, or for DoubleStone. In `#s323-T-24-block-3-rot-30-order-shared`, moving HX in the slow case produces several estimated crossings. Only months 21–24 qualify at 1, 16, 64 and 256 steps. Give priority to whole months.
 - **Sensitivity ranges.** The chart varies one setting at a time over up to five distinct points per hand-chosen range. The headline range excludes the event month. Range widths influence the ranking. The bars have no statistical confidence interpretation.
-- **Different thresholds.** `holdoutBackups()` varies permanent-holdout backup coverage. `reachNeeded()` varies effective take-up of wallet defaults among flexible users. The starting fast comparison reaches equality at about 41% for the former and 32% for the latter. They refer to different populations.
+- **Different thresholds.** `holdoutBackups()` varies permanent-holdout backup coverage. `reachNeeded()` varies effective take-up of wallet defaults among flexible users. The starting fast comparison reaches equality at about 41% for the former and 32% for the latter. They refer to different populations. The page applies `reachNeeded()` to Hashstone. Called with `'D'`, it answers the same question for DoubleStone with strict defaults.
 
 ### Refusal sensitivity
 
@@ -321,7 +326,7 @@ The first pair shows why wallet readiness and recovery capability should be esti
 
 ## Reproduction
 
-**In the browser**, reset the page and export JSON for settings, timing intervals and warnings. The CSV contains months 0–120 for all five options. Its values are rounded and it carries no warnings. For current bare BTC without a usable backup, subtract `old_address_btc` from `k1_only_usable_way_btc`. The column `bare_k1_created_before_backups_btc` records creation history. It can include outputs subsequently re-spent. Settings saved in v3.2, v3.2.1 or v3.2.2 use the prefix `s32` and give the same numbers in all three.
+**In the browser**, reset the page and export JSON for settings, timing intervals and warnings. The CSV contains months 0–120 for all five options. Its values are rounded and it carries no warnings. For current bare BTC without a usable backup, subtract `old_address_btc` from `k1_only_usable_way_btc`. The column `bare_k1_created_before_backups_btc` records creation history. It can include outputs subsequently re-spent. Settings saved here use the prefix `s323`. Links from v3.2, v3.2.1 and v3.2.2 use `s32`. They still open and give the same Waystone and Hashstone numbers. DoubleStone's numbers can differ if `vis` is above zero and bare wallets come first, and the page says so.
 
 **With the full source package**, run the following from its root using Node.js 20 or newer. The first command prints the four signed differences and latest qualifying dates above. The second prints the refusal tables. The other commands run the regression suite and its optional Python 3 cross-check.
 
@@ -392,7 +397,7 @@ The offline `index.html` contains the complete running simulator. To follow the 
 | `state.js` | Allowed ranges, 22 named scenarios, saved-link encoding, sensitivity ranges and `timeStep` |
 | `ui.js` | Presentation, sensitivity sweeps, costs, address labels, CSV and JSON |
 | `data/inputs.json` | Input provenance, blocks, units, transformations and reuse notes |
-| `checks.js`, `tests/` | In-page checks, regression cases, browser tests, the refusal tables and the independent Python implementation |
+| `checks.js`, `tests/` | In-page checks, regression cases, browser tests, the refusal and DoubleStone tables, and the independent Python implementations |
 | `shell.html`, `build.py` | Page template and assembly of the offline `index.html` |
 
-The Python implementation checks a subset of BTC balances and timing cases under the same assumptions. It uses monthly steps only. Its scope excludes congestion, paid hiding, size-specific exposure, size cutoffs, fixed holdouts, output counts, fees, milestones, DoubleStone and multiple crossings within one month. Agreement checks arithmetic. Evidence about production wallet support, user choices and recovery practices must come from outside the simulator.
+The Python implementation checks a subset of BTC balances and timing cases under the same assumptions. It uses monthly steps only. Its scope excludes congestion, paid hiding, size-specific exposure, size cutoffs, fixed holdouts, output counts, fees, milestones, DoubleStone and multiple crossings within one month. A second script, `tests/doublestone_check.py`, covers DoubleStone's balances, block space and conversion thresholds in 14 cases, with the same limits otherwise. It does not check DoubleStone's start dates or milestones. Agreement checks arithmetic. Evidence about production wallet support, user choices and recovery practices must come from outside the simulator.

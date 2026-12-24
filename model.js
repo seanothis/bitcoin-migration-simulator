@@ -1,5 +1,5 @@
-// ================= Waystone vs Hashstone: Bitcoin migration simulator, version 3.2.2: model =================
-// The code below is the same as version 3.2. Only comments have changed, and tests/run.js checks that.
+// ================= Waystone vs Hashstone: Bitcoin migration simulator, version 3.2.3: model =================
+// Two lines of code differ from versions 3.2 to 3.2.2, both for DoubleStone only. tests/run.js checks that nothing else does.
 // MEASURED. Every unspent output at block 978,959 (6 Dec 2026), in whole satoshis: [low, high, outputs, satoshis].
 // Bitview data, CC BY 4.0, https://github.com/FF-GardenFn/shrincs-plus-research at af713c3, spend-affordability/data/bands.json
 const BANDS=[[1e5,1e6,21599283,7434175604256],[1e6,1e7,11900277,37698283052752],[1e7,1e8,4148181,123387009232526],[1e8,1e9,914003,227206866751207],[1e9,1e10,141891,460105421281538],[1e10,1e11,20802,565984625825056],[1e11,1e12,1978,431380047121433],[1e12,1e13,62,144916680556407],[1e13,1e14,1,13001007836500]];
@@ -62,10 +62,12 @@ function people(S){const P=pool(S),st=p(S.stay),b=P.g.map(a=>p(S['b'+a.id])*(1-s
 // Owners, as shares of a size group. "stay" never moves under any option and isn't listed.
 // 0 want stronger keys, wait for them            1 want stronger keys, but take whichever wallet comes first
 // 2 prefer bare k1, wait for it                  7 prefer bare k1, but take whichever wallet comes first
-// 5 prefer bare k1, persuaded by a public label  6 prefer bare k1, wait, and accept a strict default once it's offered
+// 5 not used since version 3.2.3                 6 prefer bare k1, wait, and accept a strict default once it's offered
 //                                                8 the same as 6, but take whichever wallet comes first
 // 3 holdout who comes round                      4 holdout for good
 // The same rule applies in both directions: nobody waits for a wallet they wouldn't use.
+// ASSUMED. Under DoubleStone, flexible owners persuaded by the public label want stronger keys from then on, so they join 0 or 1. Up to version
+// 3.2.2 they were group 5: they took whichever wallet came first, whatever "interim" said, and then upgraded only as slowly as owners who want bare k1.
 // A strict default changes nothing until it's offered: 6 acts like 2 and 8 acts like 7 before then.
 // Bare k1 is held by: 0 owners who only took it while waiting, 1 flexible owners, 2 temporary holdouts, 3 permanent holdouts.
 // For each: a = amount, r = amount weighted by how often its key is public, compared with the starting rate;
@@ -75,7 +77,7 @@ const HOLD=[null,0,1,2,3,1,1,1,1],NG=HOLD.length;
 function sim(S,o,end,at,k=1){
  const O=OPT[o],ban=!!O.ban,d=dates(S,o,at),h=1/k,half=S.half*(ban?1+p(S.paceW):1),P=pool(S),H=people(S),now=ban?0:p(S.interim),win=O.def?winOver(S):0,see=O.lab?p(S.vis):0;
  const st=p(S.stay),noH=1-p(S.backup),noP=1-p(S.backupPub),noF=1-p(S.backupPerm),shared=S.order==='shared',full=h*DAYS*144e6,cap=full*p(S.block),rr=S.rot>0?1-(1-p(S.rot))**(h/12):0;
- const split=ban?[1,0,0,0,0]:[(1-see)*(1-win)*(1-now),see,(1-see)*win*(1-now),(1-see)*(1-win)*now,(1-see)*win*now],flexTo=(x,m)=>{x[2]+=m*split[0];x[5]+=m*split[1];x[6]+=m*split[2];x[7]+=m*split[3];x[8]+=m*split[4]};
+ const split=ban?[1,0,0,0,0]:[(1-see)*(1-win)*(1-now),see,(1-see)*win*(1-now),(1-see)*(1-win)*now,(1-see)*win*now],flexTo=(x,m)=>{x[2]+=m*split[0];x[0]+=m*split[1]*(1-now);x[1]+=m*split[1]*now;x[6]+=m*split[2];x[7]+=m*split[3];x[8]+=m*split[4]};
  const A=P.g.map((g,i)=>{const rest=1-st-H.b[i],w=[rest*(1-now),rest*now,0,H.h[i]*p(S.temp),H.h[i]*(1-p(S.temp)),0,0,0,0];flexTo(w,H.b[i]-H.h[i]);
   return{V:g.V,N:g.N,f:g.all,c:g.cut,wait:w,q:HOLD.map(()=>0),a:[0,0,0,0],r:[0,0,0,0],ea:[0,0,0,0],ek:[0,0,0,0],er:[0,0,0,0],lq1:0,lq2:0,w1:0,w2:0,strong:0,rot:1,done:0,turned:0,hidN:0}});
  const parts=['a','r','ea','ek','er'],out=[];let vFirst=0,vLater=0,vRot=0,peak=0,over=0;
@@ -200,7 +202,8 @@ function outcome(S,o,kind,T=S.T,k=1){const f=KIND[kind],w=f(sim(S,'W',T,undefine
 // Monthly steps are coarse when people move or change their minds very quickly. This compares them with 16 steps a month.
 function stepCheck(S){let most=0,flip=false;for(const o of['H','HX'])for(const k of['slow','fast']){const a=outcome(S,o,k),b=outcome(S,o,k,S.T,16);most=Math.max(most,Math.abs(a.d-b.d));if(a.lead!==b.lead)flip=true}return{most,flip}}
 // Share of eligible bare-k1 BTC that wallet defaults must win over. level = where the two are exactly equal; tie = the range within the tie band.
-function reachNeeded(S,kind,T=S.T,lab=''){const f=KIND[kind],w=f(sim(S,'W',T)[T]),val=c=>f(sim({...S,single:100,covS:c,accept:100},lab+'HX',T)[T])-w,pts=[...Array(11)].map((_,i)=>[i*10,val(i*10)]),full=pts[10][1];
+// lab = 'D' asks the same about DoubleStone with strict defaults. The page only asks about Hashstone.
+function reachNeeded(S,kind,T=S.T,lab=''){const f=KIND[kind],w=f(sim(S,'W',T)[T]),val=c=>f(sim({...S,single:100,covS:c,accept:100},lab?'DX':'HX',T)[T])-w,pts=[...Array(11)].map((_,i)=>[i*10,val(i*10)]),full=pts[10][1];
  if(pts.every(x=>Math.abs(x[1])<CENT))return{why:'equal',level:[],tie:[{from:0,to:100}],full};
  const R=solve([{pts,val}],S.tie*1e3),level=R.level.map(z=>z.from);return{why:level.length?'ok':pts[0][1]>0?'W':'O',level,tie:R.tie,full}}
 // The share of permanent holdouts with a usable backup, 0 to 100%. It only changes how existing coins are counted, so the result is a straight line and

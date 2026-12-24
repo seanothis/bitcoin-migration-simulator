@@ -38,8 +38,8 @@ with sync_playwright() as p:
         after=(json.loads(get(h,'json')),get(h,'csv'),seen(h)); h.context.close()
         ok(name,still and before==after,f"half-life {after[0]['settings']['half']}, fee {after[0]['settings']['fee']}" if i==names.index('Two-year timeline') else '')
     print('Pages, state and counterexamples')
-    g.click('#reset'); done(g); a=json.loads(get(g,'json')); ok('Reset clears the link, the fee and the view',g.evaluate('location.hash')=='' and g.input_value('#fee')=='2' and a['settings_code']=='s32' and a['view']=={'riv':'H','brk':'slow'})
-    put(g,{'fee':20}); c=json.loads(get(g,'json')); ok('Changing the fee changes the saved file',c['settings']['fee']==20 and c['settings_code']=='s32-fee-20'); g.reload(); done(g); ok('The fee survives a reload',g.input_value('#fee')=='20')
+    g.click('#reset'); done(g); a=json.loads(get(g,'json')); ok('Reset clears the link, the fee and the view',g.evaluate('location.hash')=='' and g.input_value('#fee')=='2' and a['settings_code']=='s323' and a['view']=={'riv':'H','brk':'slow'})
+    put(g,{'fee':20}); c=json.loads(get(g,'json')); ok('Changing the fee changes the saved file',c['settings']['fee']==20 and c['settings_code']=='s323-fee-20'); g.reload(); done(g); ok('The fee survives a reload',g.input_value('#fee')=='20')
     g.click('#reset'); put(g,{'T':12}); t=g.inner_text('[data-need]'); ok('Break in month 12: no winner claimed','equal' in t and 'leaves less' not in t,t)
     g.click('#reset'); put(g,{'bAll':0}); t=g.inner_text('#hs'); ok('No bare k1: month 18, not 17','Month 18' in t and 'Month 17' not in t and 'Exactly equal' in t and 'Exactly level in month 18.' in t)
     cell=lambda n:g.evaluate("n=>document.querySelectorAll('#hs .when')[n].children[1].innerText",n)          # Hashstone's date moves: 0 plain slow, 1 plain fast, 2 strict slow, 3 strict fast
@@ -71,6 +71,17 @@ with sync_playwright() as p:
     z,c,j=at('s32-T-25-rP-12'); t=z.inner_text('#measTxt'); ok('and none is still reported as none','None of it has been spent again since then' in t,t); z.context.close()
     z,c,j=at('s32-minBand-5-bL-0'); t=z.inner_text('#permTxt'); ok('No cause is given when it isn\'t certain','120k BTC' in t and "doesn't change the at-risk figures" in t and 'early' not in t,t); z.context.close()
     z,c,j=at('s32'); t=z.inner_text('body'); ok('The public-key note says what it covers',"except permanent holdouts', which follow their own rate" in t); ok('The slow-break statement has its condition','nobody pays to hide them' in t); ok('The unsupported statement about a lab is gone','one of the labs' not in t and 'made by Anthropic' in t); z.context.close()
+    print('DoubleStone: the version 3.2.2 review')
+    NOTE='can differ from versions 3.2 to 3.2.2'; z,c,j=at('s32-vis-20-rP-8'); t=z.inner_text('#twin'); fast=lambda g,n:g.evaluate("n=>{const r=document.querySelectorAll('#meas tr')[6].children;return r[n].innerText.split(' BTC')[0]}",n)
+    ok('An old link opens with its settings kept and gets a new code',j['settings']['vis']==20 and j['settings']['rP']==8 and j['settings_code']=='s323-rP-8-vis-20' and j['version']=='3.2.3')
+    ok('The page, the summary and the JSON file say its DoubleStone figures differ, word for word',NOTE in t and t in c and t in j['warnings'] and t in ' '.join(j['summary']),t)
+    old=page('file://'+os.path.join(os.path.dirname(PAGE[7:]),'previous-versions','version-3.2.2.html')+'#s32-vis-20-rP-8'); was,now=[[fast(y,i) for i in range(1,6)] for y in(old,z)]
+    ok('Waystone and Hashstone figures match the version 3.2.2 page, and DoubleStone\'s differ',was[:3]==now[:3] and was[3]!=now[3] and was[4]!=now[4],f'fast break, before {was}, after {now}'); old.context.close(); z.context.close()
+    old=page('file://'+os.path.join(os.path.dirname(PAGE[7:]),'previous-versions','version-3.2.2.html')+'#s323-vis-20-rP-8'); ok('The version 3.2.2 page refuses a new link instead of showing it with old rules','another version' in old.inner_text('#msg') and old.input_value('input[data-k=vis]')=='0'); old.context.close()
+    for code in('s32','s32-vis-20','s32-rP-8','s32-vis-20-rK-12','s323-actD-6'):
+        z,c,j=at(code); ok(f'No such note where nothing differs: {code}',NOTE not in z.inner_text('body') and NOTE not in c and not any(NOTE in x for x in j['warnings'])); z.context.close()
+    g.click('#reset'); done(g); put(g,{'vis':20,'rP':8}); q=g.inner_text('#twin'); put(g,{'vis':0}); ok('The note follows the settings',NOTE in q and NOTE not in g.inner_text('#twin')); t=g.evaluate("document.querySelector('[data-c=vis] small').textContent"); ok('The label setting is described as an assumption','Assumed' in t and 'Nobody has measured this' in t and 'defaults missed' not in t,t)
+    z=page(); z.evaluate("localStorage.clear();localStorage.setItem('sim-v32','s32-fee-7-T-30')"); z.reload(); done(z); ok('Settings kept in the browser by version 3.2.2 are still picked up',z.input_value('#fee')=='7' and json.loads(get(z,'json'))['settings']['T']==30); z.context.close()
     for h in('#s3-100-1n-14-5','#s31-T-24'):
         old=page(PAGE+h); ok(f'An older link explains itself: {h}','another version' in old.inner_text('#msg')); old.context.close()
     g.click('#reset'); done(g); g.evaluate("document.getElementById('chk').open=true"); g.wait_for_function("document.querySelectorAll('#checks li').length>0"); r=g.evaluate("[...document.querySelectorAll('#checks li')].map(l=>l.innerText)"); ok('Live checks',len(r)==29 and all(l.startswith('Passed') for l in r),f'{len(r)} checks')

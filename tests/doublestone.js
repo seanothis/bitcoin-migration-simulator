@@ -1,0 +1,23 @@
+// Prints the tables in BEFORE-AND-AFTER.md:  node tests/doublestone.js     (about 10 seconds; add 256 to look for changes of leader at 256 steps a month, about 2 minutes). tests/run.js checks that the document matches.
+// Before = the version 3.2 model, whose code versions 3.2.1 and 3.2.2 also use. After = this version.
+// Everything uses the starting settings, with k1 breaking in month 48, and changes only what each table names. A tie is 50,000 BTC or less.
+'use strict';
+const m=require('./load.js'),old=require('./fixtures/v3.2-model.js'),NAME={W:'Waystone',D:'DoubleStone',DX:'DoubleStone',tie:'tie',equal:'equal'};
+const gap=(M,c,o,k,n=1)=>M.outcome({...m.START,...c},o,k,48,n),n0=x=>Math.round(Math.abs(x)).toLocaleString('en'),one=x=>x.toFixed(1)+'%',say=z=>`${NAME[z.lead]} ${n0(z.d)}`;
+const pair=(c,o,k,n)=>{const a=gap(old,c,o,k,n),b=gap(m,c,o,k,n);return Math.abs(a.d-b.d)<.5?`${say(b)}, unchanged`:a.lead===b.lead?`${say(a)} → ${n0(b.d)}`:`**${say(a)} → ${say(b)}**`};
+const rows=L=>L.map(([t,c])=>`| ${t} | ${[['D','slow'],['D','fast'],['DX','slow'],['DX','fast']].map(([o,k])=>pair(c,o,k)).join(' | ')} |`);
+const head=t=>[`| ${t} | Plain, slow | Plain, fast | Strict defaults, slow | Strict defaults, fast |`,'|---|---|---|---|---|'];
+// Whole label percentages at which the leader changes, for stronger wallets one to twelve months after bare-k1 wallets
+function changes(steps=1){const R=[];let n=0;for(const k of['slow','fast'])for(const o of['D','DX'])for(let g=1;g<=12;g++){let run=null;for(let vis=1;vis<=30;vis++){n++;const c={vis,rP:6+g},a=gap(old,c,o,k,steps).lead,b=gap(m,c,o,k,steps).lead,t=a===b?'':`${NAME[a]} → ${NAME[b]}`;if(t&&run?.t===t)run.to=vis;else{run=t?{o,k,g,t,from:vis,to:vis}:null;if(run)R.push(run)}}}return{n,R}}
+function tables(){const late=(g,v)=>[`${v}%, ${g} month${g>1?'s':''} later`,{vis:v,rP:6+g}];
+ const main=[...head('Label persuades, and stronger-key wallets come'),...rows([1,2,6].flatMap(g=>[5,10,20].map(v=>late(g,v))))].join('\n');
+ const other=[...head('Label persuades 20%'),...rows([['Both wallets together',{vis:20}],['Stronger-key wallets 6 months earlier',{vis:20,rK:12}],['6 months later, half take the first wallet',{vis:20,rP:12,interim:50}],['6 months later, early bare k1 has a backup',{vis:20,rP:12,commit:-6}],['The same, and half take the first wallet',{vis:20,rP:12,commit:-6,interim:50}]])].join('\n');
+ const steps=['| Strict defaults, fast break, label 20% | 1 step a month | 16 | 64 | 256 |','|---|---|---|---|---|',...[[2,8],[1,7]].map(([g,rP])=>`| Stronger-key wallets ${g} month${g>1?'s':''} later | ${[1,16,64,256].map(n=>pair({vis:20,rP},'DX','fast',n)).join(' | ')} |`)].join('\n');
+ const need=['| Label persuades | Level with Waystone | Practical tie |','|---:|---:|---:|',...[0,10,20,30].map(vis=>{const r=m.reachNeeded({...m.START,vis},'fast',48,'D');return`| ${vis}% | ${one(r.level[0])} | ${one(r.tie[0].from)} to ${one(r.tie[0].to)} |`})].join('\n');
+ return{main,other,steps,need}}
+// Does the change leave less or more at risk under DoubleStone? Random settings with a label and bare-k1 wallets first, both kinds and both breaks
+function direction(N=500){let s=77;const u=()=>(s=s*16807%2147483647)/2147483647,pi=(a,b)=>Math.round(a+(b-a)*u()),c={less:0,more:0,same:0,moreAndOnOldAddresses:0,moreWithoutACause:0};
+ for(let i=0;i<N;i++){const rK=pi(0,12),q={...m.START,T:pi(24,84),rK,rP:rK+pi(1,12),vis:5+u()*45,interim:u()<.5?0:u()*100,bareX:.3+u()*1.7,commit:u()<.5?0:-pi(1,12),half:3+u()*15,bL:5+u()*40,bM:5+u()*40,bS:5+u()*40,backup:u()*100,backupPerm:u()*100,later:u()*25,hold:u()*60};
+  for(const o of['D','DX']){const a=old.sim(q,o,q.T)[q.T],b=m.sim(q,o,q.T)[q.T];for(const k of['slow','fast']){const d=m.KIND[k](b)-m.KIND[k](a);c[Math.abs(d)<1?'same':d<0?'less':'more']++;if(d>=1){if(b.legB>a.legB+1)c.moreAndOnOldAddresses++;if(q.bareX>=1&&(k==='slow'||q.commit>=0))c.moreWithoutACause++}}}}return c}
+module.exports={tables,changes,direction,gap};
+if(require.main===module){console.log(Object.values(tables()).join('\n\n'));const steps=+process.argv[2]||1,{n,R}=changes(steps);console.log(`\nWith ${steps} step${steps>1?'s':''} a month, the leader changes in ${R.reduce((s,r)=>s+r.to-r.from+1,0)} of ${n.toLocaleString('en')} combinations:`);for(const r of R)console.log(`  ${r.o}, ${r.k} break, stronger-key wallets ${r.g} month${r.g>1?'s':''} later, label ${r.from}% to ${r.to}%: ${r.t}`);const c=direction();console.log(`\nBTC at risk under DoubleStone on random settings where the rule applies: less in ${c.less.toLocaleString('en')}, more in ${c.more}, the same in ${c.same}. More was still on old addresses in ${c.moreAndOnOldAddresses} of the ${c.more}`)}

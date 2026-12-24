@@ -1,6 +1,6 @@
 # Waystone vs Hashstone: Bitcoin migration simulator
 
-Version 3.2.2, 24 December 2026. Private release candidate, not published.
+Version 3.2.3, 24 December 2026. Private release candidate, not published.
 
 It asks one question: under assumptions you choose, when does each draft upgrade leave less bitcoin at risk if secp256k1 (k1) breaks? It doesn't predict anything or recommend a proposal.
 
@@ -14,6 +14,8 @@ For offline use, open [index.html](index.html), select **Download raw file** and
 
 [MODEL.md](MODEL.md) explains the evidence, assumptions, calculations and sensitivity to wallet choices. The [source](model.js), [input data](data/inputs.json) and [tests](tests/) are included in this repository.
 
+[BEFORE-AND-AFTER.md](BEFORE-AND-AFTER.md) shows what changed in v3.2.3 and how it affects saved scenarios.
+
 ## Private preview
 
 The [startup configuration](.devcontainer.json) serves a copy of only `index.html` on localhost. Keep forwarded port 8000 private. To stop the workspace, use [Your codespaces](https://github.com/codespaces). A new workspace gets a different address. Remove these personal workspace links before any public release.
@@ -23,8 +25,8 @@ The [startup configuration](.devcontainer.json) serves a copy of only `index.htm
 You need Node 20 or newer. The Python check needs Python 3. Neither needs any packages.
 
 ```sh
-node tests/run.js            # 130 tests, about 40 seconds
-node tests/run.js --python   # 131 tests. Also reruns the independent Python version, about two minutes more
+node tests/run.js            # 149 tests, about a minute
+node tests/run.js --python   # 150 tests. Also reruns both independent Python versions, about two minutes more
 python3 build.py             # rebuilds index.html, which should come out identical
 ```
 
@@ -78,7 +80,8 @@ It's an illustration. No source supports it. Against strict defaults in a fast b
 - **The Python version is separate code, not a separate model.** It uses the same assumptions and input data. Agreement means the arithmetic is right, not that the assumptions are.
 - **It covers** BTC balances for Waystone, Hashstone and Hashstone with strict defaults in 20 configurations, for every whole start month in both directions. That includes separate wallet dates, late defaults, late backups and permanent holdouts' own backup rate. It also finds level points where the lead changes between two neighbouring whole months.
 - **It refuses** DoubleStone, any setting it doesn't have, and any case where blocks could fill up.
-- **It doesn't check** full blocks, key hiding, exposure by coin size, a size cutoff, fixed holdouts, output counts, fees, milestones, or several level points inside one month. `tests/run.js` covers these, but using `model.js` itself.
+- **A second Python script covers DoubleStone.** `tests/doublestone_check.py` checks balances at the break, block space for first and second moves, and the default conversion DoubleStone needs, in 14 cases. It doesn't check DoubleStone's start dates or milestones, and it has the other gaps listed below.
+- **Neither checks** full blocks, key hiding, exposure by coin size, a size cutoff, fixed holdouts, output counts, fees, milestones, or several level points inside one month. `tests/run.js` covers these, but using `model.js` itself.
 - **The solver between whole months is tested against direct runs.** `node tests/dense-grid.js` does this for as many random settings as you like.
 - **Passing tests don't make the model neutral or realistic.** Most settings are guesses.
 
@@ -86,27 +89,40 @@ It's an illustration. No source supports it. Against strict defaults in a fast b
 
 | File | What it is |
 |---|---|
-| `model.js` | The whole model. Its code is the same as in versions 3.2 and 3.2.1 |
+| `model.js` | The whole model. Two lines differ from versions 3.2 to 3.2.2, both for DoubleStone only |
 | `state.js` | Setting ranges, named scenarios, how a scenario is saved and reopened, and the time-step check |
 | `checks.js` | Checks that run both in the page and in the tests |
 | `ui.js`, `shell.html`, `build.py`, `fonts/` | The page and how it's put together |
 | `data/inputs.json` | Every published figure used, with its block, source and reuse terms |
-| `tests/run.js` | The test runner. Sections 3 to 10 are the reviews' counterexamples. Section 11 checks `MODEL.md` against the model |
+| `tests/run.js` | The test runner. Sections 3 to 10 are the reviews' counterexamples. Section 11 checks `MODEL.md` against the model. Section 12 covers DoubleStone |
 | `tests/audit-v3.1-gates.js` | The version 3.1 review's own eight checks, unchanged |
 | `tests/dense-grid.js` | The solver test on random settings |
 | `tests/reversals.js`, `tests/refusal.js` | The scripts behind the reversal table here and the refusal tables in `MODEL.md` |
 | `tests/independent_check.py`, `cases.json`, `independent-results.json` | The Python version, the 20 cases it runs, and its saved output |
+| `tests/doublestone_check.py`, `doublestone-results.json` | The Python version of DoubleStone, with its 14 cases, and its saved output |
+| `tests/doublestone.js` | The script behind the tables in `BEFORE-AND-AFTER.md` |
 | `tests/browser.py` | The browser test |
 | `tests/fixtures/` | The version 1, 2, 3, 3.1 and 3.2 models and the version 3.2.1 settings, unchanged |
-| `test-results/` | Test logs supplied with v3.2.2 and a SHA-256 manifest for the current package files |
+| `previous-versions/` | The unchanged v3.2.2 page used in the browser tests for saved links |
+| `test-results/` | Test logs supplied with v3.2.3 and a SHA-256 manifest for the current package files |
 | `MODEL.md` | How the model works and what its results depend on |
+| `BEFORE-AND-AFTER.md` | What version 3.2.3 changed: results before and after, old links, and every file touched |
 | `CHANGELOG.md` | What changed and why, with a reply to every audit finding |
 
 ## Saved scenarios
 
-A saved link ends in a code such as `s32-T-24-rP-18`. It lists each setting that differs from the starting point, with every digit kept. `m` stands for a minus sign and `p` for a decimal point. The code covers the fee rate and the view as well as the model settings. It's also in every row of the CSV and in the JSON file.
+A saved link ends in a code such as `s323-T-24-rP-18`. The first part names the rules it was saved under. It lists each setting that differs from the starting point, with every digit kept. `m` stands for a minus sign and `p` for a decimal point. The code covers the fee rate and the view as well as the model settings. It's also in every row of the CSV and in the JSON file.
 
-Links saved in versions 3.2 and 3.2.1 also work here and give the same numbers. Links from before that aren't converted, because the rules have changed. The page says so if you open one.
+**Links from versions 3.2 to 3.2.2 start with `s32` and still open**, with every setting kept. Every Waystone and Hashstone number is the same.
+
+**DoubleStone's numbers can differ, even with identical settings.** That happens only if both of these are true:
+
+- The label persuades someone (`vis` is above zero).
+- Bare-k1 wallets are ready before stronger-key wallets.
+
+The page, the copied summary and the JSON file all say so for any scenario like that. To compare exported files, check the version in the JSON file, or the start of the `settings_code` in the CSV: `s323` is this version, and `s32` is 3.2 to 3.2.2. Version 3.2.2 won't open an `s323` link.
+
+Links from before version 3.2 aren't converted, because more rules have changed. The page says so if you open one.
 
 ## Warnings in saved results
 

@@ -1,5 +1,47 @@
 # Change log
 
+## Version 3.2.3, 24 December 2026
+
+A private release candidate. It corrects two DoubleStone issues found by independent reviews. Every Waystone and Hashstone result is the same as in versions 3.2 to 3.2.2. `BEFORE-AND-AFTER.md` has the figures and a list of every file changed.
+
+### Response to each finding
+
+| Finding | Response |
+|---|---|
+| Asking how much wallet defaults must win over for DoubleStone always failed | **Agreed, fixed. A programming error.** The function named an option that doesn't exist. It could only stop with an error, never give a wrong number, and nothing on the page used it. It now matches direct runs. |
+| Owners persuaded by a public label took bare k1 if its wallets came first, whatever share was set to take the first wallet | **Agreed, changed. A change of assumption, not an arithmetic error.** They now act like owners who prefer stronger keys. The old rule could be defended if a label works only at the moment of choice, but it wasn't documented, and it broke the page's own rule that owners wait for the wallet they want. Those who do take bare k1 as a stopgap now upgrade at the normal pace and pay for the second move. Before, they upgraded only at the slow rate for owners who want bare k1. |
+
+### What can differ from version 3.2.2
+
+Only DoubleStone, and only if a label persuades someone **and** bare-k1 wallets are ready before stronger-key wallets. No named scenario, published figure or starting result is like that.
+
+### What hasn't changed
+
+- **Two lines of `model.js` differ**, and a test checks that nothing else does.
+- **Every setting, range, sweep and named scenario** is identical.
+- **Holdouts and strict defaults** follow the same rules as before.
+
+### Links and saved files
+
+- New links start with `s323`. Links from versions 3.2 to 3.2.2 (`s32`) still open.
+- If a scenario's DoubleStone figures can differ from those versions, the page, the copied summary and the JSON file say so.
+
+### Added
+
+- **Regression tests for DoubleStone**: wallet order, interim use, upgrades and their cost, conversion thresholds, time steps and links.
+- **`tests/doublestone_check.py`**, a separate Python version of DoubleStone, which the existing Python check doesn't cover. That check is unchanged.
+- **`tests/doublestone.js`**, which prints the before-and-after tables.
+
+### Corrected wording
+
+- The page said the label acts on owners whom defaults missed. The model does the reverse: defaults act on owners the label didn't persuade.
+
+### Still limited
+
+- **Nobody has measured what a public label is worth**, or what persuaded owners would do before a stronger wallet exists.
+- **The page's time-step warning doesn't cover DoubleStone.** Close to a tie, finer steps can change who leads.
+- The limits listed under versions 3.2.1 and 3.2.2 still apply.
+
 ## Version 3.2.2, 24 December 2026
 
 A private release candidate. One wording fix, and `MODEL.md` joins the package. The model, its assumptions, its settings and its results are the same as in versions 3.2 and 3.2.1.

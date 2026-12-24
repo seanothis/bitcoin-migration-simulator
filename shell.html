@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Waystone vs Hashstone: Bitcoin migration simulator</title>
-<meta name="claude:search" content="Version 3.2.2 of an interactive simulator comparing two draft Bitcoin signature upgrades, Waystone and Hashstone, with and without strict wallet defaults. Shows which leaves less bitcoin at risk if secp256k1 breaks, how start dates change that in both directions, milestones, migration costs and which assumptions move the answer. White journal-style page with line charts, a start-date map, a sensitivity chart, scenario tables, equations and sources.">
+<meta name="claude:search" content="Version 3.2.3 of an interactive simulator comparing two draft Bitcoin signature upgrades, Waystone and Hashstone, with and without strict wallet defaults. Shows which leaves less bitcoin at risk if secp256k1 breaks, how start dates change that in both directions, milestones, migration costs and which assumptions move the answer. White journal-style page with line charts, a start-date map, a sensitivity chart, scenario tables, equations and sources.">
 <style>
 @@FONTS@@
 /* Journal article: white, ink, ultramarine lead; one colour per option everywhere; ink ramp for risk groups */
@@ -222,7 +222,7 @@ svg text{fill:var(--soft);font:13px Inter,system-ui,sans-serif}
 <div class="method">
 <details><summary>The equations and the order of events each month</summary><dl class="eq">
 <div><dt>1. When wallets exist</dt><dd>activation + shared wallet time + any extra for that design, never before activation. Stronger-key and bare-k1 wallets have separate dates. Strict defaults need stronger-key wallets first.</dd></div>
-<div><dt>Who waits for what</dt><dd>owners wait for the wallet they want, unless you set them to take the first one. A strict default changes nothing until it's offered. Until then, owners who'll accept it act like everyone else who prefers bare k1. Nobody waits for a wallet they wouldn't use.</dd></div>
+<div><dt>Who waits for what</dt><dd>owners wait for the wallet they want, unless you set them to take the first one. A strict default changes nothing until it's offered. Until then, owners who'll accept it act like everyone else who prefers bare k1. Nobody waits for a wallet they wouldn't use. Under DoubleStone, owners persuaded by the public label act like owners who want stronger keys from the start. That's an assumption, not a measurement.</dd></div>
 <div><dt>Backups</dt><dd>a new bare-k1 coin includes a backup path at the rate you set, from the month wallets can add one. It counts once owners can spend through it. A coin created before then has none until it's spent again. In the CSV, bare_k1_created_before_backups_btc is those early coins, including any that have been spent again since and could have a backup now. To get bare k1 with no usable backup today, subtract old_address_btc from k1_only_usable_way_btc.</dd></div>
 <div><dt>2. Holdouts come round</dt><dd>share × (1 − 2^(−1 ÷ months for half)), counted from when stronger-key wallets exist under that design</dd></div>
 <div><dt>3. Owners decide to move</dt><dd>people still waiting × (1 − 2^(−1 ÷ months for half to move)), from the month their kind of wallet exists</dd></div>
@@ -243,6 +243,9 @@ svg text{fill:var(--soft);font:13px Inter,system-ui,sans-serif}
 <details><summary>Two answers from wallet makers that would narrow this most</summary><ol style="padding-left:20px;margin:0;max-width:72ch"><li style="margin-bottom:12px"><b>Readiness.</b> "For the BTC your users hold, what share could receive, sign and recover with each key type in production 0, 3, 6 and 12 months after activation, under each proposal? Which of that work is the same for both?"</li>
 <li><b>Choices.</b> "With the same dates and fees, where would that BTC be after 12 and 24 months if bare k1 were allowed, if k1 + P-521 were the default, and if bare k1 weren't allowed? Please split it into old addresses, bare k1 with a usable backup, bare k1 without one, and no bare-k1 path. Would the earliest bare-k1 coins already include a backup?"</li></ol></details>
 <details><summary>What changed</summary>
+<p class="sm"><b>Version 3.2.3.</b> DoubleStone only. Every Waystone and Hashstone result is the same as in versions 3.2 to 3.2.2.</p><ul style="padding-left:20px;margin:8px 0 20px;max-width:78ch">
+<li>Owners persuaded by a public label now act like owners who prefer stronger keys. Before, they took the first wallet to arrive. This changes DoubleStone's figures only if the label persuades someone and bare-k1 wallets come first.</li>
+<li>Links saved in versions 3.2 to 3.2.2 still open. The page says when their DoubleStone figures would differ.</li></ul>
 <p class="sm"><b>Version 3.2.2.</b> One wording fix. The model and its results are the same as in versions 3.2 and 3.2.1.</p><ul style="padding-left:20px;margin:8px 0 20px;max-width:78ch">
 <li>The note about early bare-k1 coins said none had been spent again when the amount was under 500 BTC. It now gives the amount.</li></ul>
 <p class="sm"><b>Version 3.2.1.</b> Reporting only. The model and its results are the same as in version 3.2.</p><ul style="padding-left:20px;margin:8px 0 20px;max-width:78ch">
@@ -275,7 +278,7 @@ svg text{fill:var(--soft);font:13px Inter,system-ui,sans-serif}
 <li>Recent behaviour: <a href="https://arxiv.org/abs/2612.26891">Kumar and Sahay, Table V</a>, and <a href="https://delvingbitcoin.org/t/3802/10">sampled payments</a>.</li>
 <li>Rules, as read on 23 December: <a href="https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789">Waystone</a>, posted 17 December, the <a href="https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md">Hashstone draft, version 621d3bb</a>, and <a href="https://bips.dev/360/">BIP 360</a>. All are drafts with no activation date.</li>
 <li>Wallet pledge: <a href="https://delvingbitcoin.org/t/3967">Waycover</a>, which leaves out multisig and custom scripts. Two address types: <a href="https://x.com/Excellion/status/2134117641417605181">Samson Mow's Stonecover</a>. Address flag: raised by <a href="https://delvingbitcoin.org/t/3835/130">Greg Maxwell</a>.</li></ul>
-<p class="soft sm" style="margin-top:18px">Nobody named here has reviewed or endorsed this page. Built with Claude, made by Anthropic, and audited with ChatGPT, made by OpenAI. The model uses only public information. Version 3.2.2, 24 December 2026.</p>
+<p class="soft sm" style="margin-top:18px">Nobody named here has reviewed or endorsed this page. Built with Claude, made by Anthropic, and audited with ChatGPT, made by OpenAI. The model uses only public information. Version 3.2.3, 24 December 2026.</p>
 <details style="margin-top:14px"><summary>Licences and notices</summary><p class="sm">The code is under the MIT licence. The coin-size data is from Bitview under CC BY 4.0, with the smallest bands added together. The public-key shares by coin size are from Written in Bitcoin, also CC BY 4.0. Here its counts of exposed outputs are divided by Bitview's output counts at block 978,959, and the 0.01 to 0.1 BTC share is copied to the band below it. Inter and Spectral are under the SIL Open Font License. The full texts follow.</p>@@NOTICES@@</details>
 </div></footer>
 </main>

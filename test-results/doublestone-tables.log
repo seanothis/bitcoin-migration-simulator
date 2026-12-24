@@ -1,0 +1,43 @@
+| Label persuades, and stronger-key wallets come | Plain, slow | Plain, fast | Strict defaults, slow | Strict defaults, fast |
+|---|---|---|---|---|
+| 5%, 1 month later | Waystone 419,957 → 418,623 | Waystone 294,996 → 288,277 | Waystone 199,189 → 197,855 | tie 14,833 → 21,552 |
+| 10%, 1 month later | Waystone 400,095 → 397,426 | Waystone 267,121 → 253,683 | Waystone 190,947 → 188,277 | tie 26,402 → 39,840 |
+| 20%, 1 month later | Waystone 360,371 → 355,032 | Waystone 211,371 → 184,495 | Waystone 174,461 → 169,122 | **tie 49,538 → DoubleStone 76,414** |
+| 5%, 2 months later | Waystone 415,870 → 413,306 | Waystone 415,857 → 402,951 | Waystone 212,135 → 209,572 | Waystone 129,933 → 117,026 |
+| 10%, 2 months later | Waystone 397,540 → 392,413 | Waystone 390,133 → 364,320 | Waystone 204,529 → 199,401 | Waystone 119,257 → 93,445 |
+| 20%, 2 months later | Waystone 360,881 → 350,626 | Waystone 338,684 → 287,059 | Waystone 189,315 → 179,060 | **Waystone 97,906 → tie 46,281** |
+| 5%, 6 months later | Waystone 396,780 → 390,272 | Waystone 796,288 → 763,527 | Waystone 250,615 → 244,107 | Waystone 591,159 → 558,397 |
+| 10%, 6 months later | Waystone 383,629 → 370,614 | Waystone 777,833 → 712,310 | Waystone 245,158 → 232,142 | Waystone 583,500 → 517,977 |
+| 20%, 6 months later | Waystone 357,329 → 331,298 | Waystone 740,923 → 609,877 | Waystone 234,243 → 208,212 | Waystone 568,182 → 437,136 |
+
+| Label persuades 20% | Plain, slow | Plain, fast | Strict defaults, slow | Strict defaults, fast |
+|---|---|---|---|---|
+| Both wallets together | Waystone 359,336, unchanged | Waystone 72,362, unchanged | Waystone 158,065, unchanged | DoubleStone 210,105, unchanged |
+| Stronger-key wallets 6 months earlier | Waystone 376,012, unchanged | Waystone 224,532, unchanged | Waystone 160,993, unchanged | DoubleStone 131,782, unchanged |
+| 6 months later, half take the first wallet | Waystone 357,329 → 331,298 | Waystone 740,923 → 609,877 | Waystone 234,243 → 208,212 | Waystone 568,182 → 437,136 |
+| 6 months later, early bare k1 has a backup | Waystone 357,329 → 331,298 | DoubleStone 78,623 → 92,344 | Waystone 234,243 → 208,212 | DoubleStone 251,364 → 265,085 |
+| The same, and half take the first wallet | Waystone 357,329 → 331,298 | DoubleStone 382,779 → 407,906 | Waystone 234,243 → 208,212 | DoubleStone 555,520 → 580,647 |
+
+| Strict defaults, fast break, label 20% | 1 step a month | 16 | 64 | 256 |
+|---|---|---|---|---|
+| Stronger-key wallets 2 months later | **Waystone 97,906 → tie 46,281** | **Waystone 94,590 → tie 42,965** | **Waystone 94,421 → tie 42,796** | **Waystone 94,379 → tie 42,754** |
+| Stronger-key wallets 1 month later | **tie 49,538 → DoubleStone 76,414** | DoubleStone 52,848 → 79,724 | DoubleStone 53,016 → 79,892 | DoubleStone 53,058 → 79,934 |
+
+| Label persuades | Level with Waystone | Practical tie |
+|---:|---:|---:|
+| 0% | 32.0% | 23.7% to 40.3% |
+| 10% | 24.4% | 15.2% to 33.6% |
+| 20% | 15.0% | 4.6% to 25.3% |
+| 30% | 2.8% | 0.0% to 14.7% |
+
+With 1 step a month, the leader changes in 19 of 1,440 combinations:
+  DX, fast break, stronger-key wallets 1 month later, label 13% to 20%: tie → DoubleStone
+  DX, fast break, stronger-key wallets 2 months later, label 20% to 30%: Waystone → tie
+
+BTC at risk under DoubleStone on random settings where the rule applies: less in 1,854, more in 102, the same in 44. More was still on old addresses in 102 of the 102
+exit 0
+
+With 256 steps a month, the leader changes in 19 of 1,440 combinations:
+  DX, fast break, stronger-key wallets 1 month later, label 12% to 18%: tie → DoubleStone
+  DX, fast break, stronger-key wallets 2 months later, label 19% to 30%: Waystone → tie
+

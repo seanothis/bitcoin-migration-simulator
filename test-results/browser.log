@@ -55,6 +55,19 @@ Reporting: the version 3.2 review
   pass  The public-key note says what it covers
   pass  The slow-break statement has its condition
   pass  The unsupported statement about a lab is gone
+DoubleStone: the version 3.2.2 review
+  pass  An old link opens with its settings kept and gets a new code
+  pass  The page, the summary and the JSON file say its DoubleStone figures differ, word for word  [DoubleStone's figures for these settings can differ from versions 3.2 to 3.2.2. In those, owners persuaded by the label took the first wallet to arrive. Here they act like owners who prefer stronger keys. The Waystone and Hashstone figures are the same in all of them.]
+  pass  Waystone and Hashstone figures match the version 3.2.2 page, and DoubleStone's differ  [fast break, before ['2.69M', '3.13M', '2.83M', '3.03M', '2.79M'], after ['2.69M', '3.13M', '2.83M', '2.98M', '2.74M']]
+  pass  The version 3.2.2 page refuses a new link instead of showing it with old rules
+  pass  No such note where nothing differs: s32
+  pass  No such note where nothing differs: s32-vis-20
+  pass  No such note where nothing differs: s32-rP-8
+  pass  No such note where nothing differs: s32-vis-20-rK-12
+  pass  No such note where nothing differs: s323-actD-6
+  pass  The note follows the settings
+  pass  The label setting is described as an assumption  [Assumed. DoubleStone only. These owners then act like owners who prefer stronger keys, in how long they wait and when they upgrade. Defaults act on the rest. Nobody has measured this.]
+  pass  Settings kept in the browser by version 3.2.2 are still picked up
   pass  An older link explains itself: #s3-100-1n-14-5
   pass  An older link explains itself: #s31-T-24
   pass  Live checks  [29 checks]
@@ -64,5 +77,5 @@ Reporting: the version 3.2 review
   pass  No sideways scrolling at 320 px
   pass  No script errors and no network requests
 
-62 of 62 passed, 158.0.8127.107
+74 of 74 passed, 158.0.8127.107
 exit 0
