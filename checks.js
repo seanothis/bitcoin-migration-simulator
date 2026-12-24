@@ -28,7 +28,7 @@ function checks(N=40){
  T('Identical policies match on exactly the same month',[0,-12].every(a=>['W','O'].every(dir=>{const x=match(Q({...same0(0),actW:a,actH:a}),'H','fast',dir);return x.latest===18+a&&x.level.length===1&&x.level[0].from===18+a})));
  // milestones
  T('A target met exactly counts in that month',['H','HX'].every(o=>milestone(START,o,'moved',50).month===27&&milestone(START,o,'moved',75).month===36));
- T('A target exactly at the ceiling is approached, not reached',milestone(Q({stay:10}),'H','moved',90).why==='approach');
+ T('A target exactly at the limit counts only if the share really gets there',milestone(Q({stay:10}),'H','moved',90).why==='approach'&&ids.every(o=>milestone(Q({half:1,block:2,vb:180,stay:10,hold:0}),o,'moved',90).why==='approach')&&['H','D'].every(o=>milestone(Q({act:3,rP:0,rK:2,half:1,hold:0,interim:100,later:0,block:100,...same0(100)}),o,'strong',75).month===5));
  T('Very slow upgrades are found late, not called "never"',['H','HX'].every(o=>{const a=milestone(Q({later:1}),o,'strong',95);return a.why==='beyond'&&a.month>1200}));
  T('"Never" is backed by an upper limit that includes everyone still waiting',['H','HX'].every(o=>{const c=ceiling(Q({later:0}),o,'strong');return c.hi>=c.lo&&c.hi-c.lo<1e-9&&c.hi<.9})&&ceiling(Q({later:0,defStart:24}),'HX','strong').hi<ceiling(Q({later:0}),'HX','strong').lo-.05);
  // what follows from the rules or the arithmetic

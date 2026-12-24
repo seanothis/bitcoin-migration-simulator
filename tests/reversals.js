@@ -3,7 +3,7 @@
 'use strict';
 const m=require('./load.js'),Q=c=>({...m.START,...c}),P=[['H','slow'],['H','fast'],['HX','slow'],['HX','fast']],all=v=>({bL:v,bM:v,bS:v});
 const ROWS=[['Prefer bare k1, %','20',0,100,1,all],['Waystone holdouts, % of those','25',0,100,1,v=>({hold:v})],['Permanent holdouts with a backup, %','90',0,100,1,v=>({backupPerm:v})],['Everyone on bare k1 with a backup, hidden keys, %','90',0,100,1,v=>({backup:v,backupPerm:v})],
-['BTC won over by strict defaults, %','58.5',0,100,1,v=>({single:100,covS:v,accept:100})],['Extra wallet time, Waystone only, months','0',-6,24,1,v=>({xW:v})],['Extra wallet time, Hashstone only, months','0',-6,24,1,v=>({xH:v})],
+['BTC won over by strict defaults, %','58.5',0,100,1,v=>({single:100,covS:v,accept:100})],['Extra wallet time, Waystone only, months','0',-6,24,1,v=>({xW:v})],['Extra wallet time, Hashstone and DoubleStone, months','0',-6,24,1,v=>({xH:v})],
 ['Stronger-key wallets after activation, months; early bare k1 has no backup','6',6,30,1,v=>({rP:v})],['The same; early bare k1 includes a backup','6',6,30,1,v=>({rP:v,commit:6-v})],
 ['Bare-k1 keys public, times the old-address rate','1',0,3,.1,v=>({bareX:v})],['Owners who hide a public key, % a year','0',0,80,1,v=>({rot:v})],['k1 breaks in month','48',19,120,1,v=>({T:v})]];
 const NAME={W:'Waystone',H:'Hashstone',HX:'Hashstone',tie:'tie',equal:'equal'},f=x=>String(+x.toFixed(1)).replace('-','−');

@@ -1,5 +1,6 @@
-// ================= Waystone vs Hashstone: Bitcoin migration simulator, version 3.2.3: model =================
-// Two lines of code differ from versions 3.2 to 3.2.2, both for DoubleStone only. tests/run.js checks that nothing else does.
+// ================= Waystone vs Hashstone: Bitcoin migration simulator, version 3.2.5: model =================
+// Every monthly balance, activation date and wallet date is the same as in versions 3.2.3 and 3.2.4. What changed since is reporting: which month a milestone is
+// said to be reached, and which results are said to depend on the time step. tests/run.js checks that nothing else did.
 // MEASURED. Every unspent output at block 978,959 (6 Dec 2026), in whole satoshis: [low, high, outputs, satoshis].
 // Bitview data, CC BY 4.0, https://github.com/FF-GardenFn/shrincs-plus-research at af713c3, spend-affordability/data/bands.json
 const BANDS=[[1e5,1e6,21599283,7434175604256],[1e6,1e7,11900277,37698283052752],[1e7,1e8,4148181,123387009232526],[1e8,1e9,914003,227206866751207],[1e9,1e10,141891,460105421281538],[1e10,1e11,20802,565984625825056],[1e11,1e12,1978,431380047121433],[1e12,1e13,62,144916680556407],[1e13,1e14,1,13001007836500]];
@@ -131,10 +132,24 @@ const FAR=3000,TINY=1e-9;
 function ceiling(S,o,kind){const st=p(S.stay),P=pool(S),H=people(S),perm=sum(P.g.map((a,i)=>a.V*H.h[i]))*(1-p(S.temp))/P.V,one=x=>({lo:x,hi:x});
  if(kind==='moved')return one(1-st-(OPT[o].ban?perm:0));if(OPT[o].ban||S.later>0)return one(1-st-perm);
  const R=sim(S,o,FAR),x=R[FAR].strongB/P.V;return{lo:x,hi:x+R.waiting/P.V}}
-// why: ok = inside the 120 months shown; beyond = later than that; approach = gets ever closer, never arrives; never = stops short; late = after month 3,000
-function milestone(S,o,kind,tgt=S.target){const base=kind==='willing'?'moved':kind,c=ceiling(S,o,base),x=kind==='willing'?p(tgt)*c.hi:p(tgt),f=r=>(base==='moved'?r.movB:r.strongB)/r.allB,top=c.hi;
- if(c.hi<x-TINY)return{month:null,why:'never',top};if(c.hi<=x+TINY)return{month:null,why:'approach',top};
- for(const end of[120,FAR]){const r=sim(S,o,end).find(r=>f(r)>=x-TINY);if(r)return{month:r.t,why:r.t>120?'beyond':'ok',top}}return{month:null,why:'late',top}}   // TINY only absorbs rounding, so a target met exactly counts
+// why: ok = inside the 120 months shown; beyond = later than that; approach = gets ever closer, never arrives; never = stops short; late = after month 3,000;
+// no_willing_btc = less than one satoshi is willing to move, so a share of it means nothing
+// A target exactly at the limit is usually only approached: each month some of the owners who are left move, so the gap shrinks but never closes. A limit is really
+// reached only when nobody is left who could add to it. settles() works that out from who the owners are, never from how close the share looks. Rounding can make a share
+// that's still closing in look finished, above all when full blocks delay moves until the owners still deciding are too few for the computer to see.
+function milestone(S,o,kind,tgt=S.target){const base=kind==='willing'?'moved':kind,c=ceiling(S,o,base),own=kind==='willing',w=willing(S,o),hi=own?w/pool(S).V:c.hi,x=own?p(tgt)*hi:p(tgt),f=r=>(base==='moved'?r.movB:r.strongB)/r.allB,top=c.hi,tol=own?TINY*hi:TINY,limit=hi<=x+tol;
+ if(own&&w<1/SAT)return{month:null,why:'no_willing_btc',top};if(hi<x-tol)return{month:null,why:'never',top};
+ const from=limit?settles(S,o,base):0;if(from===null)return{month:null,why:'approach',top};
+ for(const end of[120,FAR]){const r=sim(S,o,end).find(r=>r.t>=from&&f(r)>=x-tol);if(r)return{month:r.t,why:r.t>120?'beyond':'ok',top}}return{month:null,why:'late',top}}   // tol only absorbs rounding, so a target met exactly counts
+// BTC whose owners would ever move under this option
+function willing(S,o){const H=people(S),st=p(S.stay),gone=OPT[o].ban?1-p(S.temp):0;return sum(pool(S).g.map((a,i)=>a.V*(1-st-H.h[i]*gone)))}
+// The month from which nobody left could add to a share, or null if somebody always could. In any month only part of a waiting group moves, comes round or upgrades, so any
+// group that can still add to the share keeps adding for ever. Moving to a new address always has such a group. So does losing the bare-k1 path, under Waystone or if bare-k1
+// users upgrade later. Otherwise these groups can always add to it: owners who want stronger keys (0, 1), including those a label persuades, and flexible owners and holdouts
+// who may come round, as far as a strict default wins them over (6, 8). If there are none, the only ones who add are owners who prefer bare k1 but take the first wallet (7).
+// They stop for good when bare-k1 wallets arrive. Groups are counted at their starting size, not by what's left of them, so a shrinking tail never counts as finished.
+function settles(S,o,base){const O=OPT[o];if(base==='moved'||O.ban||S.later>0)return null;const P=pool(S),H=people(S),st=p(S.stay),keepBare=(1-(O.lab?p(S.vis):0))*(1-(O.def?winOver(S):0));
+ const adds=sum(P.g.map((a,i)=>a.V*(1-st-H.b[i]+(H.b[i]-H.h[i]*(1-p(S.temp)))*(1-keepBare))))/P.V;return adds>TINY?null:dates(S,o).bare}
 
 // ---------- timing: both directions ----------
 // The balance at the break depends on when a design activates. Whole activation months are calculated directly, and they are the answer.
@@ -198,9 +213,14 @@ function match(S,o,kind,dir='W',T=S.T,fixedAct){
  out.why=run.every(r=>r.movB<CENT)&&out.fixedIdle?'idle':v.every(x=>Math.abs(x)<CENT)?'equal':!hit.length?'never':hit.length===1&&hit[0].from===lag&&hit[0].to===T&&out.ok.length===1?'always':'some';
  out.simple=out.ok.length===1&&out.ok[0].from===lag&&hit.length===1;return out}               // simple = "any start up to this month"
 // What the selected dates give. d > 0 means Waystone leaves less.
-function outcome(S,o,kind,T=S.T,k=1){const f=KIND[kind],w=f(sim(S,'W',T,undefined,k)[T]),x=f(sim(S,o,T,undefined,k)[T]),d=x-w;return{w,x,d,lead:Math.abs(d)<CENT?'equal':Math.abs(d)<=S.tie*1e3?'tie':d>0?'W':o}}
-// Monthly steps are coarse when people move or change their minds very quickly. This compares them with 16 steps a month.
-function stepCheck(S){let most=0,flip=false;for(const o of['H','HX'])for(const k of['slow','fast']){const a=outcome(S,o,k),b=outcome(S,o,k,S.T,16);most=Math.max(most,Math.abs(a.d-b.d));if(a.lead!==b.lead)flip=true}return{most,flip}}
+function verdict(S,o,w,x){const d=x-w;return{w,x,d,lead:Math.abs(d)<CENT?'equal':Math.abs(d)<=S.tie*1e3?'tie':d>0?'W':o}}
+function outcome(S,o,kind,T=S.T,k=1){const f=KIND[kind];return verdict(S,o,f(sim(S,'W',T,undefined,k)[T]),f(sim(S,o,T,undefined,k)[T]))}
+// Monthly steps are coarse when people move or change their minds very quickly. This compares every option with Waystone again at 16 steps a month, at the chosen
+// dates only. changes = the answer is different: another design leads, or it becomes or stops being a tie. Neither step size is the true answer.
+// same = DoubleStone gives Hashstone's result at both step sizes: the same balance, and the same answer (a leader, a tie or equal). Only then does one warning cover both. The page, the copied summary and the JSON file all warn from this list.
+function timeStep(S){const run=k=>Object.fromEntries(Object.keys(OPT).map(o=>[o,sim(S,o,S.T,undefined,k)[S.T]])),A=run(1),B=run(16),L=[['H'],['HX'],['D','H'],['DX','HX']].flatMap(([o,like])=>['slow','fast'].map(k=>{
+  const f=KIND[k],at=(R,o)=>verdict(S,o,f(R.W),f(R[o])),monthly=at(A,o),fine=at(B,o);return{o,k,monthly,fine,changes:monthly.lead!==fine.lead,same:!!like&&[A,B].every(R=>{const x=at(R,o),y=at(R,like);return Math.abs(x.x-y.x)<CENT&&(x.lead===y.lead||x.lead===o&&y.lead===like)})}}));return L}
+function stepCheck(S){const L=timeStep(S);return{most:Math.max(...L.map(z=>Math.abs(z.monthly.d-z.fine.d))),flip:L.some(z=>z.changes)}}
 // Share of eligible bare-k1 BTC that wallet defaults must win over. level = where the two are exactly equal; tie = the range within the tie band.
 // lab = 'D' asks the same about DoubleStone with strict defaults. The page only asks about Hashstone.
 function reachNeeded(S,kind,T=S.T,lab=''){const f=KIND[kind],w=f(sim(S,'W',T)[T]),val=c=>f(sim({...S,single:100,covS:c,accept:100},lab?'DX':'HX',T)[T])-w,pts=[...Array(11)].map((_,i)=>[i*10,val(i*10)]),full=pts[10][1];
@@ -211,4 +231,4 @@ function reachNeeded(S,kind,T=S.T,lab=''){const f=KIND[kind],w=f(sim(S,'W',T)[T]
 function holdoutBackups(S,o,kind='fast'){const d=b=>outcome({...S,backupPerm:b},o,kind).d,a=d(0),z=d(100),band=S.tie*1e3,line=b=>a+(z-a)*b/100,moves=Math.abs(z-a)>=CENT,x=q=>100*(a-q)/(a-z),v=[...Array(101)].map((_,b)=>line(b)),pick=f=>whole(v,0,f)[0]||null;
  const c=moves?[x(band),x(-band)].sort((p,q)=>p-q).map(q=>clamp(q,0,100)):null,tie=moves&&c[1]>c[0]?{from:c[0],to:c[1]}:!moves&&Math.abs(a)<=band?{from:0,to:100}:null,l=moves?x(0):null;
  return{at0:a,at100:z,moves,level:l!==null&&l>=0&&l<=100?l:null,tie,whole:{W:pick(x=>x>band),tie:pick(x=>Math.abs(x)<=band),O:pick(x=>x<-band)}}}
-if(typeof module!=='undefined')module.exports={BANDS,DUST,TOTAL,CENSUS,GROUPS,NEVER,SAT,OPT,START,KIND,VB_LATER,DAYS,CENT,FAR,pool,people,dates,sim,ceiling,milestone,match,outcome,reachNeeded,holdoutBackups,byStart,startRun,stepCheck,SIZE_OUT,SIZE_BTC,coverage,winOver,fitN};
+if(typeof module!=='undefined')module.exports={BANDS,DUST,TOTAL,CENSUS,GROUPS,NEVER,SAT,OPT,START,KIND,VB_LATER,DAYS,CENT,FAR,pool,people,dates,sim,ceiling,milestone,match,outcome,reachNeeded,holdoutBackups,byStart,startRun,timeStep,stepCheck,willing,settles,SIZE_OUT,SIZE_BTC,coverage,winOver,fitN};

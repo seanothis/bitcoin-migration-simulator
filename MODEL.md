@@ -1,12 +1,12 @@
 # How the Bitcoin Migration Simulator works
 
-**Version 3.2.3 · Model reference · December 2026**
+**Version 3.2.5 · Model reference · December 2026**
 
 If Bitcoin allows a new address to be spent with secp256k1 alone, how much faster would owners need to migrate for the extra uptake to outweigh the remaining reliance on that key?
 
 The simulator follows the same starting bitcoin under different rules. It tracks **how much BTC moves to new addresses**, **how much loses its last standalone secp256k1 spending path**, and **how much remains exposed under a chosen scenario**. These measures can move in different directions.
 
-The model is deterministic. A date for a hypothetical failure of secp256k1 is an input. The model assigns no probability to that event, to adoption rates or to losses. All results below use the v3.2.3 starting settings, which are the same as in v3.2 to v3.2.2, unless a change is specified. Results use monthly steps unless they say otherwise.
+The model is deterministic. A date for a hypothetical failure of secp256k1 is an input. The model assigns no probability to that event, to adoption rates or to losses. All results below use the v3.2.5 starting settings, which are the same as in v3.2 to v3.2.4, unless a change is specified. Results use monthly steps unless they say otherwise.
 
 In the [worked example](#worked-example), Hashstone with strict wallet defaults moves about 599,000 BTC more than Waystone by month 48. It also leaves about 975,000 BTC more with a standalone secp256k1 path. Which policy leaves less BTC exposed depends on how exposure is defined and what share of BTC has a usable backup.
 
@@ -25,7 +25,7 @@ In a fast break, the result can go either way. It turns largely on how many owne
 | `HX` | Hashstone with strict wallet defaults | Same permission as H. Participating wallets offer k1 + P-521 first. Eligible owners can decline. |
 | `D`, `DX` | DoubleStone, without or with strict defaults | Illustrates separate address types with visible rules. The model can vary the effect of a public label and the activation date. |
 
-These are the behaviours v3.2.3 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
+These are the behaviours v3.2.5 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
 
 ### What counts as exposure?
 
@@ -170,14 +170,16 @@ At zero coverage, Waystone leaves 133,822 BTC less exposed. At 90%, strict Hashs
 
 | Date | Calculation |
 |---|---|
-| Activation | Common `act` plus `actW` for W or `actH` for H and HX. D and DX add `actD` to the Hashstone schedule. Activation cannot precede month zero. |
-| Stronger wallet | Activation plus `max(0, rP + x)`, where `x` is `xW` for W and `xH` otherwise. |
+| Activation | Common `act` plus `actW` for W or `actH` for H and HX. D and DX add `actD` to Hashstone's planned date, `act + actH`. Each result is then limited to month zero or later. |
+| Stronger wallet | Activation plus `max(0, rP + x)`, where `x` is `xW` for W and `xH` for H, HX, D and DX. |
 | Bare wallet | Activation plus `max(0, rK + xH)` where permitted. |
 | Strict offer | Stronger wallet date plus `defStart`, for HX and DX. |
 | Backup commitment | Stronger wallet date plus `commit`, bounded below by activation. |
 | Backup use | Stronger wallet date plus `use`, bounded below by commitment. |
 
-A shared delay in `rP` affects every stronger wallet. It can leave a period when only bare wallets are available under Hashstone. A delay in `xW` affects Waystone alone. These changes therefore answer different questions.
+A shared delay in `rP` affects every stronger wallet. It can leave a period when only bare wallets are available under Hashstone. A delay in `xW` affects Waystone alone. A delay in `xH` affects both Hashstone and DoubleStone options. These changes therefore answer different questions.
+
+The activation offsets describe **planned** dates, so the real gap can be smaller. With `act = 3`, `actH = −5` and `actD = 4`, Hashstone is planned for month −2 and DoubleStone for month 2. Hashstone's date is limited to month 0, so they activate two months apart, not four.
 
 Owners normally wait for the wallet they prefer. Among owners willing to use either type, the `interim` fraction takes the first available type. Holdouts wait for bare k1 unless they reconsider. Before a strict offer exists, those who would accept it behave like other bare-preferring owners. The offer does not retroactively upgrade existing outputs. The model assumes no extra adoption friction from making an option the default.
 
@@ -253,9 +255,13 @@ JSON lists all qualifying runs in `whole`, exact whole-month matches in `wholeLe
 | On new addresses | 54 | 48 | 48 |
 | No bare path | 54 | 132 | 72 |
 
-These are hypothetical trajectories even beyond the selected event date. The code does not simulate a response to that event. `milestone()` checks the 120 months shown and can search to month 3,000. `ceiling()` distinguishes targets above the attainable limit from targets approached asymptotically. The separate *willing BTC* measure excludes the common stayers for all options and also excludes permanent holdouts for Waystone. Its target therefore covers less BTC for Waystone at the starting settings.
+These are hypothetical trajectories even beyond the selected event date. The code does not simulate a response to that event. `milestone()` checks the 120 months shown and can search to month 3,000. `ceiling()` gives the most that could ever qualify. A target above that limit is reported as never reached. A target equal to it is usually only approached: some of the remaining owners move each month, so the gap shrinks but never closes. It counts as reached only if nobody left could add to it.
 
-- **Time resolution.** The page reruns the four selected comparisons at 16 steps per month and warns when the result category changes. It does not repeat that check for every alternative start, or for DoubleStone. In `#s323-T-24-block-3-rot-30-order-shared`, moving HX in the slow case produces several estimated crossings. Only months 21–24 qualify at 1, 16, 64 and 256 steps. Give priority to whole months.
+`settles()` decides that from the groups of owners, not from the share. Moving to a new address is always only approached, because a fraction of the willing owners is always still deciding. The same is true of losing the bare path under Waystone, or if `later` is above zero. Otherwise it depends on whether anyone could still choose a stronger wallet: owners who prefer stronger keys, or flexible owners whom a strict default or a label wins over. If nobody could, the share stops growing in the month bare wallets arrive. Comparing shares cannot settle this. When blocks are nearly full, the queue can hold moves back until the owners still deciding hold far less than one satoshi, and rounding then hides them.
+
+Here is a limit that is really reached. In `#s323-target-75-act-3-rP-0-rK-2-interim-100-half-1-block-100-bL-100-bM-100-bS-100-hold-0-later-0`, stronger wallets have the first two months to themselves and 75% of BTC takes them. Bare wallets then arrive, everyone still waiting uses those, and nobody upgrades. The share with no bare path is 75% from month 5 onwards. The separate *willing BTC* measure excludes the common stayers for all options and also excludes permanent holdouts for Waystone. Its target therefore covers less BTC for Waystone at the starting settings. If less than one satoshi is willing, the share is undefined. The page then shows N/A, and JSON gives a null month with the reason `no_willing_btc`.
+
+- **Time resolution.** The page reruns eight comparisons at 16 steps per month: both Hashstone and both DoubleStone options against Waystone, in each kind of break. It warns when a result category changes and names the option. One warning covers both DoubleStone and Hashstone only if their balances agree and both fall in the same category at both step sizes. Neither step size is the true answer. A change means that the result is sensitive to the method. The check covers the chosen dates, not every alternative start. In `#s323-T-24-block-3-rot-30-order-shared`, moving HX in the slow case produces several estimated crossings. Only months 21–24 qualify at 1, 16, 64 and 256 steps. Give priority to whole months.
 - **Sensitivity ranges.** The chart varies one setting at a time over up to five distinct points per hand-chosen range. The headline range excludes the event month. Range widths influence the ranking. The bars have no statistical confidence interpretation.
 - **Different thresholds.** `holdoutBackups()` varies permanent-holdout backup coverage. `reachNeeded()` varies effective take-up of wallet defaults among flexible users. The starting fast comparison reaches equality at about 41% for the former and 32% for the latter. They refer to different populations. The page applies `reachNeeded()` to Hashstone. Called with `'D'`, it answers the same question for DoubleStone with strict defaults.
 
@@ -393,8 +399,8 @@ The offline `index.html` contains the complete running simulator. To follow the 
 
 | File in the full package | Where to look |
 |---|---|
-| `model.js` | `START`, `pool`, `people`, `dates`, `sim` and its record function `rec`, then `outcome`, `match`, `milestone` and the threshold functions |
-| `state.js` | Allowed ranges, 22 named scenarios, saved-link encoding, sensitivity ranges and `timeStep` |
+| `model.js` | `START`, `pool`, `people`, `dates`, `sim` and its record function `rec`, then `outcome`, `timeStep`, `match`, `milestone`, `settles` and the threshold functions |
+| `state.js` | Allowed ranges, 22 named scenarios, saved-link encoding and sensitivity ranges |
 | `ui.js` | Presentation, sensitivity sweeps, costs, address labels, CSV and JSON |
 | `data/inputs.json` | Input provenance, blocks, units, transformations and reuse notes |
 | `checks.js`, `tests/` | In-page checks, regression cases, browser tests, the refusal and DoubleStone tables, and the independent Python implementations |

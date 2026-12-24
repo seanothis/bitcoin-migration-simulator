@@ -1,4 +1,4 @@
-The version 3.2 audit's own scripts, run on version 3.2.3.
+The version 3.2 audit's scripts, as supplied with this review, run on version 3.2.5.
 == key-results.js
 Baseline W {"pool":18091141.17261675,"moved":15697378.096561134,"strong":15697378.096561134,"slow":475501.64715159906,"fast":2393763.0760556143,"feeBTC":97.33725314769308,"months":[54,54,50]}
 Baseline H {"pool":18091141.17261675,"moved":16296272.63957193,"strong":13455409.111799775,"slow":920850.6274999188,"fast":2586837.963420923,"feeBTC":103.32544338327281,"months":[48,132,48]}
@@ -294,7 +294,7 @@ Early backups, and half take the first wallet [steps 1,16,64,256] [[409929.82993
 Bare-k1 wallets come 12 months later [steps 1,16,64,256] [[489637.96848,648717.74515,205478.53667,70328.3742],[487327.54821,642985.68614,204568.69549,66955.27865],[487212.70714,642697.66254,204523.1658,66784.5714],[487184.00678,642625.63474,204511.78263,66741.86341]]
 The same, but nobody waits [steps 1,16,64,256] [[173556.53681,-101876.3925,74304.74253,-241168.19293],[172899.44293,-104615.72408,74081.0318,-243299.30659],[172867.14681,-104753.64019,74069.75826,-243407.71923],[172859.08104,-104788.13376,74066.93845,-243434.85052]]
 Waystone wallets take 6 months longer [steps 1,16,64,256] [[236995.95559,-855812.70416,-14592.70524,-1208896.87545],[234562.57242,-861989.546,-15472.23743,-1212893.01414],[234441.71733,-862299.88019,-15516.35539,-1213095.65402],[234411.51543,-862377.48678,-15527.38723,-1213146.35701]]
-Hashstone wallets take 6 months longer [steps 1,16,64,256] [[636501.75769,1221732.41153,392268.41624,878970.83125],[634175.12298,1215977.59687,391472.13413,875363.74168],[634059.63591,1215688.66665,391432.2274,875180.88231],[634030.77648,1215616.41563,391422.2491,875135.1294]]
+Hashstone and DoubleStone wallets take 6 months longer [steps 1,16,64,256] [[636501.75769,1221732.41153,392268.41624,878970.83125],[634175.12298,1215977.59687,391472.13413,875363.74168],[634059.63591,1215688.66665,391432.2274,875180.88231],[634030.77648,1215616.41563,391422.2491,875135.1294]]
 Defaults cover single-signer wallets only [steps 1,16,64,256] [[445348.98035,193074.88737,290525.18907,-24207.67958],[442990.57155,187275.48037,289122.99626,-28665.11541],[442873.53671,186984.37797,289053.18426,-28889.94439],[442844.29094,186911.58475,289035.73546,-28946.18154]]
 Owners hide public keys [steps 1,16,64,256] [[106928.29018,-192865.4633,46521.85272,-373885.63356],[106362.03623,-197520.87978,46328.67838,-377423.04111],[106333.93616,-197755.83566,46319.0029,-377602.78398],[106326.91426,-197814.60785,46316.58373,-377647.76315]]
 Very little block space [steps 1,16,64,256] [[526306.34149,346065.6104,233767.51848,-64488.77449],[525683.15828,342928.39109,233740.60581,-66789.17672],[525651.40465,342768.5374,233738.50855,-66907.4101],[525643.45728,342728.52888,233737.97283,-66937.01697]]
@@ -313,21 +313,18 @@ s32-T-20-half-1-hold-75-temp-100-come-1 {
   warnedInCopy: true,
   warnedInSummary: true
 }
-AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-+ actual - expected
-
-+ 's323-T-20-half-1-hold-75-temp-100-come-1'
-- 's32-T-20-half-1-hold-75-temp-100-come-1'
-
-    at evidence/summary-check.js:17:10 {
-  generatedMessage: true,
-  code: 'ERR_ASSERTION',
-  actual: 's323-T-20-half-1-hold-75-temp-100-come-1',
-  expected: 's32-T-20-half-1-hold-75-temp-100-come-1',
-  operator: 'strictEqual',
-  diff: 'simple'
+Full warning in copy? true Full warning in JSON summary? true
+Against plain Hashstone, fast break: Waystone: 114k less. This depends on the time step: with 16 steps a month it's Hashstone 106k less. Latest Waystone start that matches: month 18. Level at about month 18.0. No whole month is within 50k BTC. Latest Hashstone start that matches: month 17. Level at about month 18.0. No whole month is within 50k BTC.
+s32-T-24-hold-0-bareX-0-backup-100-use-6 {
+  seen: false,
+  warning: '',
+  clipboardSameSummary: true,
+  warnedInCopy: false,
+  warnedInSummary: false
 }
-exit 1
+latest, earliest, whole, wholeTie and wholeLevel are whole months, calculated directly. level, ok and tie are estimates between them. jump marks a date after which the result changes at once: before and after are BTC by which the moving design leaves less. If the two are equal at that date, wholeLevel lists it. If not, the result can pass zero there without being level. depends_on_time_step is true when 16 steps a month give a different answer at the chosen dates. Other start dates are not checked that way. The timing section covers the two Hashstone options. The same 16-step check also covers both DoubleStone options, and warnings names any that change. estimates_too_fine is true when the level points between whole months should not be used. Against Hashstone with strict defaults, fast break: Exactly equal. Latest Waystone start that matches: month 18. Exactly level in month 18. Within 50k BTC in month 18. Latest Hashstone start that matches: month 18. Exactly level in month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps straight to 543k BTC more. Within 50k BTC in month 18.
+Level months [ { from: 18, to: 18 } ]
+exit 0
 == edge-browser.js
 Code s323-T-24-hold-0-bareX-0-backup-100-use-6
 Headline If k1 breaks slowly in Dec 2028: Waystone leaves exactly the same at risk as plain Hashstone, and Waystone leaves exactly the same at risk as Hashstone with strict defaults. If it breaks fast: Waystone leaves exactly the same at risk as plain Hashstone, and Waystone leaves exactly the same at risk as Hashstone with strict defaults.
@@ -381,7 +378,7 @@ Code s323-T-20-half-1-hold-75-temp-100-come-1
 Headline If k1 breaks slowly in Aug 2028: Waystone leaves 398k BTC less at risk than plain Hashstone, and 188k BTC less than Hashstone with strict defaults. If it breaks fast: Waystone leaves 114k BTC less at risk than plain Hashstone, and Hashstone with strict defaults leaves 181k BTC less at risk than Waystone.
 Visible warning Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.
 In JSON summary? true [
-  'Waystone vs Hashstone: Bitcoin migration simulator, version 3.2.3',
+  'Waystone vs Hashstone: Bitcoin migration simulator, version 3.2.5',
   'If k1 breaks slowly in Aug 2028: Waystone leaves 398k BTC less at risk than plain Hashstone, and 188k BTC less than Hashstone with strict defaults. If it breaks fast: Waystone leaves 114k BTC less at risk than plain Hashstone, and Hashstone with strict defaults leaves 181k BTC less at risk than Waystone.',
   "Warning: Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.",
   'Months are when the first wallets are ready. Whole months are calculated directly. Dates with a decimal are estimates between them.',
@@ -415,7 +412,7 @@ Summary [
 ]
 exit 0
 == verify-browser.js
-This script expects version '3.2' by name. This run uses a copy with '3.2' changed to '3.2.3' in that one check and nothing else.
+The supplied copy expects version '3.2.4' by name. This one expects '3.2.5' in that one check and changes nothing else.
 Chromium 158.0.8127.107
 0 Starting point s323-fee-0-riv-HX-brk-fast reopened exactly
 1 10/30/60 preferences s323-bL-10-bM-30-bS-60-fee-2p1-riv-HX-brk-fast reopened exactly
@@ -431,7 +428,7 @@ Chromium 158.0.8127.107
 11 Bare-k1 wallets come 12 months later s323-rK-18-fee-2p1-riv-HX-brk-fast reopened exactly
 12 The same, but nobody waits s323-rK-18-interim-100-fee-7p77-riv-HX-brk-fast reopened exactly
 13 Waystone wallets take 6 months longer s323-xW-6-fee-150p5-riv-HX-brk-fast reopened exactly
-14 Hashstone wallets take 6 months longer s323-xH-6-fee-5000-riv-HX-brk-fast reopened exactly
+14 Hashstone and DoubleStone wallets take 6 months longer s323-xH-6-fee-5000-riv-HX-brk-fast reopened exactly
 15 Defaults cover single-signer wallets only s323-covO-0-fee-0-riv-HX-brk-fast reopened exactly
 16 Owners hide public keys s323-rot-30-fee-2p1-riv-HX-brk-fast reopened exactly
 17 Very little block space s323-block-3-fee-7p77-riv-HX-brk-fast reopened exactly
@@ -451,25 +448,4 @@ Probe { T: 24, rP: 18 } Against Hashstone with strict defaults, fast break: Exac
 Probe { hold: 25, backupPerm: 41 } Against Hashstone with strict defaults, fast break: Too close to call. Latest Waystone start that matches: month 17. Level at about month 18.0. Within 50k BTC in month 18. Latest Hashstone start that matches: month 18. Level at about month 18.0. Within 50k BTC in month 18. Against plain Hashstone, Waystone leaves less at every setting.Against Hashstone with strict defaults, the two are level at about 41%. From 26% to 56%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.
 Probe { rK: 18, interim: 100 } Against Hashstone with strict defaults, fast break: Hashstone: 241k less. Latest Waystone start that matches: month 16. Level at about month 16.1. Within 50k BTC in month 16. Latest Hashstone start that matches: month 19. Level at about month 19.6. No whole month is within 50k BTC. Against plain Hashstone, the two are level at about 53%. From 35% to 70%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.Against Hashstone with strict defaults, the two are level at about 1%. Up to 19%, the two are within 50k BTC, which is too close to call. Waystone leaves less below that and Hashstone above it.
 Errors [] HTTP requests []
-exit 0
-== summary-check.js, adjusted copy
-The run above stops because the script expects a link opened with code s32 to be saved with code s32. Version 3.2.3 saves it as s323 on purpose. This run uses a copy that expects s323 in that one check and changes nothing else.
-s32-T-20-half-1-hold-75-temp-100-come-1 {
-  seen: true,
-  warning: "Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.",
-  clipboardSameSummary: true,
-  warnedInCopy: true,
-  warnedInSummary: true
-}
-Full warning in copy? true Full warning in JSON summary? true
-Against plain Hashstone, fast break: Waystone: 114k less. This depends on the time step: with 16 steps a month it's Hashstone 106k less. Latest Waystone start that matches: month 18. Level at about month 18.0. No whole month is within 50k BTC. Latest Hashstone start that matches: month 17. Level at about month 18.0. No whole month is within 50k BTC.
-s32-T-24-hold-0-bareX-0-backup-100-use-6 {
-  seen: false,
-  warning: '',
-  clipboardSameSummary: true,
-  warnedInCopy: false,
-  warnedInSummary: false
-}
-latest, earliest, whole, wholeTie and wholeLevel are whole months, calculated directly. level, ok and tie are estimates between them. jump marks a date after which the result changes at once: before and after are BTC by which the moving design leaves less. If the two are equal at that date, wholeLevel lists it. If not, the result can pass zero there without being level. depends_on_time_step is true when 16 steps a month give a different answer at the chosen dates. Other start dates are not checked that way. estimates_too_fine is true when the level points between whole months should not be used. Against Hashstone with strict defaults, fast break: Exactly equal. Latest Waystone start that matches: month 18. Exactly level in month 18. Within 50k BTC in month 18. Latest Hashstone start that matches: month 18. Exactly level in month 18. Any later and Hashstone's backups can't be used before k1 breaks, so the result jumps straight to 543k BTC more. Within 50k BTC in month 18.
-Level months [ { from: 18, to: 18 } ]
 exit 0

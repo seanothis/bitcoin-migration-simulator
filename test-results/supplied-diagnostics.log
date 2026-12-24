@@ -1,0 +1,192 @@
+The diagnostics supplied with the review.
+
+== boundaries.cjs before ./migration-simulator-v3.2.4
+
+#s323-half-1-block-2-vb-180-stay-10-hold-0
+W residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999998, 0.8999999999999998 ] report { month: 90, why: 'ok', top: 0.9 }
+H residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999998, 0.9 ] report { month: null, why: 'approach', top: 0.9 }
+HX residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999997, 0.8999999999999999 ] report { month: null, why: 'approach', top: 0.9 }
+D residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999998, 0.9 ] report { month: null, why: 'approach', top: 0.9 }
+DX residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999997, 0.8999999999999999 ] report { month: null, why: 'approach', top: 0.9 }
+
+#s323-target-99-half-1-block-2-stay-1-hold-0
+W residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9899999999999999 ] report { month: 82, why: 'ok', top: 0.99 }
+H residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9900000000000001 ] report { month: null, why: 'approach', top: 0.99 }
+HX residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9899999999999999 ] report { month: 82, why: 'ok', top: 0.99 }
+D residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9900000000000001 ] report { month: null, why: 'approach', top: 0.99 }
+DX residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9899999999999999 ] report { month: 82, why: 'ok', top: 0.99 }
+
+#s323-target-75-act-3-rP-0-rK-2-interim-100-half-1-block-100-bL-100-bM-100-bS-100-hold-0-later-0
+Original finite plateau control passed
+
+#s323-bL-100-bM-100-bS-100-hold-100-temp-0
+Willing pool is zero { month: 0, why: 'ok', top: 0 }
+
+#s323-T-52-actD-m2-half-1-hold-5-temp-100-come-1-exp-0-backup-100-expMode-free
+D fast equal -0.0009688013026540477 to tie -0.0010326911308306576 same true
+DX fast equal -0.0009687941591914156 to tie -0.0010326574711982872 same true
+Verify page, copied text and JSON separately. A later fix could keep the same flag but change how the UI uses it.
+Reproduced v3.2.4 boundary cases. Not a pass for corrected behaviour.
+exit 0
+
+== boundaries.cjs after ./migration-simulator-v3.2.5
+
+#s323-half-1-block-2-vb-180-stay-10-hold-0
+W residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999998, 0.8999999999999998 ] report { month: null, why: 'approach', top: 0.9 }
+H residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999998, 0.9 ] report { month: null, why: 'approach', top: 0.9 }
+HX residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999997, 0.8999999999999999 ] report { month: null, why: 'approach', top: 0.9 }
+D residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999998, 0.9 ] report { month: null, why: 'approach', top: 0.9 }
+DX residual BTC 3.4478533409929167e-15 successive shares [ 0.8999999999999997, 0.8999999999999999 ] report { month: null, why: 'approach', top: 0.9 }
+
+#s323-target-99-half-1-block-2-stay-1-hold-0
+W residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9899999999999999 ] report { month: null, why: 'approach', top: 0.99 }
+H residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9900000000000001 ] report { month: null, why: 'approach', top: 0.99 }
+HX residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9899999999999999 ] report { month: null, why: 'approach', top: 0.99 }
+D residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9900000000000001 ] report { month: null, why: 'approach', top: 0.99 }
+DX residual BTC 9.709155008236052e-13 successive shares [ 0.9899999999999999, 0.9899999999999999 ] report { month: null, why: 'approach', top: 0.99 }
+
+#s323-target-75-act-3-rP-0-rK-2-interim-100-half-1-block-100-bL-100-bM-100-bS-100-hold-0-later-0
+Original finite plateau control passed
+
+#s323-bL-100-bM-100-bS-100-hold-100-temp-0
+Willing pool is zero { month: null, why: 'no_willing_btc', top: 0 }
+
+#s323-T-52-actD-m2-half-1-hold-5-temp-100-come-1-exp-0-backup-100-expMode-free
+D fast equal -0.0009688013026540477 to tie -0.0010326911308306576 same false
+DX fast equal -0.0009687941591914156 to tie -0.0010326574711982872 same false
+Verify page, copied text and JSON separately. A later fix could keep the same flag but change how the UI uses it.
+Targeted model checks passed. Check the browser separately.
+exit 0
+
+== check.cjs, version 3.2.5 against 3.2.4
+Version 3.2.5 --after
+flip #s323-T-14-actH-12-actD-m11-rP-0-rK-0-half-1-block-100-bL-100-bM-100-bS-100-hold-100-temp-100-come-1-exp-0-expMode-free
+plateau #s323-target-75-act-3-rP-0-rK-2-interim-100-half-1-block-100-bL-100-bM-100-bS-100-hold-0-later-0
+approach #s323-target-75-stay-25-hold-0
+extra #s323-xH-6
+floor #s323-act-3-actH-m5-actD-4
+PASS No spurious starting warning
+Independent comparison, monthly vs 16 steps. Positive favours W. [ [ 'D', 'fast', 904557, -710250 ], [ 'DX', 'fast', 639974, -850673 ] ]
+PASS D and DX warnings returned by both helpers
+PASS H has a finite plateau at month 5
+H 74% ok 5
+H 75% ok 5
+H 76% never null
+PASS D has a finite plateau at month 5
+D 74% ok 5
+D 75% ok 5
+D 76% never null
+PASS A true asymptote stays an asymptote
+PASS Existing wallet and activation dates preserved. Inspect copy separately.
+PASS Candidate equals original across 22 scenarios, 5 designs and 121 months (13310 rows)
+Candidate reporting and numerical comparison passed.
+Browser copy, labelling and exports need separate tests.
+exit 0
+
+== check.cjs, version 3.2.5 against 3.2.3
+Version 3.2.5 --after
+flip #s323-T-14-actH-12-actD-m11-rP-0-rK-0-half-1-block-100-bL-100-bM-100-bS-100-hold-100-temp-100-come-1-exp-0-expMode-free
+plateau #s323-target-75-act-3-rP-0-rK-2-interim-100-half-1-block-100-bL-100-bM-100-bS-100-hold-0-later-0
+approach #s323-target-75-stay-25-hold-0
+extra #s323-xH-6
+floor #s323-act-3-actH-m5-actD-4
+PASS No spurious starting warning
+Independent comparison, monthly vs 16 steps. Positive favours W. [ [ 'D', 'fast', 904557, -710250 ], [ 'DX', 'fast', 639974, -850673 ] ]
+PASS D and DX warnings returned by both helpers
+PASS H has a finite plateau at month 5
+H 74% ok 5
+H 75% ok 5
+H 76% never null
+PASS D has a finite plateau at month 5
+D 74% ok 5
+D 75% ok 5
+D 76% never null
+PASS A true asymptote stays an asymptote
+PASS Existing wallet and activation dates preserved. Inspect copy separately.
+PASS Candidate equals original across 22 scenarios, 5 designs and 121 months (13310 rows)
+Candidate reporting and numerical comparison passed.
+Browser copy, labelling and exports need separate tests.
+exit 0
+
+== check_page.py, version 3.2.5
+Inspect both DoubleStone names and directions: Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain DoubleStone in a fast break, from Waystone 905k less to DoubleStone 710k less; and against DoubleStone with strict defaults in a fast break, from Waystone 640k less to DoubleStone 851k less. The rest don't change sides, but move by up to 1.61M BTC.
+PASS flip
+H Month 5
+D Month 5
+PASS plateau
+PASS approach
+Inspect timing description: Extra wallet time, Hashstone and DoubleStone6 months moreAssumed. On top of the shared time. Applies with or without strict defaults.
+PASS extra
+Inspect timing description: DoubleStone's planned activation4 months laterAssumed. Offset from Hashstone's planned activation. Each date is limited to month 0 or later, so the real gap can be smaller.
+PASS floor
+PASS starting
+Check timing text manually as described in REVIEW.md. Mode: --after
+exit 0
+
+== edge324.py, copy that compares versions 3.2.4 and 3.2.5 instead of 3.2.3 and 3.2.4
+4 s323-half-1-block-2-vb-180-stay-10-hold-0 s323-half-1-block-2-vb-180-stay-10-hold-0
+UI ['Month 90', 'Never quite', 'Never quite', 'Never quite', 'Never quite'] Willing W Month 24
+of 16.28M ever willing
+Copied ['Waystone: 90% on new addresses month 90, 90% with no bare-k1 path month 90', 'Hashstone: 90% on new addresses never quite, 90% with no bare-k1 path never quite']
+JSON [('W', 90), ('H', None), ('HX', None), ('D', None), ('DX', None)] {'month': 24, 'why': 'ok', 'top': 0.9} Warnings [] False
+5 s323-half-1-block-2-vb-180-stay-10-hold-0 s323-half-1-block-2-vb-180-stay-10-hold-0
+UI ['Never quite', 'Never quite', 'Never quite', 'Never quite', 'Never quite'] Willing W Month 24
+of 16.28M ever willing
+Copied ['Waystone: 90% on new addresses never quite, 90% with no bare-k1 path never quite', 'Hashstone: 90% on new addresses never quite, 90% with no bare-k1 path never quite']
+JSON [('W', None), ('H', None), ('HX', None), ('D', None), ('DX', None)] {'month': 24, 'why': 'ok', 'top': 0.9} Warnings [] False
+4 s323-target-99-half-1-block-2-stay-1-hold-0 s323-target-99-half-1-block-2-stay-1-hold-0
+UI ['Month 82', 'Never quite', 'Month 82', 'Never quite', 'Month 82'] Willing W Month 75
+of 17.91M ever willing
+Copied ['Waystone: 99% on new addresses month 82, 99% with no bare-k1 path month 82', 'Hashstone: 99% on new addresses never quite, 99% with no bare-k1 path never quite']
+JSON [('W', 82), ('H', None), ('HX', 82), ('D', None), ('DX', 82)] {'month': 75, 'why': 'ok', 'top': 0.99} Warnings [] False
+5 s323-target-99-half-1-block-2-stay-1-hold-0 s323-target-99-half-1-block-2-stay-1-hold-0
+UI ['Never quite', 'Never quite', 'Never quite', 'Never quite', 'Never quite'] Willing W Month 75
+of 17.91M ever willing
+Copied ['Waystone: 99% on new addresses never quite, 99% with no bare-k1 path never quite', 'Hashstone: 99% on new addresses never quite, 99% with no bare-k1 path never quite']
+JSON [('W', None), ('H', None), ('HX', None), ('D', None), ('DX', None)] {'month': 75, 'why': 'ok', 'top': 0.99} Warnings [] False
+4 s323-bL-100-bM-100-bS-100-hold-100-temp-0 s323-bL-100-bM-100-bS-100-hold-100-temp-0
+UI ['Never', 'Month 48', 'Month 48', 'Month 48', 'Month 48'] Willing W Month 0
+of 0 ever willing
+Copied ['Waystone: 90% on new addresses never, 90% with no bare-k1 path never', 'Hashstone: 90% on new addresses month 48, 90% with no bare-k1 path never']
+JSON [('W', None), ('H', 48), ('HX', 48), ('D', 48), ('DX', 48)] {'month': 0, 'why': 'ok', 'top': 0} Warnings [] False
+5 s323-bL-100-bM-100-bS-100-hold-100-temp-0 s323-bL-100-bM-100-bS-100-hold-100-temp-0
+UI ['Never', 'Month 48', 'Month 48', 'Month 48', 'Month 48'] Willing W N/A
+No willing BTC. Nobody would move under this option.
+Copied ['Waystone: 90% on new addresses never, 90% with no bare-k1 path never', 'Hashstone: 90% on new addresses month 48, 90% with no bare-k1 path never']
+JSON [('W', None), ('H', 48), ('HX', 48), ('D', 48), ('DX', 48)] {'month': None, 'why': 'no_willing_btc', 'top': 0} Warnings [] False
+4 s323-T-52-actD-m2-half-1-hold-5-temp-100-come-1-exp-0-backup-100-expMode-free s323-T-52-actD-m2-half-1-hold-5-temp-100-come-1-exp-0-backup-100-expMode-free
+UI ['Month 22', 'Month 22', 'Month 22', 'Month 20', 'Month 20'] Willing W Month 22
+of 18.09M ever willing
+Copied ['Waystone: 90% on new addresses month 22, 90% with no bare-k1 path month 22', 'Hashstone: 90% on new addresses month 22, 90% with no bare-k1 path month 100']
+JSON [('W', 22), ('H', 22), ('HX', 22), ('D', 20), ('DX', 20)] {'month': 22, 'why': 'ok', 'top': 1} Warnings [] False
+5 s323-T-52-actD-m2-half-1-hold-5-temp-100-come-1-exp-0-backup-100-expMode-free s323-T-52-actD-m2-half-1-hold-5-temp-100-come-1-exp-0-backup-100-expMode-free
+UI ['Month 22', 'Month 22', 'Month 22', 'Month 20', 'Month 20'] Willing W Month 22
+of 18.09M ever willing
+Copied ['Waystone: 90% on new addresses month 22, 90% with no bare-k1 path month 22', 'Hashstone: 90% on new addresses month 22, 90% with no bare-k1 path month 100']
+JSON [('W', 22), ('H', 22), ('HX', 22), ('D', 20), ('DX', 20)] {'month': 22, 'why': 'ok', 'top': 1} Warnings ["Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain DoubleStone in a fast break, from equal to tie, under 1 BTC; and against DoubleStone with strict defaults in a fast break, from equal to tie, under 1 BTC."] True
+exit 0
+
+== cross324.py, copy that compares versions 3.2.4 and 3.2.5 instead of 3.2.3 and 3.2.4
+same 0 5e7e316c0b 605
+same 1 2beca74664 1210
+same 2 00dd0d7cc2 1815
+same 3 c5508b360d 2420
+same 4 bcff24534e 3025
+same 5 285ba73339 3630
+same 6 947522278c 4235
+same 7 fef15eb6dd 4840
+same 8 a1022c5a87 5445
+same 9 f3bc295721 6050
+same 10 f08c1b90b0 6655
+same 11 aade216acc 7260
+same 12 31b47f6ffa 7865
+same 13 a8c253e740 8470
+same 14 452ce1f719 9075
+same 15 b5c44fc4ce 9680
+same 16 ade15ebef6 10285
+same 17 ea961c8600 10890
+same 18 0ea5d16277 11495
+same 19 4226c4b5ea 12100
+same 20 71be8f3eb3 12705
+same 21 d1020c20e6 13310
+exit 0

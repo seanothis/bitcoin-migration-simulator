@@ -13,7 +13,7 @@ Named scenarios, saved and reopened
   pass  Bare-k1 wallets come 12 months later
   pass  The same, but nobody waits
   pass  Waystone wallets take 6 months longer
-  pass  Hashstone wallets take 6 months longer
+  pass  Hashstone and DoubleStone wallets take 6 months longer
   pass  Defaults cover single-signer wallets only
   pass  Owners hide public keys
   pass  Very little block space
@@ -68,6 +68,24 @@ DoubleStone: the version 3.2.2 review
   pass  The note follows the settings
   pass  The label setting is described as an assumption  [Assumed. DoubleStone only. These owners then act like owners who prefer stronger keys, in how long they wait and when they upgrade. Defaults act on the rest. Nobody has measured this.]
   pass  Settings kept in the browser by version 3.2.2 are still picked up
+Reporting: the version 3.2.3 review
+  pass  A warning about DoubleStone names both kinds, the break and the direction  [Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain DoubleStone in a fast break, from Waystone 905k less to DoubleStone 710k less; and against DoubleStone with strict defaults in a fast break, from Waystone 640k less to DoubleStone 851k less. The rest don't change sides, but move by up to 1.61M BTC.]
+  pass  It is in the copied summary and the JSON file, word for word and once each
+  pass  No Hashstone comparison is marked, because none changes
+  pass  A Hashstone-only warning reads as before  [Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less. The rest don't change sides, but move by up to 158k BTC.]
+  pass  Where DoubleStone matches Hashstone by its dates alone, one clause covers both  [Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain Hashstone in a fast break, from Waystone 114k less to Hashstone 106k less, with the same change against plain DoubleStone. The rest don't change sides, but move by up to 158k BTC.]
+  pass  A change into a tie, in a slow break  [Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain DoubleStone in a slow break, from Waystone 71k less to tie, 47k. The rest don't change sides, but move by up to 109k BTC.]
+  pass  A limit that is reached: the page, the copied summary and the JSON file all say month 5  [['Month 5', 'Month 5']]
+  pass  A limit that is only approached still says never quite
+  pass  Wallet timing labels, on the page and in the exports  [DoubleStone's planned activation4 months laterAssumed. Offset from Hashstone's planned activation. Each date is limited to month 0 or later, so the real gap can be smaller.]
+  pass  The two wallet scenarios name DoubleStone
+Reporting: the version 3.2.4 review
+  pass  Full blocks: every design says never quite, on the page, in the summary and in the JSON file (90%)  [['Never quite', 'Never quite', 'Never quite', 'Never quite', 'Never quite']]
+  pass  Full blocks: every design says never quite, on the page, in the summary and in the JSON file (99%)  [['Never quite', 'Never quite', 'Never quite', 'Never quite', 'Never quite']]
+  pass  Nobody willing to move: N/A and why, with no month in the JSON file  [N/A No willing BTC. Nobody would move under this option.]
+  pass  A tiny willing amount still gets its month  [Month 48 of under 1 BTC ever willing]
+  pass  A DoubleStone change that Hashstone doesn't share is shown, on the page, in the summary and in the JSON file  [Treat these results as rough. They depend on the size of the model's time step. With 16 steps a month instead of one, the answer changes against plain DoubleStone in a fast break, from equal to tie, under 1 BTC; and against DoubleStone with strict defaults in a fast break, from equal to tie, under 1 BTC.]
+  pass  The CSV files of all 22 named scenarios are identical to version 3.2.4's, and so are the JSON settings, start dates and milestones  [22 of 22, 13310 rows]
   pass  An older link explains itself: #s3-100-1n-14-5
   pass  An older link explains itself: #s31-T-24
   pass  Live checks  [29 checks]
@@ -77,5 +95,5 @@ DoubleStone: the version 3.2.2 review
   pass  No sideways scrolling at 320 px
   pass  No script errors and no network requests
 
-74 of 74 passed, 158.0.8127.107
+90 of 90 passed, 158.0.8127.107
 exit 0

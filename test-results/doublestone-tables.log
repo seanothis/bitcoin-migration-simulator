@@ -36,8 +36,3 @@ With 1 step a month, the leader changes in 19 of 1,440 combinations:
 
 BTC at risk under DoubleStone on random settings where the rule applies: less in 1,854, more in 102, the same in 44. More was still on old addresses in 102 of the 102
 exit 0
-
-With 256 steps a month, the leader changes in 19 of 1,440 combinations:
-  DX, fast break, stronger-key wallets 1 month later, label 12% to 18%: tie → DoubleStone
-  DX, fast break, stronger-key wallets 2 months later, label 19% to 30%: Waystone → tie
-

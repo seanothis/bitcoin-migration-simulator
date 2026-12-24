@@ -1,6 +1,7 @@
 // ================= settings, saved scenarios and named scenarios. Used by the page and by the tests =================
-const VERSION='3.2.3',CODE='s323',READS=['s32'];
-// The code at the start of a link says which rules it was saved under. Links from versions 3.2 to 3.2.2 (s32) still open, with every setting kept.
+const VERSION='3.2.5',CODE='s323',READS=['s32'];
+// The code at the start of a link says which rules it was saved under. It's still s323, because every monthly balance, activation date and wallet date is the same as in version 3.2.3.
+// Links from versions 3.2 to 3.2.2 (s32) also open, with every setting kept.
 // They give the same numbers here, except DoubleStone's when relabelled(S) is true. The page, the copied summary and the JSON file then say so.
 const relabelled=S=>{const d=dates(S,'D');return S.vis>0&&d.bare<d.strong};
 // [smallest, largest, slider step]. A saved value can fall between slider steps and is kept exactly.
@@ -29,8 +30,8 @@ const SC=[['Starting point','',{}],
 ['Early backups, and half take the first wallet','They use bare k1 while they wait, then pay for a second move',{rP:12,commit:-6,interim:50}],
 ['Bare-k1 wallets come 12 months later','Owners who prefer bare k1 wait for it',{rK:18}],
 ['The same, but nobody waits','They use stronger keys, which come first',{rK:18,interim:100}],
-['Waystone wallets take 6 months longer','Hashstone isn\'t affected',{xW:6}],
-['Hashstone wallets take 6 months longer','Waystone isn\'t affected',{xH:6}],
+['Waystone wallets take 6 months longer','Hashstone and DoubleStone aren\'t affected',{xW:6}],
+['Hashstone and DoubleStone wallets take 6 months longer','Waystone isn\'t affected',{xH:6}],
 ['Defaults cover single-signer wallets only','What the Waycover pledge asks for',{covO:0}],
 ['Owners hide public keys','30% a year, on old addresses and bare k1 alike',{rot:30}],
 ['Very little block space','3% of blocks, largest coins first',{block:3}],
@@ -38,9 +39,6 @@ const SC=[['Starting point','',{}],
 ['Two-year timeline','Nic Carter\'s adaptation of Chaincode\'s plan, with k1 breaking in month 24',{T:24,rP:0,rK:0,half:TWO}],
 ['Everything favours Waystone','More bare k1, few holdouts, weak defaults, fewer backups, quicker wallets',{bL:40,bM:40,bS:40,hold:5,temp:100,later:0,covS:40,covO:10,accept:60,backup:50,backupPerm:50,xW:-6}],
 ['Everything favours Hashstone','Little bare k1, firm holdouts, strong defaults, full backups, slower Waystone wallets',{bL:10,bM:10,bS:10,hold:60,temp:0,later:25,covS:95,covO:90,accept:95,backup:100,backupPerm:100,xW:6}]];
-// The model takes one step a month. This runs the four comparisons again with 16, at the chosen dates only. changes = the answer is different: another
-// design leads, or it becomes or stops being a tie. The page, the copied summary and the JSON file all warn from this one list.
-const timeStep=S=>[['H','slow'],['H','fast'],['HX','slow'],['HX','fast']].map(([o,k])=>{const monthly=outcome(S,o,k),fine=outcome(S,o,k,S.T,16);return{o,k,monthly,fine,changes:monthly.lead!==fine.lead}});
 // One-at-a-time ranges, chosen by hand for this page
 const TR={T:[24,96],bAll:[5,50],hold:[5,60],holdFix:[1,12],temp:[0,100],come:[6,36],later:[0,25],stay:[0,20],act:[6,24],rP:[0,18],rK:[0,18],xW:[-6,12],xH:[-6,12],interim:[0,100],commit:[-12,0],half:[4,18],paceW:[-35,50],single:[25,75],covS:[40,95],covO:[0,90],accept:[50,100],defStart:[0,12],exp:[10,30],bareX:[.5,2],rot:[0,50],backup:[50,100],backupPerm:[0,100],minBand:[0,5],dorm:[0,3.5],block:[3,60],vb:[111,200]};
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{VERSION,CODE,READS,relabelled,RANGE,WHOLE,MODES,VIEW,clean,cleanView,pack,unpack,timeStep,SC,TR,TWO});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{VERSION,CODE,READS,relabelled,RANGE,WHOLE,MODES,VIEW,clean,cleanView,pack,unpack,SC,TR,TWO});

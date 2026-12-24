@@ -1,5 +1,96 @@
 # Change log
 
+## Version 3.2.5, 24 December 2026
+
+A private release candidate. Reporting only: every monthly balance, activation date and wallet date is the same as in version 3.2.4. `BEFORE-AND-AFTER-v3.2.5.md` has the figures.
+
+An independent review found three reporting defects. All of them reproduce in the unchanged version 3.2.4, and we agree with all of them.
+
+### Response to each finding
+
+| Finding | Response |
+|---|---|
+| Rounding could give one design a month for a limit that every design only approaches | **Agreed, fixed. This was our error in version 3.2.4.** We treated a limit as reached if the share stopped changing the next month. When blocks are nearly full, moves are held back until the owners still deciding hold too little for the computer to see, and the share looks finished. Whether a limit is reached now depends on who is left, never on the share. |
+| "Month 0" when nobody is willing to move | **Agreed, fixed.** The page says N/A and why. The JSON file has a null month and the reason `no_willing_btc`. |
+| A DoubleStone warning could be hidden behind a Hashstone result that hadn't changed | **Agreed, fixed.** One warning covers both only if the balances agree and both get the same answer at both step sizes. |
+| "Every balance, date and difference" was too broad | **Agreed, corrected** below, on the page, in the code comments and in `README.md`. Reported milestone months did change in version 3.2.4. |
+
+### Also fixed
+
+- **A very small willing amount** also gave month 0, because the rounding allowance was larger than the amount itself. With 0.018 BTC willing, it's month 48. Only a hand-edited link can get there.
+- **Amounts under 1 BTC in a warning** say so, instead of 0.
+
+### What hasn't changed
+
+- **All 13,310 monthly records** in the 22 named scenarios are identical to version 3.2.4, to the last digit. So are the CSV files, byte for byte.
+- **Every setting, range, starting value, sweep and named scenario**, and all saved links.
+- **Every start-date result**, and every milestone outside the cases above.
+- **The page's design and layout.**
+
+### Added
+
+- **`tests/run.js`, section 14**, and browser checks for all three findings.
+- **`tests/milestone-limits.js`**, a slower check against an oracle that doesn't use the model's own rule.
+
+### Files changed
+
+- **Code:** `model.js`, `state.js`, `ui.js`, `checks.js` and `shell.html`, with `index.html` rebuilt.
+- **Tests:** `tests/run.js` and `tests/browser.py`.
+- **Documents:** `MODEL.md`, `README.md` and this file.
+- **New:** `BEFORE-AND-AFTER-v3.2.5.md`, `tests/milestone-limits.js`, and unchanged copies of the version 3.2.4 page and model.
+
+### Still limited
+
+- **Milestones and DoubleStone's start dates are checked in JavaScript only.** Neither Python version covers them.
+- **The 0.001 BTC limit for "equal" is a choice.** Results either side of it get different names, even though the difference means nothing in practice.
+- The limits listed under version 3.2.4 still apply.
+
+## Version 3.2.4, 24 December 2026
+
+A private release candidate. Reporting only: every monthly balance, activation date, wallet date and start-date result is the same as in version 3.2.3. Some reported milestone months changed. (This line used to say "every balance, date and difference", which was too broad.)
+
+An independent review found two reporting defects and some misleading labels. All of them reproduce in the unchanged version 3.2.3, and we agree with all of them.
+
+### Response to each finding
+
+| Finding | Response |
+|---|---|
+| The time-step warning never covered DoubleStone | **Agreed, fixed.** The check now covers both kinds of DoubleStone and both kinds of Hashstone, in each kind of break. There were two separate copies of it, and now there's one. The warning names the right option and direction. In the review's example, plain DoubleStone goes from Waystone by 904,557 BTC with monthly steps to DoubleStone by 710,250 with 16. |
+| A target reached exactly was reported as "never quite" | **Agreed, fixed.** A target equal to the most that can ever qualify now counts, if the share gets there and then stops. In the review's example that's month 5. |
+| "Extra wallet time, Hashstone only" also moved DoubleStone | **Agreed, relabelled.** It now says Hashstone and DoubleStone. The two named scenarios about slower wallets say so too. |
+| DoubleStone's activation offset could be misread | **Agreed, relabelled.** All three activation offsets are now called planned activation, because each date is limited to month 0 or later. Waystone's and Hashstone's own offsets had the same problem. |
+
+### One choice to know about
+
+**Rounding alone doesn't count as reaching a target.** A share that only gets closer and closer can end up equal to its limit once the computer rounds it. With a one-month half-life, it matches a 75% limit to 12 decimal places about 40 months after the first wallets. So the test isn't whether the share looks equal. It's whether the share stops changing the month after it arrives.
+
+**Corrected in version 3.2.5:** that test wasn't good enough either. When blocks are nearly full, rounding can make a share look as if it has stopped.
+
+### What hasn't changed
+
+- **All 13,310 monthly records** in the 22 named scenarios, for five options over months 0 to 120, are identical to version 3.2.3, to the last digit.
+- **Every setting, range, starting value and sweep.** Two named scenarios have new wording and the same settings.
+- **Links.** They still start with `s323`, and links from versions 3.2 to 3.2.2 still open. The CSV file has the same columns, and the JSON file has the same keys.
+- **The page's design and layout.** One style rule was added. Where a long label wraps, its value used to stick out of its column by a few pixels. Now it stays inside.
+
+### Added
+
+- **`tests/run.js`, section 13**: every finding, the comparison with version 3.2.3, and random limits of both kinds.
+- **Browser checks** for the warnings, milestones, labels and exports.
+
+### Files changed
+
+- **Code:** `model.js`, `state.js`, `ui.js`, `checks.js` and `shell.html`, with `index.html` rebuilt.
+- **Tests:** `tests/run.js`, `tests/browser.py`, and a label in `tests/reversals.js`.
+- **Documents:** `MODEL.md`, `README.md` and this file.
+- **New:** `tests/fixtures/v3.2.3-model.js` and `previous-versions/version-3.2.3.html`, both unchanged copies.
+
+### Still limited
+
+- **The time-step check covers the dates you chose, not every other start date.** It compares 1 step a month with 16. Neither is the true answer, and results close to a tie can change again at finer steps.
+- **DoubleStone has no start-date search on the page or in the JSON file.** That's unchanged.
+- The limits listed under version 3.2.3 still apply, apart from the one about the time-step warning.
+
 ## Version 3.2.3, 24 December 2026
 
 A private release candidate. It corrects two DoubleStone issues found by independent reviews. Every Waystone and Hashstone result is the same as in versions 3.2 to 3.2.2. `BEFORE-AND-AFTER.md` has the figures and a list of every file changed.
