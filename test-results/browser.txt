@@ -1,0 +1,73 @@
+Frozen files
+  pass  model.js: simulator, baseline and the embedded script match SHA256.txt  [63ef33a76d8f]
+  pass  state.js: simulator, baseline and the embedded script match SHA256.txt  [c3855162d114]
+  pass  checks.js: simulator, baseline and the embedded script match SHA256.txt  [ed70ed5665cb]
+Starting figures, month 48, whole BTC
+  pass  All five slow/fast pairs  [[{'W': 475502, 'H': 920851, 'HX': 669262, 'D': 920851, 'DX': 669262}, {'W': 2393763, 'H': 2586838, 'HX': 2233754, 'D': 2586838, 'DX': 2233754}]]
+  pass  Loading Simple draws none of the analysis
+One settled Simple edit, acceptance 90 to 89, details closed
+  pass  No hidden Advanced redraws or sweeps, observed 1.5 s past settling  [sim() calls: 20; changes in hidden views: 0]
+  pass  Resizing in Simple redraws nothing hidden  [0]
+  pass  The watcher does see the rebuild when Advanced opens
+Each action straight after its own fresh edit
+  pass  Settings link copies and reopens with the edit  [s323-accept-81]
+  pass  CSV equals v3.2.5 for the edited settings
+  pass  JSON equals v3.2.5: every existing field and warning  [[]]
+  pass  Copied summary equals v3.2.5, plus the five-option block
+  pass  Advanced opens on the edit and matches v3.2.5
+Rapid edits and switching back
+  pass  Leaving mid-rebuild discards it: nothing hidden runs afterwards  [0]
+  pass  Reopening Advanced shows the latest edit
+  pass  Method opens current too
+  pass  Method downloads simulator/model.js byte for byte
+  pass  Method downloads simulator/state.js byte for byte
+  pass  Method downloads simulator/checks.js byte for byte
+  pass  Method downloads MODEL.md byte for byte
+  pass  Method downloads simulator/data/inputs.json byte for byte
+1. Input precision
+  pass  2.8% stays distinct after blur, mode change and reload  [['2.8', '2.8', '2.8'] s323-hold-14 Advanced 14%]
+  pass  2.8%: Waystone against strict Hashstone 50,135 BTC  [Not settled]
+  pass  2.802% stays distinct after blur, mode change and reload  [['2.802', '2.802', '2.802'] s323-hold-14p01 Advanced 14.01%]
+  pass  2.802%: Waystone against strict Hashstone 49,944 BTC  [Practical tie]
+2. Feasible minimum preference
+  pass  1% becomes 5/0.98%, refusal stays 5%, possible after reload and in JSON  [5.1020408163265305]
+  pass  Simple gives the exact fixed-refusal minimum after blur and reload  [5.1020408163265305]
+  pass  Advanced labels and spoken values preserve the exact preference
+  pass  All three preferences are exact in the copied text, settings code and JSON
+  pass  Re-entering the shown minimum after a mode switch preserves the scenario
+  pass  A genuinely infeasible 5% preference identifies 4.9% of the pool
+  pass  Mixed preferences remain distinct in the summary
+  pass  A really impossible setting still warns
+3. Migrated, still exposed
+  pass  s323-block-3-order-shared: Waystone shows 0 and the others stay positive  [['0', '0.71M', '0.38M', '0.71M', '0.38M']]
+  pass  s323-rot-30: Waystone shows 0 and the others stay positive  [['0', '0.41M', '0.23M', '0.41M', '0.23M']]
+  pass  With a size cutoff the split is still withheld
+4. Scope of sensitivity warnings
+  pass  hold-31: strict leaders stay settled; card and phone summary name the affected comparison  [Rough without strict defaultsi]
+  pass  hold-31: copied text says the same
+  pass  hold-31: the JSON warning is preserved
+  pass  Share text leaves settled leaders unmarked for hold-31
+  pass  Share text flags an unsettled overall comparison and posting stays disabled
+  pass  vis-20: the overall warning remains
+5. Fast-break help
+  pass  Exact wording
+6. Assumptions against availability
+  pass  Nothing is added where both are already available
+  pass  Defaults from month 30: not yet offered, rate still shown  [Not offered until June 2029; then 58.5% switch.]
+  pass  Backups from month 30: not yet usable, rate still shown  [Not usable until June 2029. Assumed: 90%.]
+7. New preset
+  pass  Added beside the six, loads defStart=12
+  pass  Month 48 fast break: Waystone 62,362 BTC below strict Hashstone
+  pass  Restore and link reload return the preset
+  pass  Interface version is 4.0-rc.5
+One desktop and one phone view
+  pass  1366x768: the full preference fits the field
+  pass  1366x768: the new status lines fit on one line  [[]]
+  pass  1366x768: results on screen, no sideways scroll
+  pass  390x660: the full preference fits the field
+  pass  390x660: the new status lines fit on one line  [[]]
+  pass  390x660: results on screen, no sideways scroll
+  pass  No script errors and no network requests  [[]]
+      elapsed 84 s
+
+57 of 57 passed

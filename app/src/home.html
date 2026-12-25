@@ -1,0 +1,62 @@
+<div data-view="home" id="home">
+<header class="s-wrap s-intro">
+ <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
+ <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, potentially slowing migration. <b>Hashstone</b> allows it, potentially leaving more BTC exposed. <b>DoubleStone</b> (Stonecover) offers two address types, one allowing standalone k1 and one excluding it. A consensus-enforced <b>address flag</b> could provide a similar distinction.</p>
+ <p class="s-defs">k1 refers to Bitcoin’s existing secp256k1 curve. Strict wallet defaults require k1 + P-521, with standalone k1 available by explicit opt-in.</p>
+</header>
+<div class="s-wrap s-grid">
+ <div class="s-slot" id="s-slot">
+  <section class="s-panel" id="s-panel" aria-label="Your assumptions">
+   <div class="s-scen">
+    <label for="s-scenario">Explore scenarios</label>
+    <select id="s-scenario"></select>
+    <div class="s-scentext">
+     <p class="s-hint" id="s-desc"></p>
+     <p class="s-based" id="s-based" hidden><span id="s-basedon"></span> <button class="s-link" id="s-restore">Restore scenario</button></p>
+    </div>
+   </div>
+   <div class="s-ph"><h2>Your assumptions</h2><span><button type="button" class="s-undo" id="s-undo">Undo reset</button><button type="button" class="s-reset" id="s-reset"><span aria-hidden="true">↺</span> Reset</button></span></div>
+   <div id="s-controls"></div>
+   <button class="s-more" id="s-more" aria-expanded="false" aria-controls="s-adv"><span>More assumptions <em id="s-hidden" hidden>Changed</em></span><span id="s-sign" aria-hidden="true">+</span></button>
+   <div class="s-adv" id="s-adv" hidden></div>
+  </section>
+ </div>
+ <section class="s-results" aria-labelledby="s-rt">
+  <div class="s-heading"><h2 class="s-rt" id="s-rt">BTC at risk if k1 breaks in <span id="s-when"></span></h2><p><b>Lower is better</b><span id="s-scale"></span><span class="s-illus">Illustrative assumptions, not a forecast</span></p><p class="s-avail" id="s-avail" role="status"></p></div>
+  <div class="s-sums" id="s-sums"></div>
+  <button class="s-adjust" id="s-adjust" aria-haspopup="dialog">Adjust assumptions</button>
+  <p class="s-showing" id="s-showing"></p>
+  <div class="s-cards" id="s-cards"></div>
+  <p class="s-note s-pagewarn" id="s-warn" role="status" hidden></p>
+  <p class="s-explain" id="s-explain"></p>
+  <p class="s-sr" id="s-live" role="status"></p>
+ </section>
+ <section class="s-below" aria-label="More detail">
+  <details class="s-detail" id="s-revs"><summary>What would change the result?</summary><div class="s-body">
+   <p>Each button says everything it would change from where you are now. An example is offered only if the new result holds at both of the model’s time-step sizes.</p>
+   <div class="s-revs"><div class="s-rev slow"><h3>Slow break</h3><div id="s-rev-slow"></div></div><div class="s-rev fast"><h3>Fast break</h3><div id="s-rev-fast"></div></div></div></div></details>
+  <details class="s-detail"><summary>Detailed analysis</summary><div class="s-body"><div id="s-breakdown"></div>
+   <p><button class="s-btn" data-x-view="analysis">Open Advanced mode</button> for sensitivity, timing and crossovers, the 22 named scenarios, costs and block space, and every setting.</p></div></details>
+  <details class="s-detail"><summary>Methodology</summary><div class="s-body">
+   <p>Figures come from the reviewed v3.2.5 model, unchanged. “At risk” is not the same as stolen, and this is not a forecast. Comparisons use unrounded values; distinct results within the tie band (50,000 BTC at the start) are too close to call.</p>
+   <p>Most settings are assumptions about what people and wallets will do, and nobody knows how likely they are. The simulator does not quantify privacy, fungibility, political, confiscation-resistance or wider systemic considerations. The page flags changes between monthly and 16-step results. Finer steps can still change a close call.</p>
+   <p>The model has no separate address flag. It uses DoubleStone as a proxy, which does not show that their engineering, privacy or political effects would match.</p>
+   <p><button class="s-btn" data-x-view="method">Method, limitations and unmodelled assumptions</button></p></div></details>
+  <details class="s-detail"><summary>Sources and assumptions</summary><div class="s-body"><p>Coin sizes and exposed public keys are measured from the blockchain. Dates, wallets and behaviour are assumed.</p>
+   <p><button class="s-btn" data-x-view="method" data-x-target="x-sources">Sources, inputs and related tools</button></p></div></details>
+  <details class="s-detail"><summary>Downloads</summary><div class="s-body"><p>These use the settings on screen.</p>
+   <p class="s-row3"><button class="s-btn" data-x-run="csv">Download results (CSV)</button><button class="s-btn" data-x-run="json">Download settings (JSON)</button><button class="s-btn" data-x-run="copy">Copy a summary</button></p></div></details>
+  <details class="s-detail"><summary>Licence and attribution</summary><div class="s-body"><p>Code: MIT licence. Coin-size data from Bitview and public-key shares from Written in Bitcoin: CC BY 4.0. Inter and Spectral fonts: SIL Open Font License.</p>
+   <p><button class="s-btn" data-x-view="method" data-x-target="x-licences">Full licences and notices</button></p></div></details>
+ </section>
+ <footer class="s-foot">
+  <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
+  <p>Model v3.2.5 · interface 4.0 release candidate 5</p>
+ </footer>
+</div>
+<dialog id="s-sheet" aria-labelledby="s-sheeth">
+ <div class="s-sheethead"><h2 id="s-sheeth">Adjust assumptions</h2><button class="s-btn" id="s-done">Done</button></div>
+ <div class="s-pin" id="s-pin"></div>
+ <div class="s-sheetbody" id="s-sheetbody"></div>
+</dialog>
+</div>

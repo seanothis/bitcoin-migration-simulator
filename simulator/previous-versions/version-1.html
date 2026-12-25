@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitcoin migration simulator</title>
+<meta name="claude:search" content="An interactive break-even simulator comparing draft Bitcoin signature upgrades: Waystone, Hashstone, Hashstone with strict wallet defaults, and DoubleStone. Move sliders for adoption, wallet defaults, delays and key exposure to see how much bitcoin would be in danger if secp256k1 broke, and which assumptions change the answer. White journal-style page with a line chart, a sensitivity chart, a break-even map and sources.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Journal article: white, ink, ultramarine lead; one colour per design, everywhere */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eeeef5);--soft:light-dark(#5a5b66,#a9abbd);--line:light-dark(#dcdde4,#2c2e40);--panel:light-dark(#f3f3f7,#171926);--way:light-dark(#1d2bd8,#6a80ff);--hash:light-dark(#d9480f,#e8692f);--str:light-dark(#a11d7a,#a6388f);--dbl:light-dark(#008f80,#2fae9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(25px,3.2vw,36px)}h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}a{color:var(--way)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.soft{color:var(--soft)}.sm{font-size:14px;line-height:1.5}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--way);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:10.5em;font-size:15px}.stack td::before{content:attr(data-l);float:inline-start;width:10em;margin-inline-start:-10.5em;color:var(--soft);font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:20px}.top p{margin-top:14px;font-size:17px}
+#bar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px)}
+#bar .in{display:grid;grid-template-columns:1fr 1fr;gap:4px 32px;font-size:15px;line-height:1.4}#bar span{opacity:.78}
+#bar b{font-weight:600}
+@media(max-width:600px){#bar .in{grid-template-columns:1fr}}
+</style>
+<header class="band top"><div class="in">
+<h1>Which upgrade leaves less bitcoin in danger?</h1>
+<p>Waystone bans keys that rely on secp256k1 (k1) alone. Hashstone allows them. Set your own assumptions and see when each one protects more. This finds break-even points. It doesn't predict anything.</p>
+</div></header>
+<div id="bar" role="status" aria-live="polite"><div class="in"><div id="vFast"></div><div id="vSlow"></div></div></div>
+
+<style>
+.main{padding-top:26px}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:40px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;min-height:44px;padding:0 15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+#chart{position:relative;margin-top:14px}#chart svg{display:block;width:100%;height:clamp(290px,42vw,420px);touch-action:pan-y}
+svg text{fill:var(--soft);font:13px Inter,system-ui,sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgb(0 0 0/.14);white-space:nowrap}
+.ctl{display:grid;gap:18px;align-content:start}
+.c label{display:flex;justify-content:space-between;gap:12px;font-weight:500;line-height:1.35}
+.c output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.c small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink);margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.btn{border:1px solid var(--line);background:none;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}.btn:hover,.btn[aria-pressed=true]{border-color:var(--ink)}
+</style>
+<main>
+<section class="band main"><div class="in">
+<div class="grid">
+<div>
+<div class="row"><label for="metric" style="flex:1 1 260px"><span class="soft sm" style="display:block">Show over time</span><select id="metric" style="max-width:none"></select></label>
+<div class="seg" role="group" aria-label="How fast k1 breaks"><button id="kFast" data-kind="fast">Fast break</button><button id="kSlow" data-kind="slow">Slow break</button></div></div>
+<p class="soft sm" id="kindNote" style="margin-top:8px"></p>
+<div id="chart"><svg role="img" aria-label="Line chart comparing the four options over time"></svg><div class="tip" hidden></div></div>
+<p class="soft sm" id="dormNote" style="margin-top:8px"></p>
+</div>
+<div class="ctl" id="cMain"></div>
+</div>
+<div class="pre" id="presets" role="group" aria-label="Starting points"></div>
+<p class="soft sm" style="margin-top:12px">The starting point isn't a forecast. No public survey of who would refuse Waystone or choose bare k1 turned up, so those sliders are guesses until someone runs one. Each setting is marked <b>measured</b>, <b>derived</b> or <b>assumed</b>.</p>
+</div></section>
+
+<style>.res{background:var(--panel)}.res table{margin-top:18px}.res td:first-child{font-weight:600}@media(max-width:600px){#bar span{display:none}}</style>
+<section class="band res"><div class="in">
+<h2 id="resH">If k1 breaks</h2>
+<table class="stack"><thead><tr><th>Option</th><th>BTC in danger</th><th>Coins in danger</th><th>Relying on k1 alone</th><th>Has a way out without k1</th><th>90% of willing BTC moved</th><th>90% of willing coins moved</th></tr></thead><tbody id="res"></tbody></table>
+<p class="soft sm" style="margin-top:14px"><b>In danger</b> means an attacker already has the public key, or, in a fast break, the owner has no safe way to spend. A <b>coin</b> is one unspent output, not one person.</p>
+<p class="sm" style="margin-top:8px" id="space"></p>
+</div></section>
+
+
+<style>.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:24px}@media(max-width:920px){.qs{grid-template-columns:minmax(0,1fr);gap:28px}}.qs p:first-child{font-weight:500}.qs select{width:auto;min-height:44px;padding:0 8px;font-weight:600;display:inline-block}.ans{font:500 23px/1.25 Spectral,Georgia,serif;margin-top:12px}</style>
+<section class="band"><div class="in">
+<h2>Three questions the debate keeps circling</h2>
+<div class="qs">
+<div><p>If Hashstone activates <select id="q1" aria-label="Months earlier"><option>3</option><option selected>6</option><option>9</option><option>12</option><option>18</option></select> months earlier, how much bare-k1 use could it tolerate before Waystone does better?</p><p class="ans" id="a1"></p></div>
+<div><p>If <select id="q2" aria-label="Share of large coins"><option value="50">50%</option><option value="75">75%</option><option value="90" selected>90%</option><option value="100">100%</option></select> of large coins choose stronger keys anyway, how much difference does Waystone's rule make?</p><p class="ans" id="a2"></p></div>
+<div><p>How much later than Hashstone could Waystone activate and still leave less bitcoin in danger?</p><p class="ans" id="a3" style="margin-top:20px"></p></div>
+</div>
+<p class="soft sm" style="margin-top:18px">Answers use every other setting on this page, including the break type and month. They compare Waystone with plain Hashstone, without strict wallet defaults.</p>
+</div></section>
+
+<style>
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:26px}@media(max-width:820px){.sizes{grid-template-columns:minmax(0,1fr)}}
+.sizes>div{display:grid;gap:14px;align-content:start}.big{font:500 40px/1 Spectral,Georgia,serif}
+.pair{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:14px}.pair i{display:block;height:10px;background:var(--line);border-radius:0 4px 4px 0}.pair i b{display:block;height:100%;background:var(--ink);border-radius:0 4px 4px 0;min-width:2px}
+</style>
+<section class="band"><div class="in">
+<h2>Most bitcoin sits in very few coins</h2>
+<p style="margin-top:12px">Coins of 100 BTC or more hold 57% of all bitcoin, in just 22,843 outputs. So what large holders choose matters far more for BTC lost, and what everyday users choose matters far more for the number of people hit.</p>
+<div class="sizes" id="sizes"></div>
+</div></section>
+
+<style>
+#tor{margin-top:24px;display:grid;gap:0}
+.t{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.6fr) minmax(0,1.25fr);gap:20px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.t .b{position:relative;height:22px}.t .b::before{content:"";position:absolute;left:50%;top:-11px;bottom:-11px;width:1px;background:var(--soft)}
+.t .b i{position:absolute;top:5px;height:12px}.t .b s{position:absolute;top:0;width:3px;height:22px;margin-left:-1.5px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.t.h{color:var(--soft);font-size:14px;padding-top:0}.t.h div:nth-child(2){display:flex;justify-content:space-between}
+@media(max-width:680px){.t{grid-template-columns:minmax(0,1fr);gap:7px}.t.h div:nth-child(1),.t.h div:nth-child(3){display:none}}
+.f{font-size:15px}
+</style>
+<section class="band" style="background:var(--panel)"><div class="in">
+<h2>Which assumptions decide it</h2>
+<div style="margin-top:16px" class="row"><span>Compare Waystone with</span><div class="seg" role="group" aria-label="Compare Waystone with"><button id="r-H" data-r="H">Hashstone</button><button id="r-X" data-r="X">Hashstone + strict defaults</button><button id="r-D" data-r="D">DoubleStone</button></div></div>
+<p style="margin-top:16px">Each bar moves one slider across its full range and leaves the rest where you set them. If a bar crosses the middle, that assumption alone can change the answer. If it barely moves, people arguing about it are arguing about something that hardly matters here.</p>
+<div id="tor"></div>
+</div></section>
+
+<style>
+#tor+p{margin-top:14px}
+.mapg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;margin-top:24px;align-items:center}@media(max-width:820px){.mapg{grid-template-columns:minmax(0,1fr)}}
+#map{position:relative}#map svg{width:100%;height:clamp(300px,40vw,400px);display:block}
+select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;width:100%;max-width:340px;font-size:16px}
+.key span{display:block;margin-top:8px}
+</style>
+<section class="band"><div class="in">
+<h2>Where the lead changes hands</h2>
+<div class="mapg"><div id="map"><svg role="img" aria-label="Map of which design leaves less bitcoin in danger"></svg><div class="tip" hidden></div></div>
+<div><label for="yAxis" style="font-weight:500">Compare refusal of Waystone with</label><br><select id="yAxis" style="margin-top:8px"></select>
+<div class="key" style="margin-top:18px"><span><i class="dot" style="background:var(--way)"></i>Waystone leaves less in danger</span><span id="keyR"></span><span class="soft sm">Stronger colour means a bigger gap. The ring marks your current settings.</span></div>
+<p style="margin-top:18px">Refusal is the central unknown. It's the share of people wanting bare k1 who would stay on today's addresses, with no backup, rather than use P-521.</p></div></div>
+</div></section>
+
+<style>
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:26px}@media(max-width:820px){.fr{grid-template-columns:minmax(0,1fr)}}
+.hb{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin-top:12px;font-variant-numeric:tabular-nums}.hb i{display:block;height:18px;border-radius:0 4px 4px 0;min-width:2px}
+</style>
+<section class="band" style="background:var(--panel)"><div class="in">
+<h2>If someone tried to freeze k1 coins</h2>
+<p style="margin-top:12px">Two hypothetical rule changes at the month you chose. This shows what each could reach. It says nothing about how likely either is.</p>
+<div class="fr"><div><h3>Block payments to addresses that rely on k1</h3><p class="soft sm" style="margin-top:6px">BTC whose address type alone marks it as able to rely on k1.</p><div id="fA"></div></div>
+<div><h3>Reject any spend that uses k1 alone</h3><p class="soft sm" style="margin-top:6px">BTC locked because it has no other way to be spent.</p><div id="fB"></div></div></div>
+<p style="margin-top:22px" id="fTxt"></p>
+</div></section>
+
+<style>.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 36px;margin-top:22px}@media(max-width:920px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.more{grid-template-columns:minmax(0,1fr)}}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}</style>
+<section class="band"><div class="in">
+<h2>The other assumptions</h2>
+<div class="more" id="cMore"></div>
+<div class="act"><button class="btn" id="link">Save settings in the link</button><button class="btn" id="csv">Download results as CSV</button><button class="btn" id="copy">Copy settings and results</button><button class="btn" id="reset">Reset everything</button></div>
+<p class="soft sm" id="msg" role="status" style="margin-top:10px;min-height:1.5em"></p>
+</div></section>
+
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:24px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}.two li{margin-bottom:9px}.two ul{padding-left:20px;margin:12px 0 0}#fee{max-width:170px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}</style>
+<section class="band" style="background:var(--panel)"><div class="in">
+<h2>What each kind of payment costs</h2>
+<div class="row" style="margin-top:18px;justify-content:flex-start"><label for="fee">Fee rate, sat/vB</label><input id="fee" type="number" min="0.1" max="5000" step="0.1" value="2" inputmode="decimal"></div>
+<div class="scroll"><table style="margin-top:14px"><thead><tr><th>Payment</th><th>Size</th><th>Fee</th><th>Against bare k1</th></tr></thead><tbody id="fees"></tbody></table></div>
+<p class="soft sm" style="margin-top:12px">One input, two outputs, two-leaf address. Costs don't feed into the results above, because nobody knows how much they would change behaviour. Moving a Taproot coin in costs the same under every design: about 111 vB.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>How it works, and what it leaves out</h2>
+<div class="two"><div><h3>The model</h3><ul>
+<li>After activation, willing owners move at a steady half-life, largest coins first, limited by the block space you allow.</li>
+<li>Each coin-size group has a share that would use bare k1 if allowed. Some of those people would accept P-521 instead. The rest refuse it.</li>
+<li>Under Waystone, people who refuse stay on today's addresses with no backup. Under Hashstone they move and use bare k1.</li>
+<li>Strict wallet defaults (k1 + P-521, bare k1 opt-in) only win over people who don't refuse P-521. They apply only to "Hashstone + strict defaults".</li>
+<li>In a slow break, coins with hidden keys can still move safely. In a fast break they can't, because a payment could be attacked before it confirms, so they need a backup path.</li>
+<li>DoubleStone here means two address types that differ by one rule, with no Tripwire and no strict defaults. An address flag would give the same results.</li>
+<li><b>Two results are built in.</b> With equal timing, slow uptake at 0% and equal key habits, Waystone can't do worse in a slow break, because bare k1 has nothing to add there. And if strict defaults win over everyone willing, Hashstone can't do worse in either kind of break.</li>
+<li>The verdict says "too close" when the gap is under 50,000 BTC.</li></ul></div>
+<div><h3>Not modelled</h3><ul>
+<li><b>Confidence.</b> A large theft could hurt everyone, including people whose coins are safe. No honest number exists for that.</li>
+<li><b>P-521 failing,</b> bugs in new code, lost or misused SHRINCS state, or a quiet attacker nobody notices.</li>
+<li><b>How likely</b> a break, a freeze or an activation is.</li>
+<li><b>Throwaway keys.</b> A Waystone user could pair k1 with a P-521 key they don't protect.</li>
+<li><b>Who owns what.</b> One person can hold many coins, and combining them would save block space.</li>
+<li><b>Dust.</b> 123 million outputs under 0.001 BTC hold only 10,379 BTC, so they're left out.</li></ul></div></div>
+</div></section>
+
+
+<section class="band"><div class="in">
+<h2>What's measured, derived and assumed</h2>
+<p style="margin-top:12px">The sliders carry the same labels. These are the numbers they build on.</p>
+<table class="stack" style="margin-top:18px"><thead><tr><th>Input</th><th>Value</th><th>Type</th><th>Where it comes from</th></tr></thead><tbody>
+<tr><td data-l="Input">BTC and coins by size</td><td data-l="Value">18.1M movable BTC in 36.7M coins</td><td data-l="Type"><b>Measured</b></td><td data-l="Source">All unspent outputs at block 978,959, less dust and coins that never move</td></tr>
+<tr><td data-l="Input">Exposed keys today</td><td data-l="Value">19.9%</td><td data-l="Type"><b>Derived</b></td><td data-l="Source">(5.62M − 2.02M) ÷ (20.12M − 2.02M). Census totals, leaving out exposed coins ten or more years old</td></tr>
+<tr><td data-l="Input">Space to move one coin</td><td data-l="Value">120 vB</td><td data-l="Type"><b>Derived</b></td><td data-l="Source">About 111 vB from Taproot or 122 vB from native SegWit, one output, no combining</td></tr>
+<tr><td data-l="Input">Coins moved per day</td><td data-l="Value">1.2M in full blocks</td><td data-l="Type"><b>Derived</b></td><td data-l="Source">144 blocks × 1M vB ÷ 120 vB, times the share you allow</td></tr>
+<tr><td data-l="Input">Coins that never move</td><td data-l="Value">2.0M BTC</td><td data-l="Type"><b>Assumed</b></td><td data-l="Source">Set equal to the measured exposed coins ten or more years old. Split by size: 90% medium, 6% large, 4% small</td></tr>
+<tr><td data-l="Input">Pace of moving</td><td data-l="Value">Steady half-life</td><td data-l="Type"><b>Assumed</b></td><td data-l="Source">Share moved = 1 − 2^(−months since activation ÷ half-life)</td></tr>
+<tr><td data-l="Input">Everything about choices</td><td data-l="Value">Your sliders</td><td data-l="Type"><b>Assumed</b></td><td data-l="Source">Refusal, bare-k1 use, wallet defaults, delays and which coins are worth attacking</td></tr>
+</tbody></table>
+<h3 style="margin-top:34px">Live checks on the model</h3>
+<p class="soft sm" style="margin-top:6px">These run in your browser each time the page opens.</p>
+<ul id="checks" style="padding-left:20px;margin:12px 0 0"></ul>
+</div></section>
+
+<footer class="band" style="background:var(--panel)"><div class="in">
+<h2>Sources</h2>
+<ul style="padding-left:20px;margin:18px 0 0;max-width:80ch">
+<li>Coins by size at block 978,959 (6 December 2026): <a href="https://github.com/FF-GardenFn/shrincs-plus-research/tree/main/proposal/background/spend-affordability">band totals</a>, from Bitview data, CC BY 4.0. Regrouped here into three sizes.</li>
+<li>Exposed keys and coin age at block 981,048 (21 December 2026): <a href="https://delvingbitcoin.org/t/3834/29">census on Delving Bitcoin</a>. It counts 5.62M BTC behind exposed keys, 2.02M of it in coins ten or more years old, and a quarter of the BTC in outputs created since 8 November.</li>
+<li>Rules and signature sizes: <a href="https://delvingbitcoin.org/t/3789/1">Waystone</a>, <a href="https://github.com/bitcoin-hashstone/bips/blob/hashstone/bip-tapscript-c2.md">Hashstone draft BIP</a> and <a href="https://bips.dev/360/">BIP 360</a>. All are drafts and none has an activation date.</li>
+<li>Two address types: <a href="https://x.com/Excellion/status/2134117641417605181">Samson Mow's Stonecover</a>. Address flag: raised by <a href="https://delvingbitcoin.org/t/3835/130">Greg Maxwell</a>. Nobody named here has reviewed or endorsed this page.</li>
+<li>Related tools: <a href="https://bitcoinyears.com/quantum/">Bitcoin Years</a> (exposure and migration maths), <a href="https://github.com/Salehin-Sammo/bitcoin-pq-transition-artifacts">Bitcoin PQ transition experiments</a> (adoption and fee model), <a href="https://github.com/VanvikTOR03/bitcoin-pq-exposure-migration-policy-engine">Migration Policy Engine</a>, <a href="https://leoxbt.github.io/pq-multisig-calculator/">PQ cost calculator</a> and <a href="https://delvingbitcoin.org/t/3885">Q-Day</a>.</li>
+</ul>
+<p class="soft sm" style="margin-top:18px">Built with Claude. Anthropic, which makes Claude, is one of the labs that reported the weakness behind this debate. The model uses only public information. Version 1, 23 December 2026.</p>
+</div></footer>
+</main>
+
+<script id="model">
+// ---------- measured: every unspent output at block 978,959, grouped by size ----------
+// each band: [low BTC, high BTC, outputs, BTC]
+const TIERS=[
+ {id:'L',name:'Large coins',range:'100 BTC or more',n:22843,btc:11552824,bands:[[100,1e3,20802,5659846],[1e3,1e4,1978,4313800],[1e4,1e5,62,1449167],[1e5,2e5,1,130010]]},
+ {id:'M',name:'Medium coins',range:'1 to 100 BTC',n:1055894,btc:6873123,bands:[[1,10,914003,2272069],[10,100,141891,4601054]]},
+ {id:'S',name:'Small coins',range:'0.001 to 1 BTC',n:37647741,btc:1685195,bands:[[.001,.01,21599283,74342],[.01,.1,11900277,376983],[.1,1,4148181,1233870]]}];
+const DORM={L:.06,M:.90,S:.04};                // assumed: how never-moving coins split by size
+const DAYS=30.4,VB_MOVE=120,TIE=50000;         // days a month, vB to move one coin, "too close" gap in BTC
+
+// ---------- model ----------
+// W Waystone, H Hashstone, X Hashstone with strict wallet defaults, D DoubleStone
+const START={T:36,kind:'fast',rival:'H',minCoin:-3,act:12,wayDelay:0,dsDelay:3,half:9,waySlow:0,block:30,expBare:20,expLeg:20,backup:90,strict:80,nudge:10,bL:10,bM:30,bS:60,rL:25,rM:25,rS:25,dorm:2};
+
+// share of a size group's BTC and coins that sit in coins of X BTC or more (value spread evenly on a log scale inside each band)
+function above(t,X){let v=0,n=0;for(const[lo,hi,c,b]of t.bands){if(X<=lo*1.0001){v+=b;n+=c}else if(X<hi){v+=b*Math.log(hi/X)/Math.log(hi/lo);n+=c*(1/X-1/hi)/(1/lo-1/hi)}}return[v/t.btc,n/t.n]}
+
+function run(S,d,T=S.T){
+ const p=x=>x/100;
+ const active=S.act+(d==='W'?S.wayDelay:d==='D'?S.dsDelay:0),half=S.half*(d==='W'?1+p(S.waySlow):1),since=Math.max(0,T-active);
+ const pace=1-2**(-since/half);                                     // share of willing owners who have tried to move
+ let room=since*DAYS*144e6*p(S.block)/VB_MOVE;                      // coins the allowed block space could have moved
+ const o={danger:0,coins:0,rely:0,alt:0,strong:0,bare:0,legacy:0,marked:0,locked:0,willB:0,movB:0,willN:0,movN:0,allB:0,allN:0,room};
+ const X=10**S.minCoin,fast=S.kind==='fast',eB=p(S.expBare),eL=p(S.expLeg),k=p(S.backup);
+ for(const t of TIERS){
+  const keep=Math.max(0,1-S.dorm*1e6*DORM[t.id]/t.btc),V=t.btc*keep,N=t.n*keep,b=p(S['b'+t.id]),r=p(S['r'+t.id]);
+  const refuse=b*r,flex=b*(1-r);                                    // people who want bare k1: refuse P-521, or would accept it
+  const bareShare=d==='W'?0:refuse+flex*(d==='X'?1-p(S.strict):d==='D'?1-p(S.nudge):1);
+  const hold=d==='W'?refuse:0,will=1-hold;                          // hold: stay on today's addresses for good
+  const got=Math.min(N*will*pace,room);room-=got;const moved=N*will>0?got/(N*will):0;
+  const strong=(1-hold-bareShare)*moved,bare=bareShare*moved,legacy=hold+will*(1-moved);
+  const dBare=eB+(fast?(1-eB)*(1-k):0),dLeg=fast?1:eL;              // share an attacker can take, or that its owner can't spend safely
+  const share=bare*dBare+legacy*dLeg,[av,an]=above(t,X);
+  o.danger+=V*share*av;o.coins+=N*share*an;o.rely+=V*(bare+legacy);o.alt+=V*(strong+bare*k);
+  o.strong+=V*strong;o.bare+=V*bare;o.legacy+=V*legacy;o.marked+=V*(legacy+(d==='D'?bare:0));o.locked+=V*(legacy+bare*(1-k));
+  o.willB+=V*will;o.movB+=V*will*moved;o.willN+=N*will;o.movN+=got;o.allB+=V;o.allN+=N}
+ return o}
+
+const gap=(S,r=S.rival)=>run(S,'W').danger-run(S,r).danger;         // below zero: Waystone leaves less in danger
+const lead=(g,r)=>g<-TIE?'W':g>TIE?(r||'H'):'T';
+function when(S,d,key){for(let T=0;T<=240;T++){const o=run(S,d,T);if(o['will'+key]>0&&o['mov'+key]/o['will'+key]>=.9)return T}return null}
+
+// ---------- checks, run in the page and before release ----------
+function checks(){
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,R=[];
+ const any=(o={})=>{const S={...START};for(const k of['expBare','expLeg','backup','strict','nudge','bL','bM','bS','rL','rM','rS'])S[k]=rnd()*100;S.T=rnd()*72;S.act=3+rnd()*45;S.half=1+rnd()*35;S.block=5+rnd()*95;S.minCoin=-3+rnd()*7;S.dorm=rnd()*6;S.kind=rnd()<.5?'fast':'slow';S.dsDelay=0;return{...S,...o}};
+ const all=(n,f)=>{for(let i=0;i<n;i++)if(!f(any()))return false;return true},near=(a,b,e=1)=>Math.abs(a-b)<=e;
+ R.push(['Every bitcoin is counted once: stronger keys + bare k1 + today\'s addresses = total',all(300,S=>['W','H','X','D'].every(d=>{const o=run(S,d);return near(o.strong+o.bare+o.legacy,o.allB)}))]);
+ R.push(['Before activation, every option gives the same answer',all(300,S=>{const q={...S,T:S.act*rnd()};return near(run(q,'W').danger,run(q,'H').danger)&&near(run(q,'W').danger,run(q,'D').danger)})]);
+ R.push(['If nobody wants bare k1, the options are identical',all(300,S=>{const q={...S,bL:0,bM:0,bS:0};return near(run(q,'W').danger,run(q,'H').danger)&&near(run(q,'W').danger,run(q,'X').danger)})]);
+ R.push(['Payments moved never exceed the block space allowed',all(300,S=>['W','H','X','D'].every(d=>{const o=run(S,d);return o.movN<=o.room+1}))]);
+ R.push(['Fast-break tipping point matches the hand-worked formula: refusal = known keys + (1 − known keys) × (1 − backups)',[[20,90],[25,100],[60,50],[0,100]].every(([e,k])=>{const F={...START,T:4000,act:1,half:1,block:100,kind:'fast',expBare:e,backup:k},want=e+(100-e)*(100-k)/100;let a=0,b=100;for(let i=0;i<40;i++){const r=(a+b)/2;gap({...F,rL:r,rM:r,rS:r},'H')<0?a=r:b=r}return near(a,want,.05)})]);
+ R.push(['If strict defaults win over everyone willing, Hashstone is never worse, given equal timing and equal key habits',all(300,S=>gap({...S,strict:100,expLeg:S.expBare},'X')>=-1)]);
+ return R}
+if(typeof module!=='undefined')module.exports={run,gap,lead,when,checks,START,TIERS,above};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const D={W:['Waystone','--way','Waystone'],H:['Hashstone','--hash','Hashstone'],X:['Hashstone + strict defaults','--str','Hashstone + defaults'],D:['DoubleStone','--dbl','DoubleStone']},ID=['W','H','X','D'];
+const btc=x=>x>=999500?(x/1e6).toFixed(2)+'M':x>=1000?Math.round(x/1000)+'k':String(Math.round(x)),num=x=>x>=1e6?(x/1e6).toFixed(1)+'M':btc(x);
+const axis=x=>x>=1e6?+(x/1e6).toFixed(2)+'M':x>=1e3?+(x/1e3).toFixed(1)+'k':String(+x.toFixed(1));
+const pc=v=>Math.round(v)+'%',mo=v=>v===1?'1 month':v+' months',coin=v=>{const x=10**v;return v<=-3?'any size':(x>=10?Math.round(x).toLocaleString('en'):+x.toPrecision(2))+' BTC'};
+const dl=v=>v===0?'same time':Math.abs(v)+(Math.abs(v)===1?' month ':' months ')+(v>0?'later':'earlier');
+// key: [label, min, max, step, format, note, evidence]
+const C={
+ T:['Months until k1 breaks',0,72,1,mo,'From today. Nobody knows this, so try the whole range.','Assumed'],
+ rAll:['Refuse Waystone',0,100,1,pc,'Of people who want bare k1, the share who would stay on today\'s addresses. Sets all coin sizes.','Assumed'],
+ strict:['Won over by strict wallet defaults',0,100,1,pc,'Of people who would accept P-521, the share who go along with a k1 + P-521 default.','Assumed'],
+ wayDelay:['Waystone activates',-12,24,1,dl,'Compared with Hashstone.','Assumed'],
+ expBare:['Bare-k1 keys an attacker knows',0,100,1,pc,'Through address reuse or shared wallet files. Starts equal to today\'s addresses. In coins created since 8 November it was 25%.','Assumed'],
+ minCoin:['Smallest coin worth attacking',-3,4,.25,coin,'Raise this if every key is expensive to break.','Assumed'],
+ act:['Hashstone activates in',3,48,1,mo,'Neither design has a date.','Assumed'],
+ half:['Half of willing BTC moves within',1,36,1,mo,'After activation.','Assumed'],
+ waySlow:['Slower uptake under Waystone',0,200,5,pc,'If wallets or signing devices need longer to support P-521.','Assumed'],
+ block:['Block space used for moving',5,100,5,pc,'Turned into coins a day at 120 vB each.','Assumed'],
+ backup:['Bare-k1 coins with a backup path',0,100,1,pc,'A hidden P-521 or SHRINCS option.','Assumed'],
+ expLeg:['Exposed keys on today\'s addresses',0,100,1,pc,'5.62M BTC exposed on 21 December, less 2.02M in coins ten or more years old, over the BTC that can move.','Derived'],
+ dsDelay:['DoubleStone activates later by',0,24,1,mo,'Extra time to agree and build two types.','Assumed'],
+ nudge:['Extra pull from DoubleStone\'s label',0,100,1,pc,'Share who pick the strict type because the address shows it.','Assumed'],
+ dorm:['BTC that will never move',0,6,.1,v=>v.toFixed(1)+'M','2.02M sat in exposed coins ten or more years old on 21 December. Some may still move, and other lost coins aren\'t counted.','Assumed']};
+const MAIN=['T','rAll','strict','wayDelay','expBare','minCoin'],MORE=['act','half','waySlow','block','backup','expLeg','dsDelay','nudge','dorm'];
+for(const t of TIERS){C['b'+t.id]=['Would use bare k1 if allowed',0,100,1,pc,'','Assumed'];C['r'+t.id]=['Of those, refuse Waystone',0,100,1,pc,'','Assumed']}
+const PRE=[['Starting point',{}],['Good case for Waystone',{rL:5,rM:5,rS:5,bL:30,bM:60,bS:90,expBare:60,backup:50,strict:30}],['Good case for Hashstone',{rL:70,rM:70,rS:70,expBare:10,backup:100,wayDelay:12,waySlow:50,strict:100}]];
+const METRIC={danger:['BTC in danger if k1 broke that month',btc,o=>o.danger],diff:['BTC in danger, compared with Waystone',x=>x?(x>0?'+':'−')+btc(Math.abs(x)):'0',(o,w)=>o.danger-w.danger],rely:['BTC relying on k1 alone',btc,o=>o.rely],alt:['BTC with a way out that doesn\'t need k1',btc,o=>o.alt],mb:['Share of BTC moved to new addresses',pc,o=>100*o.movB/o.allB],mn:['Share of coins moved to new addresses',pc,o=>100*o.movN/o.allN]};
+let S={...START},yk='wayDelay',met='danger',pend=0,L=null,M=null;
+
+// ---------- settings in a link: letters, digits and hyphens only ----------
+const KEYS=['T','minCoin','act','wayDelay','dsDelay','half','waySlow','block','expBare','expLeg','backup','strict','nudge','bL','bM','bS','rL','rM','rS','dorm'];
+const pack=()=>'s1-'+S.kind[0]+S.rival.toLowerCase()+'-'+KEYS.map(k=>Math.round((S[k]-C[k][1])/C[k][3]).toString(36)).join('-');
+const unpack=h=>{const a=(h||'').replace(/^#/,'').split('-');if(a[0]!=='s1'||a.length!==KEYS.length+2)return null;const o={...START,kind:a[1][0]==='s'?'slow':'fast',rival:'HXD'.includes((a[1][1]||'').toUpperCase())?a[1][1].toUpperCase():'H'};
+ KEYS.forEach((k,i)=>{const v=parseInt(a[i+2],36);if(v>=0)o[k]=+Math.min(C[k][2],C[k][1]+v*C[k][3]).toFixed(3)});return o};
+const clean=v=>{const o={...START};if(v)for(const k in START)if(typeof v[k]===typeof START[k]&&(typeof v[k]!=='number'||(C[k]&&v[k]>=C[k][1]&&v[k]<=C[k][2])))o[k]=v[k];if(!['fast','slow'].includes(o.kind))o.kind='fast';if(!['H','X','D'].includes(o.rival))o.rival='H';return o};
+
+const avgR=()=>{let a=0,b=0;for(const t of TIERS){const w=t.btc*S['b'+t.id];a+=w*S['r'+t.id];b+=w}return b?Math.round(a/b):S.rM};
+const get=k=>k==='rAll'?avgR():S[k],put=(o,k,v)=>k==='rAll'?{...o,rL:v,rM:v,rS:v}:{...o,[k]:v},fmt=(k,v)=>C[k][4](v);
+const slider=k=>{const c=C[k];return`<div class="c"><label for="s-${k}"><span>${c[0]}</span><output id="o-${k}" for="s-${k}"></output></label><input type="range" id="s-${k}" data-k="${k}" min="${c[1]}" max="${c[2]}" step="${c[3]}"><small><b>${c[6]}.</b> ${c[5]}</small></div>`};
+$('cMain').innerHTML=MAIN.map(slider).join('');$('cMore').innerHTML=MORE.map(slider).join('');
+const ALLN=161904457,ALLB=20121520,sh=x=>x<.001?(100*x).toFixed(2)+'%':x<.01?(100*x).toFixed(1)+'%':Math.round(100*x)+'%';
+$('sizes').innerHTML=TIERS.map(t=>`<div><h3>${t.name}, ${t.range}</h3><div class="pair"><span>BTC</span><i><b style="width:${100*t.btc/ALLB}%"></b></i><span>${sh(t.btc/ALLB)}</span><span>Coins</span><i><b style="width:${100*t.n/ALLN}%"></b></i><span>${sh(t.n/ALLN)}</span></div>${slider('b'+t.id)}${slider('r'+t.id)}</div>`).join('');
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="btn" id="p-${i}" data-p="${i}">${p[0]}</button>`).join('');
+$('yAxis').innerHTML=['strict','wayDelay','expBare','backup','T','minCoin'].map(k=>`<option value="${k}">${C[k][0]}</option>`).join('');
+$('metric').innerHTML=Object.keys(METRIC).map(k=>`<option value="${k}">${METRIC[k][0]}</option>`).join('');
+const dot=d=>`<i class="dot" style="background:var(${D[d][1]})"></i>`;
+
+const say=kind=>{const q={...S,kind},r=ID.map(d=>[d,run(q,d).danger]).sort((a,b)=>a[1]-b[1]),near=r[1][1]-r[0][1]<=TIE;
+ return`<b>${kind==='fast'?'Fast break':'Slow break'}:</b> ${near?`${D[r[0][0]][0]} and ${D[r[1][0]][0]} are too close to call`:`${D[r[0][0]][0]} leaves least in danger`} <span>(${r.map(([d,v])=>D[d][2]+' '+btc(v)).join(', ')} BTC)</span>`};
+const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const nice=m=>{const p=10**Math.floor(Math.log10(m||1)),r=(m||1)/p;return(r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p};
+
+function chart(){
+ const v=$('chart').querySelector('svg'),W=v.clientWidth,H=v.clientHeight;if(!W)return;v.replaceChildren();v.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const wide=W>=520,l=52,r=wide?158:14,t=wide?14:52,b=46,xs=[...Array(73).keys()],s={},f=METRIC[met][2],share=met[0]==='m',base=xs.map(T=>run(S,'W',T));let mx=0,mn=0;
+ for(const d of ID){s[d]=xs.map(T=>f(run(S,d,T),base[T]));mx=Math.max(mx,...s[d]);mn=Math.min(mn,...s[d])}
+ const st=share?25:nice(Math.max(mx-mn,1e4)/4),top=share?100:Math.max(st,Math.ceil(mx/st-1e-9)*st),bot=Math.floor(mn/st+1e-9)*st,x=m=>l+(W-l-r)*m/72,y=q=>t+(H-t-b)*(top-q)/(top-bot);L={x,s,W,l,r};
+ for(let q=bot;q<=top+st/9;q+=st){const z=Math.abs(q)<st/9;v.append(el('line',{x1:l,x2:W-r,y1:y(q),y2:y(q),stroke:z&&bot<0?'var(--soft)':'var(--line)'}),el('text',{x:l-8,y:y(q)+4,'text-anchor':'end'},z?'0':share?q+'%':(q<0?'−':met==='diff'?'+':'')+axis(Math.abs(q))))}
+ for(let m=0;m<=72;m+=12)v.append(el('text',{x:x(m),y:H-b+20,'text-anchor':'middle'},m));
+ v.append(el('text',{x:l+(W-l-r)/2,y:H-5,'text-anchor':'middle'},met==='danger'||met==='diff'?'Months from now until k1 breaks':'Months from now'));
+ const ends=[];
+ for(const d of['D','X','H','W']){v.append(el('path',{d:'M'+xs.map(m=>x(m).toFixed(1)+','+y(s[d][m]).toFixed(1)).join('L'),fill:'none',stroke:`var(${D[d][1]})`,'stroke-width':2.5,'stroke-dasharray':d==='D'?'6 4':d==='X'?'2 3':'none','stroke-linejoin':'round'}));ends.push([d,y(s[d][72])])}
+ v.append(el('line',{x1:x(S.T),x2:x(S.T),y1:t,y2:H-b,stroke:'var(--ink)','stroke-dasharray':'2 3'}));
+ for(const d of ID)v.append(el('circle',{cx:x(S.T),cy:y(s[d][S.T]),r:5,fill:`var(${D[d][1]})`,stroke:'var(--bg)','stroke-width':2}));
+ if(wide){ends.sort((a,c)=>a[1]-c[1]);for(let i=1;i<4;i++)if(ends[i][1]-ends[i-1][1]<18)ends[i][1]=ends[i-1][1]+18;const ov=ends[3][1]-(H-b);if(ov>0){ends[3][1]-=ov;for(let i=2;i>=0;i--)if(ends[i+1][1]-ends[i][1]<18)ends[i][1]=ends[i+1][1]-18}
+  for(const[d,q]of ends)v.append(el('rect',{x:W-r+8,y:q-5,width:9,height:9,rx:2,fill:`var(${D[d][1]})`}),el('text',{x:W-r+22,y:q+4,style:'fill:var(--ink)'},D[d][2]))}
+ else ID.forEach((d,i)=>{const a=l+(i%2)*(W-l-r)/2,q=4+20*(i>>1);v.append(el('rect',{x:a,y:q,width:9,height:9,rx:2,fill:`var(${D[d][1]})`}),el('text',{x:a+14,y:q+9,style:'fill:var(--ink)'},D[d][2]))})}
+const month=e=>{const q=$('chart').getBoundingClientRect();return Math.max(0,Math.min(72,Math.round((e.clientX-q.left-L.l)/(L.W-L.l-L.r)*72)))};
+$('chart').addEventListener('pointermove',e=>{if(!L)return;const m=month(e),tip=$('chart').querySelector('.tip'),f=METRIC[met][1];tip.innerHTML=`<b>${mo(m)}</b><br>`+ID.map(d=>`${dot(d)}${D[d][2]} ${f(L.s[d][m])}`).join('<br>');tip.hidden=false;const w=tip.offsetWidth,a=L.x(m);tip.style.left=Math.max(0,a+14+w>L.W?a-14-w:a+14)+'px';tip.style.top='34px'});
+$('chart').addEventListener('pointerleave',()=>$('chart').querySelector('.tip').hidden=true);
+$('chart').querySelector('svg').addEventListener('click',e=>{if(L){S.T=month(e);ask()}});
+
+// ---------- one assumption at a time ----------
+const TOR=['rAll','strict','wayDelay','waySlow','expBare','backup','T','minCoin','act','half','bL','bM','bS','block','expLeg','dorm','dsDelay','nudge'],TN={bL:'Large coins using bare k1',bM:'Medium coins using bare k1',bS:'Small coins using bare k1'};
+function zone(k){const c=C[k],n=60,vs=[];for(let i=0;i<=n;i++){const v=+(c[1]+Math.round((c[2]-c[1])*i/n/c[3])*c[3]).toFixed(3);if(!vs.length||v!==vs[vs.length-1][0])vs.push([v])}
+ for(const v of vs){v[1]=gap(put(S,k,v[0]));v[2]=lead(v[1],S.rival)}
+ const g=vs.map(v=>v[1]),lo=Math.min(...g),hi=Math.max(...g),w=vs.filter(v=>v[2]==='W'),h=vs.filter(v=>v[2]===S.rival),end=vs.length-1;
+ const say1=v=>fmt(k,v).replace(/^same/,'the same'),part=(d,a)=>{const f=a[0][0],e=a[a.length-1][0],s0=f===vs[0][0],s1=e===vs[end][0],nm=D[d][0];return a.length===vs.length?nm+' leads throughout':nm+' leads '+(f===e?'at '+say1(f):s0&&s1?'at both ends':s0?'up to '+say1(e):s1?'from '+say1(f):'from '+say1(f)+' to '+say1(e))};
+ const t=!w.length&&!h.length?'Too close throughout':w.length&&h.length?'<b>Can flip it.</b> '+part('W',w)+'. '+part(S.rival,h)+'.':part(w.length?'W':S.rival,w.length?w:h)+((w.length||h.length)<vs.length?', otherwise too close':'');
+ return{k,lo,hi,t}}
+function tornado(){const z=TOR.filter(k=>k==='strict'?S.rival==='X':k==='dsDelay'||k==='nudge'?S.rival==='D':true).map(zone).sort((a,b)=>(b.hi-b.lo)-(a.hi-a.lo)),m=Math.max(...z.map(q=>Math.max(Math.abs(q.lo),Math.abs(q.hi))),1),now=gap(S),x=g=>50+49*g/m,cr=D[S.rival][1];
+ $('tor').innerHTML=`<div class="t h"><div>Assumption, moved across its range</div><div><span>Waystone better</span><span>${D[S.rival][2]} better</span></div><div>Result</div></div>`+z.map(q=>{const a=x(q.lo),b=x(q.hi);
+  return`<div class="t"><div><b style="font-weight:500">${TN[q.k]||C[q.k][0]}</b><br><span class="soft sm">now ${fmt(q.k,get(q.k))}</span></div><div class="b">${a<50?`<i style="left:${a}%;width:${Math.max(.4,Math.min(b,50)-a)}%;background:var(--way)"></i>`:''}${b>50?`<i style="left:${Math.max(a,50)}%;width:${Math.max(.4,b-Math.max(a,50))}%;background:var(${cr})"></i>`:''}<s style="left:${x(now)}%"></s></div><div class="f">${q.t}</div></div>`}).join('')}
+
+// ---------- break-even map ----------
+function map(){const v=$('map').querySelector('svg'),W=v.clientWidth,H=v.clientHeight;if(!W)return;v.replaceChildren();v.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const c=C[yk],n=25,l=yk==='wayDelay'?86:78,b=46,t=8,r=8,cw=(W-l-r)/n,ch=(H-t-b)/n,cells=[];let m=1;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const rv=100*i/(n-1),yv=c[1]+(c[2]-c[1])*j/(n-1),g=gap(put(put(S,'rAll',rv),yk,yk==='T'?Math.round(yv):yv));cells.push([i,j,g,rv,yv]);m=Math.max(m,Math.abs(g))}
+ for(const[i,j,g]of cells){const ld=lead(g,S.rival);v.append(el('rect',{x:l+i*cw,y:H-b-(j+1)*ch,width:cw,height:ch,'shape-rendering':'crispEdges',fill:ld==='T'?'var(--line)':`var(${D[ld][1]})`,'fill-opacity':ld==='T'?1:.25+.75*Math.sqrt(Math.abs(g)/m)}))}
+ for(const q of[0,50,100])v.append(el('text',{x:l+(W-l-r)*q/100,y:H-b+20,'text-anchor':q?q===100?'end':'middle':'start'},q+'%'));
+ v.append(el('text',{x:l+(W-l-r)/2,y:H-6,'text-anchor':'middle'},'Share refusing Waystone'));
+ for(const f of[0,.5,1]){const yv=c[1]+Math.round((c[2]-c[1])*f/c[3])*c[3],s=yk==='wayDelay'?(yv===0?'same time':(yv>0?'+':'−')+Math.abs(yv)+' months'):fmt(yk,yv);v.append(el('text',{x:l-8,y:f===1?t+11:f?t+(H-t-b)/2+4:H-b,'text-anchor':'end'},s))}
+ const at={cx:l+(W-l-r)*get('rAll')/100,cy:H-b-(H-t-b)*(S[yk]-c[1])/(c[2]-c[1]),r:8,fill:'none'};v.append(el('circle',{...at,stroke:'var(--bg)','stroke-width':6}),el('circle',{...at,stroke:'var(--ink)','stroke-width':2.5}));M={l,cw,ch,H,b,n,cells,W}}
+$('map').addEventListener('pointermove',e=>{if(!M)return;const q=$('map').getBoundingClientRect(),i=Math.floor((e.clientX-q.left-M.l)/M.cw),j=Math.floor((M.H-M.b-(e.clientY-q.top))/M.ch),tip=$('map').querySelector('.tip');if(i<0||j<0||i>=M.n||j>=M.n){tip.hidden=true;return}
+ const[,,g,rv,yv]=M.cells[j*M.n+i],ld=lead(g,S.rival),c=C[yk];tip.innerHTML=`<b>${ld==='T'?'Too close to call':D[ld][0]+' by '+btc(Math.abs(g))+' BTC'}</b><br>${Math.round(rv)}% refuse<br>${fmt(yk,+(c[1]+Math.round((yv-c[1])/c[3])*c[3]).toFixed(2))}`;tip.hidden=false;const w=tip.offsetWidth,a=e.clientX-q.left;tip.style.left=Math.max(0,a+16+w>M.W?a-16-w:a+16)+'px';tip.style.top=Math.max(0,e.clientY-q.top-76)+'px'});
+$('map').addEventListener('pointerleave',()=>$('map').querySelector('.tip').hidden=true);
+
+// ---------- three questions ----------
+function questions(){
+ const useAll=v=>({...S,wayDelay:+$('q1').value,bL:v,bM:v,bS:v});let cut=null;for(let v=0;v<=100;v++)if(gap(useAll(v),'H')<-TIE){cut=v;break}
+ $('a1').textContent=cut===null?'Any amount. Hashstone stays level or ahead even if everyone used bare k1.':cut<=1?'Almost none.':`Up to about ${cut-1}% of BTC, if every size of holder did the same.`;
+ const pct=+$('q2').value,q={...S,bL:100-pct},g=gap(q,'H'),tot=run(q,'W').allB,a=Math.abs(g);
+ $('a2').textContent=a<=TIE?`Very little: ${btc(a)} BTC, too close to call.`:`${btc(a)} BTC, or ${(100*a/tot).toFixed(1)}% of bitcoin that can move, in ${g<0?"Waystone's":"Hashstone's"} favour.`;
+ let best=null;for(let v=-12;v<=24;v++){if(gap({...S,wayDelay:v},'H')<-TIE)best=v}
+ $('a3').textContent=best===null?"It couldn't, even 12 months earlier.":best>=24?'By 24 months or more.':best>0?`By up to ${mo(best)}.`:best===0?'Not at all. It leads only if it activates at the same time or earlier.':`It would have to activate at least ${mo(-best)} earlier.`}
+
+const FE=[['Bare k1',171.25],['P-521',196.75],['k1 + P-521',221.5],['SHRINCS, large backup signature',1604]];
+function fees(){const f=Math.max(0,parseFloat($('fee').value)||0);$('fees').innerHTML=FE.map(([n,v])=>`<tr><td>${n}</td><td>${Math.round(v).toLocaleString('en')} vB</td><td>${Math.round(v*f).toLocaleString('en')} sats</td><td>${v===171.25?'–':v>1000?(v/171.25).toFixed(1)+' times':'+'+Math.round(100*(v/171.25-1))+'%'}</td></tr>`).join('')}
+
+function draw(){pend=0;if(S.rival!=='X'&&yk==='strict')yk='wayDelay';$('yAxis').querySelector('[value=strict]').hidden=S.rival!=='X';
+ for(const k in C){const s=$('s-'+k),v=get(k);if(+s.value!==v)s.value=v;$('o-'+k).textContent=fmt(k,v);s.setAttribute('aria-valuetext',fmt(k,v))}
+ $('vFast').innerHTML=say('fast');$('vSlow').innerHTML=say('slow');$('metric').value=met;$('yAxis').value=yk;
+ for(const b of document.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',b.dataset.kind===S.kind);for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',b.dataset.r===S.rival);
+ PRE.forEach((p,i)=>{const q={...START,...p[1]};$('p-'+i).setAttribute('aria-pressed',KEYS.every(k=>k==='T'||q[k]===S[k]))});
+ $('kindNote').textContent=S.kind==='fast'?'Fast: an attacker can beat an unconfirmed payment, so any coin that needs k1 to move is stuck or taken.':'Slow: each key takes hours or more, so only coins whose keys are already known are at risk.';
+ $('dormNote').textContent=S.dorm?`Leaves out ${S.dorm.toFixed(1)}M BTC assumed never to move. It's in the same position under every option, so it can't change the comparison.`:'';
+ const R={};for(const d of ID)R[d]=run(S,d);
+ $('resH').textContent=`If k1 breaks ${S.T===0?'today':'in '+mo(S.T)}, ${S.kind==='fast'?'fast':'slowly'}`;const at=q=>q==null?'over 20 years':mo(q);
+ $('res').innerHTML=ID.map(d=>`<tr><td data-l="Option">${dot(d)}${D[d][0]}</td><td data-l="BTC in danger"><b>${btc(R[d].danger)}</b></td><td data-l="Coins in danger">${num(R[d].coins)}</td><td data-l="Relying on k1 alone">${btc(R[d].rely)} BTC</td><td data-l="Way out without k1">${btc(R[d].alt)} BTC</td><td data-l="90% of BTC moved">${at(when(S,d,'B'))}</td><td data-l="90% of coins moved">${at(when(S,d,'N'))}</td></tr>`).join('');
+ const dy=R.H.allN*VB_MOVE/144e6;$('space').textContent=`Moving all ${num(R.H.allN)} coins would fill about ${Math.round(dy)} days of blocks completely, or ${(dy/DAYS/(S.block/100)).toFixed(1)} months at the ${S.block}% you allow.`;
+ const bars=k=>{const m=Math.max(...ID.map(d=>R[d][k]),1);return ID.map(d=>`<div class="hb"><span>${D[d][2]}</span><i style="width:${100*R[d][k]/m}%;background:var(${D[d][1]})"></i><span>${btc(R[d][k])}</span></div>`).join('')};
+ $('fA').innerHTML=bars('marked');$('fB').innerHTML=bars('locked');
+ $('fTxt').textContent=R.H.bare<1000?'With these settings nobody uses bare k1 under Hashstone, so a label would make little difference.':`Under Hashstone, ${btc(R.H.bare)} BTC on bare k1 looks the same as stronger coins until it's spent. DoubleStone labels it. Waystone rules it out, but people who refuse stay on today's addresses, which are just as easy to single out and have no backup.`;
+ $('keyR').innerHTML=dot(S.rival)+D[S.rival][0]+' leaves less in danger';
+ questions();chart();tornado();map();fees();
+ try{localStorage.setItem('sim-v1',JSON.stringify(S))}catch(e){}}
+const ask=()=>{if(!pend)pend=requestAnimationFrame(draw)},note=t=>{$('msg').textContent=t};
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k){S=put(S,k,+e.target.value);ask()}else if(e.target.id==='fee')fees()});
+document.addEventListener('change',e=>{if(e.target.id==='yAxis'){yk=e.target.value;map()}else if(e.target.id==='metric'){met=e.target.value;chart()}else if(e.target.id==='q1'||e.target.id==='q2')questions()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.kind)S.kind=d.kind;else if(d.r)S.rival=d.r;else if(d.p)S={...START,...PRE[d.p][1],kind:S.kind,T:S.T,rival:S.rival};else if(b.id==='reset')S={...START};else return;ask()});
+
+const plain=h=>h.replace(/<[^>]+>/g,''),setts=()=>['kind: '+S.kind+' break',...KEYS.map(k=>`${k[0]==='b'&&k.length===2?TN[k]:k[0]==='r'&&k.length===2?TIERS.find(t=>t.id===k[1]).name+' refusing Waystone':C[k][0]}: ${fmt(k,S[k])}`)];
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(['Bitcoin migration simulator, version 1',plain(say('fast')),plain(say('slow')),'',...setts(),'Settings code: '+pack()].join('\n'));note('Copied.')}catch(e){note("Your browser blocked copying.")}});
+$('link').addEventListener('click',async()=>{location.hash=pack();if(window.claude){note("Saved. Copy the link from this page's own address bar or its Share menu.");return}try{await navigator.clipboard.writeText(location.href);note('Link copied.')}catch(e){note('Saved in the address bar.')}});
+const csv=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"',cols=['danger','coins','rely','alt','bare','legacy','movB','movN'],rows=[['month','option','btc_in_danger','coins_in_danger','btc_relying_on_k1_alone','btc_with_way_out_without_k1','btc_on_bare_k1','btc_on_todays_addresses','btc_moved','coins_moved'].join(',')];
+ for(let T=0;T<=72;T++)for(const d of ID){const o=run(S,d,T);rows.push([T,q(D[d][0]),...cols.map(k=>Math.round(o[k]))].join(','))}return setts().concat('settings code: '+pack()).map(s=>'# '+s.replace(/−/g,'-')).join('\n')+'\n'+rows.join('\n')+'\n'};
+$('csv').addEventListener('click',async()=>{const name='bitcoin-migration-simulator.csv';if(window.claude?.use){const dn=await window.claude.use('downloads');if(!dn){note("Downloads aren't available in this view. Use Copy instead.");return}try{await dn.save({filename:name,data:csv()});note('Saved.')}catch(e){note('Download cancelled.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);note('Saved.')});
+addEventListener('hashchange',()=>{const o=unpack(location.hash);if(o){S=clean(o);ask()}});
+$('checks').innerHTML=checks().map(([t,ok])=>`<li>${ok?'Passed':'<b>Failed</b>'}: ${t}</li>`).join('');
+const ro=new ResizeObserver(()=>{chart();map()});ro.observe($('chart'));ro.observe($('map'));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,yk,met}));
+const boot=d=>{let v=null;try{v=JSON.parse(localStorage.getItem('sim-v1'))}catch(e){}S=clean((d&&d.S)||unpack(location.hash)||v);if(d&&C[d.yk])yk=d.yk;if(d&&METRIC[d.met])met=d.met;draw()};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>

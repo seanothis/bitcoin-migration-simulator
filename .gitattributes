@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+# Keep the original archive and its reference subset byte-for-byte, including historical logs.
+simulator/** -text
+baseline/** -text

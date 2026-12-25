@@ -1,0 +1,45 @@
+Engine files
+pass  model.js is unchanged
+pass  state.js is unchanged
+pass  checks.js is unchanged
+
+Starting results: public key, hidden with no safe spend, fast total
+pass  Waystone, public: 475,502
+pass  Waystone, hidden: 1,918,261
+pass  Waystone, total: 2,393,763
+pass  Hashstone, public: 920,851
+pass  Hashstone, hidden: 1,665,987
+pass  Hashstone, total: 2,586,838
+pass  Hashstone strict, public: 669,262
+pass  Hashstone strict, hidden: 1,564,492
+pass  Hashstone strict, total: 2,233,754
+pass  DoubleStone, public: 920,851
+pass  DoubleStone, hidden: 1,665,987
+pass  DoubleStone, total: 2,586,838
+pass  DoubleStone strict, public: 669,262
+pass  DoubleStone strict, hidden: 1,564,492
+pass  DoubleStone strict, total: 2,233,754
+
+Waystone against strict Hashstone, fast break
+pass  14% linked refusal, just outside a tie: 50,135
+pass  14.01% linked refusal, just inside a tie: 49,944
+pass  Strict defaults 12 months later: 62,362
+pass  3% of block space, large coins first: -64,489
+pass  3% of block space, shared evenly: 375,974
+pass  50% linked refusal and 47% backups, monthly: 54,801
+pass  The same, 16 steps a month: 50,105
+
+DoubleStone with a 30% label effect
+pass  Same start, against strict Hashstone: -75,144
+pass  One month later: 67,165
+
+Dates, warnings and links
+pass  Defaults that start in month 30 change nothing by month 24
+pass  Waystone has no migrated coins still exposed
+pass  31% linked refusal: only plain Hashstone is sensitive to the time step
+pass  Starting settings: no time-step warning
+pass  A shared link keeps 14.01% exactly
+pass  Links from versions 3.2 to 3.2.2 still open
+
+33 of 33 passed in 0.4 seconds.
+Reviewed script hashes and selected engine checks passed. Check changed UI behaviour separately.

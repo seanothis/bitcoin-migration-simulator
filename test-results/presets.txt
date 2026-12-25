@@ -1,0 +1,10 @@
+Root standalone. Simple presets and month-48 fast comparisons
+PASS  Starting assumptions   s323   HX,DX
+PASS  Waystone wallets 7 months later   s323-xW-7   HX,DX
+PASS  Hashstone wallets 7 months later   s323-xH-7   W
+PASS  Strict defaults accepted by 35%   s323-accept-35   W
+PASS  Strict defaults 12 months later   s323-defStart-12   W
+PASS  Backup coverage 50%   s323-backup-50-backupPerm-50   W
+PASS  DoubleStone labels persuade 30%   s323-vis-30   DX
+PASS  All five README rows and all 22 named scenarios present
+PASS  No page errors or network requests

@@ -1,0 +1,7 @@
+[
+ ["const C=Object.fromEntries(", "for(const k of['hold','holdFix'])L[k][1]=v=>mi(+v.toFixed(4))+'%';for(const k of['bAll','bL','bM','bS'])L[k][1]=v=>mi(v)+'%';const C=Object.fromEntries("],
+ ["const avgB=()=>{const P=pool(S);return Math.round(P.g.reduce((a,g)=>a+g.V*S['b'+g.id],0)/P.V)};", "const avgB=()=>S.bL===S.bM&&S.bM===S.bS?S.bM:+(100*people(S).pref/(pool(S).V*(1-S.stay/100))).toFixed(4);"],
+ ["function draw(){pend=0;busy(true);", "function draw(){pend=0;if(unseen())return skipped();document.documentElement.dataset.advanced='current';busy(true);"],
+ ["function slow(){late=0;", "function slow(){late=0;if(unseen())return skipped();"],
+ ["const w=$('c1').clientWidth;if(w===ww)return;", "const w=$('c1').clientWidth;if(!w||w===ww)return;"]
+]
