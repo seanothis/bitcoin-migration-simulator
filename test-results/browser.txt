@@ -4,37 +4,35 @@ Frozen files
   pass  checks.js: simulator, baseline and the embedded script match SHA256.txt  [ed70ed5665cb]
 Starting figures, month 48, whole BTC
   pass  All five slow/fast pairs  [[{'W': 475502, 'H': 920851, 'HX': 669262, 'D': 920851, 'DX': 669262}, {'W': 2393763, 'H': 2586838, 'HX': 2233754, 'D': 2586838, 'DX': 2233754}]]
-  pass  Loading Simple draws none of the analysis
-One settled Simple edit, acceptance 90 to 89, details closed
-  pass  No hidden Advanced redraws or sweeps, observed 1.5 s past settling  [sim() calls: 20; changes in hidden views: 0]
-  pass  Resizing in Simple redraws nothing hidden  [0]
-  pass  The watcher does see the rebuild when Advanced opens
+  pass  One page: no mode switch, the reviewed interface out of sight and out of reach
+  pass  Four sections, all closed and unbuilt
+  pass  Seven presets, More assumptions closed with its eight controls
+One settled edit, acceptance 90 to 89, sections closed
+  pass  No section or hidden work, observed 1.5 s past settling  [sim() calls: 20; changes: 0]
+  pass  Resizing with sections closed redraws nothing
+  pass  Opening the timeline runs each option once  [5]
+  pass  A closed section is only marked stale
+  pass  Reopening shows the latest settings
 Each action straight after its own fresh edit
-  pass  Settings link copies and reopens with the edit  [s323-accept-81]
+  pass  Settings code copies and reopens with the edit  [#s323-accept-81]
   pass  CSV equals v3.2.5 for the edited settings
   pass  JSON equals v3.2.5: every existing field and warning  [[]]
   pass  Copied summary equals v3.2.5, plus the five-option block
-  pass  Advanced opens on the edit and matches v3.2.5
-Rapid edits and switching back
-  pass  Leaving mid-rebuild discards it: nothing hidden runs afterwards  [0]
-  pass  Reopening Advanced shows the latest edit
-  pass  Method opens current too
-  pass  Method downloads simulator/model.js byte for byte
-  pass  Method downloads simulator/state.js byte for byte
-  pass  Method downloads simulator/checks.js byte for byte
-  pass  Method downloads MODEL.md byte for byte
-  pass  Method downloads simulator/data/inputs.json byte for byte
+  pass  Downloads gives simulator/model.js byte for byte
+  pass  Downloads gives simulator/state.js byte for byte
+  pass  Downloads gives simulator/checks.js byte for byte
+  pass  Downloads gives MODEL.md byte for byte
+  pass  Downloads gives simulator/data/inputs.json byte for byte
 1. Input precision
-  pass  2.8% stays distinct after blur, mode change and reload  [['2.8', '2.8', '2.8'] s323-hold-14 Advanced 14%]
+  pass  2.8% stays distinct after blur, opening a section and reload  [['2.8', '2.8', '2.8'] s323-hold-14]
   pass  2.8%: Waystone against strict Hashstone 50,135 BTC  [Not settled]
-  pass  2.802% stays distinct after blur, mode change and reload  [['2.802', '2.802', '2.802'] s323-hold-14p01 Advanced 14.01%]
+  pass  2.802% stays distinct after blur, opening a section and reload  [['2.802', '2.802', '2.802'] s323-hold-14p01]
   pass  2.802%: Waystone against strict Hashstone 49,944 BTC  [Practical tie]
 2. Feasible minimum preference
   pass  1% becomes 5/0.98%, refusal stays 5%, possible after reload and in JSON  [5.1020408163265305]
   pass  Simple gives the exact fixed-refusal minimum after blur and reload  [5.1020408163265305]
-  pass  Advanced labels and spoken values preserve the exact preference
   pass  All three preferences are exact in the copied text, settings code and JSON
-  pass  Re-entering the shown minimum after a mode switch preserves the scenario
+  pass  Re-entering the shown minimum preserves the scenario
   pass  A genuinely infeasible 5% preference identifies 4.9% of the pool
   pass  Mixed preferences remain distinct in the summary
   pass  A really impossible setting still warns
@@ -59,15 +57,108 @@ Rapid edits and switching back
   pass  Added beside the six, loads defStart=12
   pass  Month 48 fast break: Waystone 62,362 BTC below strict Hashstone
   pass  Restore and link reload return the preset
-  pass  Interface version is 4.0-rc.5
+  pass  Interface version is 4.0-rc.7
+8. Reset
+  pass  The starting point for Reset differs in figures and leaders
+  pass  Reset restores the starting settings and scenario  [s323]
+  pass  Reset restores the displayed figures and leaders
+  pass  The previous scenario fragment is cleared
+  pass  Undo Reset restores the settings and figures
+9. Offline sharing
+  pass  Share shows and copies only the code #s323-defStart-12  [#s323-defStart-12]
+  pass  Appending it to a fresh page restores the settings and results
+  pass  Share shows and copies only the code #s323-hold-14p01  [#s323-hold-14p01]
+  pass  Appending it to a fresh page restores the settings and results
+  pass  Share shows and copies only the code #s323-bL-5p1020408163265  [#s323-bL-5p1020408163265305-bM-5p1020408163265305-bS-5p10204]
+  pass  Appending it to a fresh page restores the settings and results
+  pass  A refused copy says so and leaves the code selected
+  pass  A hosted page still copies its full link
+  pass  A valid configured public address is used
+  pass  The build keeps the public address empty
+  pass  Hosted preview, no public address: the preview link  [https://hosted.test/sim/#s323-hold-14p01]
+  pass  Hosted preview with a public address uses it  [https://public.test/sim/#s323-hold-14p01]
+  pass  Offline with a public address uses it, with no local path  [https://public.test/sim/#s323-hold-14p01]
+  pass  and a refused copy leaves the public link selected
+10. Failure assumption
+  pass  The introduction states it, and names the proposals in bold
+  pass  The strict-default requirement is in that setting's information
+11. Month 48 fast break, one change from Reset
+  pass  Start: strict Hashstone lower by 160,009  [-160009]
+  pass  rP=8 from its control: Waystone lower by 140,608  [140608 s323-rP-8]
+  pass  rK=4 from its control: Waystone lower by 146,439  [146439 s323-rK-4]
+  pass  rK=18 from its control: Waystone lower by 70,328  [70328 s323-rK-18]
+  pass  paceW=-6 from its control: Waystone lower by 79,394  [79394 s323-paceW-m6]
+  pass  Early standalone-k1 wallets: no backup yet
+  pass  rK=4, commit=-2: strict Hashstone lower by 156,725, commit disclosed  [Also changed: backup paths can be added 2 months before stronger-key wallets.]
+  pass  defStart=12: Waystone lower by 62,362, disclosed  [Also changed: strict defaults offered 12 months later.]
+  pass  vis=30: strict DoubleStone lower by 75,144, on its own line  [[['W'], ['H'], ['HX'], ['D'], ['DX']]]
+12. Timeline
+  pass  Combined legends at the start  [{'s-chart-diff': ['Waystone (zero line)', 'Hashstone and DoubleStone', 'Hashstone and DoubleStone, with strict defaults'], 's-chart-moved': ['Waystone', 'Hashstone and DoubleStone, with or without strict defaults'], 's-chart-strong': ['Waystone', 'Hashstone and DoubleStone', 'Hashstone and DoubleStone, with strict defaults']}]
+  pass  One line per trajectory
+  pass  Every readout equals the engine at the selected date
+  pass  Sign: alternative minus Waystone
+  pass  Another date is read from the same series
+  pass  The pointer inspects a date
+  pass  Slow break
+  pass  Detailed table: whole BTC for all five  [['W', '475,502', '1,918,261', '2,393,763']]
+  pass  The tie band follows the threshold
+13. Reversal examples
+  pass  Ten starting examples, and no others  [[('slow', 'wallet:7'), ('slow', 'paceW:31'), ('fast', 'wallet:-2'), ('fast', 'rP:8'), ('fast', 'rK:4'), ('fast', 'rK:18'), ('fast', 'paceW:-6'), ('fast', 'hold:13'), ('fast', 'accept:35'), ('fast', 'backup:73')]]
+  pass  Outcomes: strict pair lowest in the slow break, Waystone in the fast
+  pass  Refusal names both denominators  [['Initial Waystone refusal: 5% → 2.6% of modelled BTC (25% → 13% of those preferring standalone k1)']]
+  pass  The introduction
+  pass  slow wallet: applies exactly, changes the leader, undoes  [{'xW': 7}]
+  pass  slow paceW: applies exactly, changes the leader, undoes  [{'paceW': 31}]
+  pass  fast wallet: applies exactly, changes the leader, undoes  [{'xH': 2}]
+  pass  fast rP: applies exactly, changes the leader, undoes  [{'rP': 8}]
+  pass  fast rK: applies exactly, changes the leader, undoes  [{'rK': 4}]
+  pass  fast rK: applies exactly, changes the leader, undoes  [{'rK': 18}]
+  pass  fast paceW: applies exactly, changes the leader, undoes  [{'paceW': -6}]
+  pass  fast refuse: applies exactly, changes the leader, undoes  [{'hold': 13}]
+  pass  fast accept: applies exactly, changes the leader, undoes  [{'accept': 35}]
+  pass  fast backup: applies exactly, changes the leader, undoes  [{'backup': 73, 'backupPerm': 73}]
+  pass  Another scenario gives its own examples; fixed refusal stays fixed  [[('slow', 'wallet:1'), ('slow', 'paceW:15'), ('fast', 'wallet:-1'), ('fast', 'rP:2'), ('fast', 'rP:10'), ('fast', 'rK:3'), ('fast', 'rK:9'), ('fast', 'paceW:-4'), ('fast', 'holdFix:1'), ('fast', 'accept:0'), ('fast', 'backup:62')]]
+  pass  and applies as a fixed share  [{'holdFix': 1}]
+  pass  A fractional linked rate steps by whole points, keeps its digits and stays linked  [hold:13.123456789 {'hold': 13.123456789}]
+  pass  Custom wallet delays and split backups are not offered
+  pass  and applying another example keeps them  [{'paceW': 27}]
+  pass  s323-hold-14p01: no fast reversal is shown, with the reason  [This is already too close to call, so no clear reversal is shown.]
+  pass  s323-vis-20: no fast reversal is shown, with the reason  [The current result differs between monthly and 16-step calculation, so no clear reversal is shown.]
+  pass  Settings changing mid-search: nothing from the old ones is shown
+  pass  and the finished examples are for the new settings
+  pass  Closing mid-search cancels it
+  pass  Reopening searches the current settings
+Desktop: results stay in view with More assumptions open
+  pass  1366x768: cards in view down the whole panel, sections never covered  [[True, 0, 0, 22]]
+  pass  1366x768: closed again, the layout is as before
+  pass  900x700: cards in view down the whole panel, sections never covered  [[True, 0, 0, 26]]
+  pass  900x700: closed again, the layout is as before
+  pass  1366x480: too short, so the page scrolls normally  [[False, 0, 27, 29]]
+  pass  1366x480: closed again, the layout is as before
+14. Settings without a control
+  pass  Disclosed by name and value  [Also changed: block space 3%, shared allocation.]
+  pass  Editing a control keeps them
+  pass  Reset restores them and hides the line
+  pass  Reporting-only settings are named as such  [Reporting only: fee 10 sat/vB, milestone target 80%.]
+  pass  Mixed preferences, separate backups and long delays  [Also changed: standalone preference by BTC size: large 10%, medium 30%, small 60%, backup coverage: ordinary 90%, permanent holdouts 0%, wallet delays: Waystone 18 months later, Hashstone no delay.]
+  pass  A fixed holdout share  [Also changed: fixed holdouts: 8% of all modelled BTC.]
+  pass  An older link still opens with its settings
+  pass  strictUse is reporting only  [Reporting only: 20% of stronger-key BTC placed on DoubleStone’s strict address.]
+  pass  A chosen public-key rate shows its value, even at 20%  [Also changed: one chosen public-key rate, 20% of keys public.]
+  pass  A rejected value is still reported
 One desktop and one phone view
   pass  1366x768: the full preference fits the field
   pass  1366x768: the new status lines fit on one line  [[]]
+  pass  1366x768: every section open, no sideways scroll
+  pass  1366x768: the Share panel fits and its buttons are reachable
   pass  1366x768: results on screen, no sideways scroll
   pass  390x660: the full preference fits the field
   pass  390x660: the new status lines fit on one line  [[]]
+  pass  390x660: every section open, no sideways scroll
+  pass  390x660: the Share panel fits and its buttons are reachable
   pass  390x660: results on screen, no sideways scroll
+  pass  The introduction is no taller than before  [{'390x660': 210.8125, '360x760': 181, '1366x768': 141.75}]
   pass  No script errors and no network requests  [[]]
-      elapsed 84 s
+      elapsed 109 s
 
-57 of 57 passed
+141 of 141 passed

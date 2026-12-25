@@ -139,7 +139,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-btn{border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:2px 12px;background:var(--card);font-weight:600}
 #home .s-row3{display:flex;flex-wrap:wrap;gap:8px}
 #home .s-revs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}#home .s-rev{border-top:3px solid var(--c);padding-top:6px}#home .s-rev h3{color:var(--c);font:700 13.5px Inter,sans-serif}
-#home .s-ex{margin-top:6px}#home .s-try{display:block;border:1.5px solid var(--blue);border-radius:8px;color:var(--blue);background:var(--card);font-weight:600;min-height:40px;padding:4px 12px;margin-top:4px;text-align:left}
+#home .s-ex{margin-top:10px}#home .s-try{display:block;border:1.5px solid var(--blue);border-radius:8px;color:var(--blue);background:var(--card);font-weight:600;min-height:40px;padding:4px 12px;margin-top:4px;text-align:left;max-width:100%;overflow-wrap:anywhere}
 #home .s-scroll{overflow-x:auto}#home .s-body table{border-collapse:collapse;width:100%;max-width:640px}#home .s-body :where(th,td){text-align:right;padding:4px 0 4px 8px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink);vertical-align:bottom}#home .s-body :where(th:first-child,td:first-child){text-align:left;padding-left:0}
 #home .s-foot{grid-column:2;grid-row:3;font-size:12px;color:var(--soft);padding:12px 0 28px}#home .s-foot p+p{margin-top:4px}
 #home .s-sums,#home .s-adjust,#home .s-showing{display:none}
@@ -203,3 +203,41 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home #s-c-bar.exact-rate input{flex:1;min-width:0;font-variant-numeric:tabular-nums}
 [data-view=analysis] .c:is([data-c=bAll],[data-c=bL],[data-c=bM],[data-c=bS]) label{flex-wrap:wrap;row-gap:2px}
 [data-view=analysis] .c:is([data-c=bAll],[data-c=bL],[data-c=bM],[data-c=bS]) output{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* ---------- one page: disclosure, sensitivity, timelines, method ---------- */
+#home{--cW:light-dark(#23666b,#63b3b8);--cH:light-dark(#b9542a,#e08a5c);--cHX:light-dark(#66399c,#d2adff);--cD:light-dark(#1f5596,#96c2ff);--cDX:light-dark(#8a6100,#f0c46b)}
+#home .s-also{font-size:12.5px;line-height:1.45;border:1px solid var(--rule);border-left:3px solid var(--blue);border-radius:0 6px 6px 0;background:var(--card);padding:5px 9px;margin:4px 0;overflow-wrap:anywhere}#home .s-also[hidden]{display:none}
+#home .s-adv .s-advfoot{margin-top:12px}
+#home .s-body h3{font:700 14px/1.3 Inter,sans-serif;margin-top:18px}
+#home .s-selects{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:4px;align-items:flex-end}#home .s-selects label{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:12.5px}
+#home .s-selects select{height:40px;background:var(--card);border:1.5px solid var(--rule);border-radius:8px;padding:0 8px;font-weight:600;max-width:100%}
+#home .s-inspectlab{flex:1 1 240px}#home .s-inspectlab output{font-weight:400}#home .s-inspectlab input{height:32px}
+#home .s-note2{font-size:12px;color:var(--soft)}
+#home .s-chart{margin-top:6px;touch-action:pan-y;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:40px}#home .s-chart svg{display:block}
+#home .s-chart text{font-size:11px;fill:var(--soft)}#home .s-chart .s-side{fill:var(--ink);font-weight:600;stroke:var(--card);stroke-width:3px;paint-order:stroke}#home .s-chart path{fill:none;stroke-linejoin:round}
+#home .s-grid-line{stroke:var(--line);stroke-width:1}#home .s-zeroline{stroke:var(--ink);stroke-width:1.25}#home .s-tiefill{fill:var(--amberT)}
+#home .s-selected{stroke:var(--ink);stroke-width:1.5}#home .s-inspected{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+#home .s-read{list-style:none;margin-top:6px}#home .s-read li{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:2px 0}#home .s-read span{flex:1}#home .s-read b{white-space:nowrap}#home .s-key{width:28px;height:8px;flex:none}
+#home .s-intro2{margin-top:20px}
+#home .s-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+#home .s-body .s-tablewrap table{max-width:720px}#home .s-body .s-tablewrap td{white-space:nowrap}#home .s-body .s-tablewrap td:first-child{white-space:normal}
+#home .s-method{font-size:13.5px}#home .s-method .band{background:none;padding:6px 0}#home .s-method .in{max-width:none}
+#home .s-method h2{font:700 16px/1.3 Inter,sans-serif;margin:12px 0 6px}#home .s-method h3{margin:12px 0 4px}#home .s-method p{margin-top:8px}
+#home .s-method ul,#home .s-method ol{padding-left:20px;margin-top:6px}#home .s-method li{margin-top:4px}#home .s-method dd{margin:0 0 8px}#home .s-method dt{font-weight:700}
+#home .s-method .tri,#home .s-method .eq>div{display:block}#home .s-method summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600}
+#home .s-method a{overflow-wrap:anywhere}#home .s-method pre{white-space:pre-wrap;overflow-wrap:anywhere}#home .s-method .x-link{font-size:13.5px}
+#home .s-method table{display:block;overflow-x:auto}#home .s-method :where(td,th){text-align:left}
+@media(max-width:860px){#home .s-pair{grid-template-columns:minmax(0,1fr)}#home .s-selects select{height:44px}#home .s-inspectlab input{height:44px}
+ #home .s-body .s-tablewrap :where(th,td){font-size:11.5px;padding-left:5px}}
+
+/* ---------- dropdowns: one chevron, inset from the edge, with room kept clear of the text ---------- */
+#home select:not([multiple]){appearance:none;-webkit-appearance:none;padding:0 30px 0 10px;text-overflow:ellipsis;cursor:pointer;
+  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23737d89' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.500-4.500'/%3E%3C/svg%3E") no-repeat right 11px center/12px 8px}
+#home select:disabled{cursor:default;opacity:.6}
+@media(max-width:360px),(min-width:861px) and (max-width:1199px){#home .s-val select{max-width:166px}}
+@media(forced-colors:active){#home select:not([multiple]){appearance:auto;-webkit-appearance:auto;padding-right:8px}}
+
+/* desktop: the panel's extra height gets its own row, and the results hold their place beside it */
+#home .s-first{display:contents}
+@media(min-width:861px){#home .s-grid.s-stick>.s-first{display:grid;grid-column:1/-1;grid-row:1;grid-template-columns:subgrid;align-items:start}
+ #home .s-stick .s-slot{grid-row:1}#home .s-stick .s-results{position:sticky;top:8px}}

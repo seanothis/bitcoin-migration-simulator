@@ -2,7 +2,7 @@
 
 Reads the reviewed release in simulator/ and never writes there. The engine, saved-state code, checks and fonts go in unchanged.
 The reviewed interface code goes in with app/src/bridge.js appended inside its closing brace and the edits in app/src/gates.json.
-Advanced mode and Method and sources reuse the reviewed page's own sections, cut out of simulator/shell.html."""
+The method and sources text is the reviewed page's own, cut out of simulator/shell.html."""
 import base64, json, pathlib, re
 
 app = pathlib.Path(__file__).parent; sim = app.parent / "simulator"
@@ -49,37 +49,24 @@ analysis = "".join(anchored(pick(t), i) for i, _, t in analysis_parts)
 analysis = once(analysis, "<h3 style=\"margin-top:44px\">Named scenarios</h3>", "<h3 id=\"x-scenarios\" style=\"margin-top:44px\">Named scenarios</h3>")
 jumps = [(i, n) for i, n, _ in analysis_parts] + [("x-scenarios", "All scenarios")]
 jumps = [("x-reversals", "Reversal examples")] + jumps[:-1] + [("x-doublestone", "DoubleStone"), jumps[-1]]
-anchors = '<nav class="x-anchors" aria-label="Sections of the advanced analysis">' + "".join(f'<button class="x-link" data-x-jump="{i}">{n}</button>' for i, n in jumps) + '<button class="x-link" data-x-view="method">Method, limitations and sources</button></nav>'
-reversals = '''<section class="band" id="x-reversals"><div class="in"><h2>More reversal examples</h2>
-<p>Each moves one control from where you have it now, to the nearest value at which no current leader stays lowest, with the same result at both time-step sizes. A button that changes more than one setting says “Combined change” and names them all. The new leaders can be too close to separate. They aren't forecasts or recommendations.</p>
-<div class="x-examples" id="x-examples" aria-live="polite"></div></div></section>'''
-doublestone = '''<section class="band" id="x-doublestone"><div class="in"><h2>DoubleStone</h2>
-<p>DoubleStone offers two distinguishable address types. One excludes k1-only spending and the other allows it. It matches Hashstone unless you assume public visibility persuades some owners, or that it activates at a different time.</p>
-<div class="x-scroll"><table id="x-dbl-now"></table></div>
-<h3 style="margin-top:30px">Visibility and timing, fast break</h3>
-<p class="soft sm" style="margin-top:6px">DoubleStone with strict defaults against Hashstone with strict defaults, holding your other assumptions.</p>
-<div class="x-scroll" tabindex="0" role="region" aria-label="DoubleStone against Hashstone by visibility and activation"><table id="x-dbl-grid"></table></div>
-<p class="soft sm" style="margin-top:10px">A consensus-enforced address flag can be explored under the same visibility and timing assumptions. The model doesn't simulate flags separately, or show that their engineering, privacy or political effects would match.</p></div></section>'''
-
 docs = f'''<section class="band alt"><div class="in">
 <h2>Documentation and source</h2>
-<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0-rc.5.</p>
-<p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
-<button class="x-link" data-x-save="model" data-name="model.js">Save model.js</button>
-<button class="x-link" data-x-save="state" data-name="state.js">Save state.js</button>
-<button class="x-link" data-x-save="checks-code" data-name="checks.js">Save checks.js</button>
-<button class="x-link" data-x-save="x-modeldoc" data-name="MODEL.md">Save MODEL.md</button>
-<button class="x-link" data-x-save="x-inputs" data-name="inputs.json">Save inputs.json</button></p>
+<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0-rc.7.</p>
 <p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
 <button class="x-link" data-x-read="x-modeldoc" aria-expanded="false" aria-controls="x-doc">Read how the model works (MODEL.md)</button>
 <button class="x-link" data-x-read="x-inputs" aria-expanded="false" aria-controls="x-doc">Read the inputs and their sources (inputs.json)</button></p>
 <pre class="x-pre" tabindex="0" id="x-doc" hidden></pre>
 </div></section>'''
+saves = "".join(f'<button class="s-btn" data-x-save="{i}" data-name="{n}">Save {n}</button>' for i, n in (("model", "model.js"), ("state", "state.js"), ("checks-code", "checks.js"), ("x-modeldoc", "MODEL.md"), ("x-inputs", "inputs.json")))
 limits = limits.replace("<section", '<section id="x-limits"', 1)
 # The interface brief asks for no claim of validation by AI models. The reviewed files keep their own wording; only this page's copy changes.
 sources = once(sources, " Built with Claude, made by Anthropic, and audited with ChatGPT, made by OpenAI.", " Built with Claude, made by Anthropic.")
 sources = once(sources, '<details style="margin-top:14px"><summary>Licences and notices', '<details id="x-licences" style="margin-top:14px"><summary>Licences and notices')
 sources = sources.replace("<footer", '<footer id="x-sources"', 1)
+sources = once(sources, "One scenario here uses his two-year timeline", "One scenario in the archived technical simulator uses his two-year timeline")
+# One table in the measured section is filled only by the reviewed page's redraw. It stays with that code, out of sight.
+freeze = re.search(r"<details><summary>What an address shows.*?</details>", measured, re.S).group(0)
+measured = once(measured, freeze, "")
 method = (styles(above) + f'<section class="band"><div class="in">{carter}</div></section>' + limits + measured + docs + sources).replace("@@NOTICES@@", notes)
 
 public = json.loads(rd(app / "src" / "config.json"))["publicUrl"]
@@ -103,15 +90,17 @@ assert not any("</script" in t.lower() for t in texts.values())
 kept = "".join(f'<script type="text/plain" id="{i}">{t}</script>\n' for i, t in texts.items())
 scripts = (kept + '<script id="model">\n' + rd(sim / "model.js") + '</script>\n<script id="state">\n' + rd(sim / "state.js") +
            '</script>\n<script id="checks-code">\n' + rd(sim / "checks.js") + '</script>\n<script id="reviewed-ui">\n' + ui_bridged +
-           '</script>\n<script id="home-ui">\n' + rd(app / "src" / "home.js") + "</script>")
+           '</script>\n<script id="home-ui">\n' + once(rd(app / "src" / "home.js"), "/*@@ANALYSIS@@*/", rd(app / "src" / "analysis.js")) + "</script>")
 
-analysis_html = re.sub(r"<style>.*?</style>", "", analysis, flags=re.S)
+analysis_html = re.sub(r"<style>.*?</style>", "", analysis + freeze, flags=re.S)
 method_html = re.sub(r"<style>.*?</style>", "", method, flags=re.S)
+home = once(once(rd(app / "src" / "home.html"), "@@METHOD@@", method_html), "@@SAVES@@", saves)
+# The reviewed interface code needs its own elements to run, export and open links. They're loaded but never shown:
+# the page has no way to reach them, and while they're hidden the code computes nothing for them.
 page = (head + "\n" + page_styles + "\n<style>\n" + new_css + "</style>\n</head>\n<body>\n"
         '<a class="x-skip" href="#main">Skip to the simulator</a>\n<div id="x-toast" role="status" aria-live="polite"></div>\n' + rd(app / "src" / "secondary.html") +
-        '<main id="main">\n' + rd(app / "src" / "home.html") +
-        f'<div data-view="analysis" hidden><h1>Advanced analysis</h1>{anchors}<div id="x-warn" role="status" hidden></div>{bar}{reversals}{analysis_html}{doublestone}</div>\n'
-        f'<div data-view="method" hidden><h1>Method and sources</h1>{method_html}</div>\n'
+        '<main id="main">\n' + home +
+        f'<div id="x-engine" data-view="analysis" hidden inert>{bar}{analysis_html}</div>\n'
         "</main>\n" + scripts + "\n</body>\n</html>\n")
 ids = re.findall(r'<[a-z][^<>]*?\sid="([A-Za-z0-9_-]+)"', re.sub(r"<script.*?</script>", "", page, flags=re.S))
 assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})

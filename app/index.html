@@ -219,7 +219,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-btn{border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:2px 12px;background:var(--card);font-weight:600}
 #home .s-row3{display:flex;flex-wrap:wrap;gap:8px}
 #home .s-revs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}#home .s-rev{border-top:3px solid var(--c);padding-top:6px}#home .s-rev h3{color:var(--c);font:700 13.5px Inter,sans-serif}
-#home .s-ex{margin-top:6px}#home .s-try{display:block;border:1.5px solid var(--blue);border-radius:8px;color:var(--blue);background:var(--card);font-weight:600;min-height:40px;padding:4px 12px;margin-top:4px;text-align:left}
+#home .s-ex{margin-top:10px}#home .s-try{display:block;border:1.5px solid var(--blue);border-radius:8px;color:var(--blue);background:var(--card);font-weight:600;min-height:40px;padding:4px 12px;margin-top:4px;text-align:left;max-width:100%;overflow-wrap:anywhere}
 #home .s-scroll{overflow-x:auto}#home .s-body table{border-collapse:collapse;width:100%;max-width:640px}#home .s-body :where(th,td){text-align:right;padding:4px 0 4px 8px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink);vertical-align:bottom}#home .s-body :where(th:first-child,td:first-child){text-align:left;padding-left:0}
 #home .s-foot{grid-column:2;grid-row:3;font-size:12px;color:var(--soft);padding:12px 0 28px}#home .s-foot p+p{margin-top:4px}
 #home .s-sums,#home .s-adjust,#home .s-showing{display:none}
@@ -283,13 +283,50 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home #s-c-bar.exact-rate input{flex:1;min-width:0;font-variant-numeric:tabular-nums}
 [data-view=analysis] .c:is([data-c=bAll],[data-c=bL],[data-c=bM],[data-c=bS]) label{flex-wrap:wrap;row-gap:2px}
 [data-view=analysis] .c:is([data-c=bAll],[data-c=bL],[data-c=bM],[data-c=bS]) output{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* ---------- one page: disclosure, sensitivity, timelines, method ---------- */
+#home{--cW:light-dark(#23666b,#63b3b8);--cH:light-dark(#b9542a,#e08a5c);--cHX:light-dark(#66399c,#d2adff);--cD:light-dark(#1f5596,#96c2ff);--cDX:light-dark(#8a6100,#f0c46b)}
+#home .s-also{font-size:12.5px;line-height:1.45;border:1px solid var(--rule);border-left:3px solid var(--blue);border-radius:0 6px 6px 0;background:var(--card);padding:5px 9px;margin:4px 0;overflow-wrap:anywhere}#home .s-also[hidden]{display:none}
+#home .s-adv .s-advfoot{margin-top:12px}
+#home .s-body h3{font:700 14px/1.3 Inter,sans-serif;margin-top:18px}
+#home .s-selects{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:4px;align-items:flex-end}#home .s-selects label{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:12.5px}
+#home .s-selects select{height:40px;background:var(--card);border:1.5px solid var(--rule);border-radius:8px;padding:0 8px;font-weight:600;max-width:100%}
+#home .s-inspectlab{flex:1 1 240px}#home .s-inspectlab output{font-weight:400}#home .s-inspectlab input{height:32px}
+#home .s-note2{font-size:12px;color:var(--soft)}
+#home .s-chart{margin-top:6px;touch-action:pan-y;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:40px}#home .s-chart svg{display:block}
+#home .s-chart text{font-size:11px;fill:var(--soft)}#home .s-chart .s-side{fill:var(--ink);font-weight:600;stroke:var(--card);stroke-width:3px;paint-order:stroke}#home .s-chart path{fill:none;stroke-linejoin:round}
+#home .s-grid-line{stroke:var(--line);stroke-width:1}#home .s-zeroline{stroke:var(--ink);stroke-width:1.25}#home .s-tiefill{fill:var(--amberT)}
+#home .s-selected{stroke:var(--ink);stroke-width:1.5}#home .s-inspected{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+#home .s-read{list-style:none;margin-top:6px}#home .s-read li{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:2px 0}#home .s-read span{flex:1}#home .s-read b{white-space:nowrap}#home .s-key{width:28px;height:8px;flex:none}
+#home .s-intro2{margin-top:20px}
+#home .s-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+#home .s-body .s-tablewrap table{max-width:720px}#home .s-body .s-tablewrap td{white-space:nowrap}#home .s-body .s-tablewrap td:first-child{white-space:normal}
+#home .s-method{font-size:13.5px}#home .s-method .band{background:none;padding:6px 0}#home .s-method .in{max-width:none}
+#home .s-method h2{font:700 16px/1.3 Inter,sans-serif;margin:12px 0 6px}#home .s-method h3{margin:12px 0 4px}#home .s-method p{margin-top:8px}
+#home .s-method ul,#home .s-method ol{padding-left:20px;margin-top:6px}#home .s-method li{margin-top:4px}#home .s-method dd{margin:0 0 8px}#home .s-method dt{font-weight:700}
+#home .s-method .tri,#home .s-method .eq>div{display:block}#home .s-method summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600}
+#home .s-method a{overflow-wrap:anywhere}#home .s-method pre{white-space:pre-wrap;overflow-wrap:anywhere}#home .s-method .x-link{font-size:13.5px}
+#home .s-method table{display:block;overflow-x:auto}#home .s-method :where(td,th){text-align:left}
+@media(max-width:860px){#home .s-pair{grid-template-columns:minmax(0,1fr)}#home .s-selects select{height:44px}#home .s-inspectlab input{height:44px}
+ #home .s-body .s-tablewrap :where(th,td){font-size:11.5px;padding-left:5px}}
+
+/* ---------- dropdowns: one chevron, inset from the edge, with room kept clear of the text ---------- */
+#home select:not([multiple]){appearance:none;-webkit-appearance:none;padding:0 30px 0 10px;text-overflow:ellipsis;cursor:pointer;
+  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23737d89' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.500-4.500'/%3E%3C/svg%3E") no-repeat right 11px center/12px 8px}
+#home select:disabled{cursor:default;opacity:.6}
+@media(max-width:360px),(min-width:861px) and (max-width:1199px){#home .s-val select{max-width:166px}}
+@media(forced-colors:active){#home select:not([multiple]){appearance:auto;-webkit-appearance:auto;padding-right:8px}}
+
+/* desktop: the panel's extra height gets its own row, and the results hold their place beside it */
+#home .s-first{display:contents}
+@media(min-width:861px){#home .s-grid.s-stick>.s-first{display:grid;grid-column:1/-1;grid-row:1;grid-template-columns:subgrid;align-items:start}
+ #home .s-stick .s-slot{grid-row:1}#home .s-stick .s-results{position:sticky;top:8px}}
 </style>
 </head>
 <body>
 <a class="x-skip" href="#main">Skip to the simulator</a>
 <div id="x-toast" role="status" aria-live="polite"></div>
 <header class="x-top">
- <div class="x-modes" role="group" aria-label="Mode"><button data-x-view="home">Simple</button><button data-x-view="analysis">Advanced</button></div>
  <button class="x-share" id="x-share" aria-expanded="false" aria-controls="x-sharebox">Share</button>
  <div class="x-sharebox" id="x-sharebox" hidden role="dialog" aria-label="Share these settings">
   <label for="x-url">Link to these settings</label><input id="x-url" readonly>
@@ -304,10 +341,11 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 <div data-view="home" id="home">
 <header class="s-wrap s-intro">
  <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
- <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, potentially slowing migration. <b>Hashstone</b> allows it, potentially leaving more BTC exposed. <b>DoubleStone</b> (Stonecover) offers two address types, one allowing standalone k1 and one excluding it. A consensus-enforced <b>address flag</b> could provide a similar distinction.</p>
- <p class="s-defs">k1 refers to Bitcoin’s existing secp256k1 curve. Strict wallet defaults require k1 + P-521, with standalone k1 available by explicit opt-in.</p>
+ <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed. <b>DoubleStone</b>, similar to Stonecover, offers two address types. Only one allows standalone k1. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
+ <p class="s-defs">k1 is Bitcoin’s secp256k1 curve. We assume only k1 fails and that P-521 and SHRINCS remain secure.</p>
 </header>
 <div class="s-wrap s-grid">
+  <div class="s-first">
  <div class="s-slot" id="s-slot">
   <section class="s-panel" id="s-panel" aria-label="Your assumptions">
    <div class="s-scen">
@@ -326,6 +364,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
  </div>
  <section class="s-results" aria-labelledby="s-rt">
   <div class="s-heading"><h2 class="s-rt" id="s-rt">BTC at risk if k1 breaks in <span id="s-when"></span></h2><p><b>Lower is better</b><span id="s-scale"></span><span class="s-illus">Illustrative assumptions, not a forecast</span></p><p class="s-avail" id="s-avail" role="status"></p></div>
+  <p class="s-also" id="s-also" role="status" hidden></p>
   <div class="s-sums" id="s-sums"></div>
   <button class="s-adjust" id="s-adjust" aria-haspopup="dialog">Adjust assumptions</button>
   <p class="s-showing" id="s-showing"></p>
@@ -334,111 +373,37 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
   <p class="s-explain" id="s-explain"></p>
   <p class="s-sr" id="s-live" role="status"></p>
  </section>
+  </div>
  <section class="s-below" aria-label="More detail">
   <details class="s-detail" id="s-revs"><summary>What would change the result?</summary><div class="s-body">
-   <p>Each button says everything it would change from where you are now. An example is offered only if the new result holds at both of the model’s time-step sizes.</p>
-   <div class="s-revs"><div class="s-rev slow"><h3>Slow break</h3><div id="s-rev-slow"></div></div><div class="s-rev fast"><h3>Fast break</h3><div id="s-rev-fast"></div></div></div></div></details>
-  <details class="s-detail"><summary>Detailed analysis</summary><div class="s-body"><div id="s-breakdown"></div>
-   <p><button class="s-btn" data-x-view="analysis">Open Advanced mode</button> for sensitivity, timing and crossovers, the 22 named scenarios, costs and block space, and every setting.</p></div></details>
-  <details class="s-detail"><summary>Methodology</summary><div class="s-body">
+   <p>These examples show how changing one assumption at a time can change which option has the least BTC at risk. Each example gives the same conclusion at both numerical time steps. Other changes may also reverse the result.</p>
+   <div class="s-revs"><div class="s-rev slow"><h3>Slow break</h3><div id="s-rev-slow" tabindex="-1" aria-live="polite"></div></div><div class="s-rev fast"><h3>Fast break</h3><div id="s-rev-fast" tabindex="-1" aria-live="polite"></div></div></div>
+   <p class="s-note2" id="s-rev-omit"></p></div></details>
+  <details class="s-detail" id="s-time"><summary>How does exposure change over time?</summary><div class="s-body">
+   <div class="s-selects">
+    <label>Break <select id="s-time-kind"><option value="fast">Fast break</option><option value="slow">Slow break</option></select></label>
+    <label class="s-inspectlab">Inspect a date: <output id="s-inspect-when" for="s-inspect"></output><input type="range" id="s-inspect" min="0" max="120" step="1"></label>
+   </div>
+   <h3>How much more or less BTC is at risk than under Waystone?</h3>
+   <p>By the date k1 is assumed to break.</p>
+   <div class="s-chart" id="s-chart-diff"></div><ul class="s-read" id="s-chart-diff-read" aria-live="polite"></ul>
+   <p class="s-note2" id="s-band-note"></p>
+   <p class="s-intro2">Bitcoin can move to new addresses without eliminating reliance on standalone k1. These charts show how quickly each happens.</p>
+   <div class="s-pair">
+    <div><h3>BTC moved to new addresses</h3><p>Share of the modelled pool.</p><div class="s-chart" id="s-chart-moved"></div><ul class="s-read" id="s-chart-moved-read"></ul></div>
+    <div><h3>BTC no longer relying on standalone k1</h3><p>Share with no standalone-k1 path. A backup doesn’t remove that path.</p><div class="s-chart" id="s-chart-strong"></div><ul class="s-read" id="s-chart-strong-read"></ul></div>
+   </div>
+   <p class="s-note2">The solid vertical line is the selected break date.</p>
+   <h3>Detailed exposure</h3>
+   <div id="s-exposure" class="s-tablewrap"></div><p class="s-note2" id="s-exposure-note"></p>
+   <h3>Where the fast-break total sits</h3><div id="s-breakdown" class="s-tablewrap"></div></div></details>
+  <details class="s-detail" id="s-methods"><summary>Methodology and sources</summary><div class="s-body">
    <p>Figures come from the reviewed v3.2.5 model, unchanged. “At risk” is not the same as stolen, and this is not a forecast. Comparisons use unrounded values; distinct results within the tie band (50,000 BTC at the start) are too close to call.</p>
+   <p>Only k1 is assumed to fail. P-521 and SHRINCS are assumed to remain secure. Coin sizes and exposed public keys are measured from the blockchain. Dates, wallets and behaviour are assumed.</p>
    <p>Most settings are assumptions about what people and wallets will do, and nobody knows how likely they are. The simulator does not quantify privacy, fungibility, political, confiscation-resistance or wider systemic considerations. The page flags changes between monthly and 16-step results. Finer steps can still change a close call.</p>
    <p>The model has no separate address flag. It uses DoubleStone as a proxy, which does not show that their engineering, privacy or political effects would match.</p>
-   <p><button class="s-btn" data-x-view="method">Method, limitations and unmodelled assumptions</button></p></div></details>
-  <details class="s-detail"><summary>Sources and assumptions</summary><div class="s-body"><p>Coin sizes and exposed public keys are measured from the blockchain. Dates, wallets and behaviour are assumed.</p>
-   <p><button class="s-btn" data-x-view="method" data-x-target="x-sources">Sources, inputs and related tools</button></p></div></details>
-  <details class="s-detail"><summary>Downloads</summary><div class="s-body"><p>These use the settings on screen.</p>
-   <p class="s-row3"><button class="s-btn" data-x-run="csv">Download results (CSV)</button><button class="s-btn" data-x-run="json">Download settings (JSON)</button><button class="s-btn" data-x-run="copy">Copy a summary</button></p></div></details>
-  <details class="s-detail"><summary>Licence and attribution</summary><div class="s-body"><p>Code: MIT licence. Coin-size data from Bitview and public-key shares from Written in Bitcoin: CC BY 4.0. Inter and Spectral fonts: SIL Open Font License.</p>
-   <p><button class="s-btn" data-x-view="method" data-x-target="x-licences">Full licences and notices</button></p></div></details>
- </section>
- <footer class="s-foot">
-  <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
-  <p>Model v3.2.5 · interface 4.0 release candidate 5</p>
- </footer>
-</div>
-<dialog id="s-sheet" aria-labelledby="s-sheeth">
- <div class="s-sheethead"><h2 id="s-sheeth">Adjust assumptions</h2><button class="s-btn" id="s-done">Done</button></div>
- <div class="s-pin" id="s-pin"></div>
- <div class="s-sheetbody" id="s-sheetbody"></div>
-</dialog>
-</div>
-<div data-view="analysis" hidden><h1>Advanced analysis</h1><nav class="x-anchors" aria-label="Sections of the advanced analysis"><button class="x-link" data-x-jump="x-reversals">Reversal examples</button><button class="x-link" data-x-jump="play">Timing</button><button class="x-link" data-x-jump="x-dates">Start dates</button><button class="x-link" data-x-jump="x-move">Migration</button><button class="x-link" data-x-jump="x-bare">Exposure</button><button class="x-link" data-x-jump="x-matters">What matters</button><button class="x-link" data-x-jump="x-costs">Costs</button><button class="x-link" data-x-jump="x-settings">Settings and downloads</button><button class="x-link" data-x-jump="x-doublestone">DoubleStone</button><button class="x-link" data-x-jump="x-scenarios">All scenarios</button><button class="x-link" data-x-view="method">Method, limitations and sources</button></nav><div id="x-warn" role="status" hidden></div><div id="bar" role="status" aria-live="polite"><div class="in"><div id="barT"></div><div id="vSlow"></div><div id="vFast"></div></div></div><section class="band" id="x-reversals"><div class="in"><h2>More reversal examples</h2>
-<p>Each moves one control from where you have it now, to the nearest value at which no current leader stays lowest, with the same result at both time-step sizes. A button that changes more than one setting says “Combined change” and names them all. The new leaders can be too close to separate. They aren't forecasts or recommendations.</p>
-<div class="x-examples" id="x-examples" aria-live="polite"></div></div></section><section class="band" id="play"><div class="in">
-<h2>Which design leaves less bitcoin at risk?</h2>
-<div class="grid"><div>
-<p id="lead"></p>
-<p class="sm" style="margin-top:12px" id="start"></p>
-<p class="sm warn" id="step" role="status" hidden></p>
-<p class="sm" style="margin-top:16px"><b>At risk</b> isn't the same as stolen. In a <b>slow break</b> it means the k1 key is already public. In a <b>fast break</b> it also includes coins with a hidden key and no safe way to spend, because a payment could be attacked before it confirms. A design <b>starts</b> when its first wallets are ready. Changing a start date below moves its activation too.</p>
-<p class="soft sm" style="margin-top:12px">Whole months are calculated directly, so go by those. A date such as 28.6 is an estimate between them, because the model moves a month at a time.</p>
-<div id="hs"></div>
-</div><div class="ctl" id="cMain"></div></div>
-</div></section><section id="x-dates" class="band alt"><div class="in">
-<h2>Both start dates at once</h2>
-<p>Delaying one design isn't the mirror image of bringing the other forward, because most coins move early on. The first chart covers every pair of whole months, and the ring marks yours.</p>
-<div class="pick"><div class="seg" role="group" aria-label="Compare Waystone with"><button data-r="H">Hashstone</button><button data-r="HX">Hashstone + strict defaults</button></div><div class="seg" role="group" aria-label="Break type"><button data-b="slow">Slow break</button><button data-b="fast">Fast break</button></div></div>
-<div class="duo" style="margin-top:20px;align-items:start"><div><h3>Who leaves less at risk, by start dates</h3><div class="ch" id="reg"><svg role="img" aria-label="Map of start dates showing which design leaves less bitcoin at risk. The table below gives the same data."></svg><div class="tip" hidden></div></div><div class="leg" id="leg4" style="margin-top:8px"></div><p class="soft sm" style="margin-top:8px">The dashed line is an equal start.</p><details class="data"><summary>Show as a table</summary><div class="scroll" id="d2"></div></details></div>
-<div><h3>Difference in BTC at risk, by when k1 breaks</h3><div class="ch" id="c3"><svg role="img" aria-label="Line chart of BTC at risk under Hashstone minus BTC at risk under Waystone, by the month k1 breaks. The table below gives the same data."></svg><div class="tip" hidden></div></div><div class="leg" id="leg3" style="margin-top:8px"></div><p class="sm" style="margin-top:10px">BTC, with your dates. Above zero, Waystone leaves less. Below zero, Hashstone does. Every number here depends on when k1 breaks, so don't quote one without its month.</p><details class="data"><summary>Show as a table</summary><div class="scroll" id="d3"></div></details></div></div>
-</div></section><section id="x-move" class="band"><div class="in">
-<h2>Moving sooner, or losing the bare-k1 path sooner</h2>
-<p>These are two different races, and one design can win the first while the other wins the second.</p>
-<div class="leg" id="leg1"></div>
-<div class="duo" style="margin-top:14px"><div><h3>BTC moved to new addresses</h3><div class="ch" id="c1"><svg role="img" aria-label="Line chart of the share of starting BTC moved to new addresses by month. The table below gives the same data."></svg><div class="tip" hidden></div></div></div>
-<div><h3>BTC with no bare-k1 path</h3><div class="ch" id="c2"><svg role="img" aria-label="Line chart of the share of starting BTC with no bare-k1 path by month. The table below gives the same data."></svg><div class="tip" hidden></div></div></div></div>
-<p class="soft sm" style="margin-top:10px"><span id="overlap"></span> <span id="poolTxt"></span></p>
-<details class="data"><summary>Show as a table</summary><div class="scroll" id="d1"></div></details>
-<table class="stack" style="margin-top:22px"><thead><tr><th>Option</th><th><span data-tgt></span> on new addresses</th><th><span data-tgt></span> with no bare-k1 path</th><th><span data-tgt></span> of willing BTC moved</th><th>Moved by <span data-t></span></th><th>No bare-k1 path by <span data-t></span></th></tr></thead><tbody id="mile"></tbody></table>
-<p class="soft sm" style="margin-top:12px"><b>Willing BTC</b> is everyone who would ever move under that option. It's a different group for each one, so don't compare that column across rows. An output is one unspent coin. It isn't a person or a wallet.</p>
-<p class="soft sm" style="margin-top:8px" id="twin"></p>
-</div></section><section id="x-bare" class="band alt"><div class="in">
-<h2>Having a bare-k1 path isn't the same as being at risk</h2>
-<p>The first three rows follow from which keys people choose. The last three also depend on your assumptions about public keys and backups. Who leads can change with the row you pick.</p>
-<table class="stack" id="meas" style="margin-top:20px"></table>
-<p class="soft sm" style="margin-top:12px">If one public-key rate applies everywhere, nobody hides keys and every coin size counts, the slow-break row is just that rate times "k1 alone can spend it". Change any of those and the link disappears. A backup helps an owner whose key is hidden. It doesn't stop an attacker who already has a public k1 key. <span id="measTxt"></span></p>
-<details style="margin-top:14px"><summary>Where every bitcoin is, added up</summary>
-<div class="leg" id="leg5" style="margin-top:4px"></div><div id="stack" style="margin-top:8px"></div>
-<div class="scroll" style="margin-top:22px" tabindex="0" role="region" aria-label="Table of every bitcoin by group"><table id="led"></table></div>
-<p class="soft sm" style="margin-top:12px">The six groups never overlap and are calculated separately, so the total is a real check. Neither at-risk group is a prediction of losses.</p></details>
-</div></section><section id="x-matters" class="band"><div class="in">
-<h2>Which assumptions move the answer</h2>
-<p>Each bar changes one setting and leaves the rest where you put them. It shows how the difference in BTC at risk moves with your dates.</p>
-<div class="pick"><div class="seg" role="group" aria-label="Compare Waystone with"><button data-r="H">Hashstone</button><button data-r="HX">Hashstone + strict defaults</button></div><div class="seg" role="group" aria-label="Break type"><button data-b="slow">Slow break</button><button data-b="fast">Fast break</button></div></div>
-<div id="tor"></div>
-<p class="soft sm" style="margin-top:12px" id="flat"></p>
-<p class="soft sm" style="margin-top:8px">The black mark is your current answer and the shaded strip is your tie band. Each range was chosen by hand and tried at five points. They aren't confidence intervals. A wider range makes a longer bar, so a short bar doesn't prove a setting is unimportant. When holdouts are a share of BTC preferring bare k1, changing that preference changes the number of holdouts too.</p>
-<h3 style="margin-top:44px">Do permanent holdouts have backups?</h3>
-<p class="soft sm" style="margin-top:6px">They refuse every Waystone key type for everyday use. Whether they'd still accept one as a backup is unknown, and it can decide a fast break. It makes no difference in a slow one.</p>
-<table class="stack" style="margin-top:12px;max-width:640px"><thead><tr><th>Permanent holdouts with a backup</th><th>Plain Hashstone, fast</th><th>Strict defaults, fast</th></tr></thead><tbody id="perm"></tbody></table>
-<p class="sm" style="margin-top:12px" id="permTxt"></p>
-<h3 id="x-scenarios" style="margin-top:44px">Named scenarios</h3>
-<p class="soft sm" style="margin-top:6px">Which design leaves less BTC at risk, and by how much, if k1 breaks in <span data-t></span> unless the scenario says otherwise. Each one starts from the starting point, not your settings. They were picked to answer common objections, so they aren't a range of likely outcomes. Choose one to load it.</p>
-<table class="stack" style="margin-top:12px"><thead><tr><th>Scenario</th><th>Plain Hashstone, slow</th><th>Strict defaults, slow</th><th>Plain Hashstone, fast</th><th>Strict defaults, fast</th></tr></thead><tbody id="sc"></tbody></table>
-<p class="soft sm" style="margin-top:12px">The two-year timeline is Nic Carter's adaptation of Chaincode's plan: 12 months to activation and 12 to move coins. Here that means 90% of BTC has moved by month 24 under Hashstone and 86% under Waystone, because this model never quite reaches 100% and some holdouts wait. His two-year default is when attacking one 31,000 BTC wallet starts to pay, not when every coin is at risk. If you use his date, raise "smallest coin worth attacking" too.</p>
-</div></section><section id="x-costs" class="band alt"><div class="in">
-<h2>What moving costs</h2>
-<p>Someone who starts on bare k1 and upgrades later pays twice. These totals run to <span data-t></span>, and the options have moved different amounts by then, so the lowest bill isn't the cheapest design.</p>
-<div style="display:flex;gap:12px;align-items:center;margin-top:18px"><label for="fee">Fee rate, sat/vB</label><input id="fee" type="number" min="0" max="5000" step="0.1" value="2" inputmode="decimal"></div>
-<table class="stack" style="margin-top:14px"><thead id="costH"></thead><tbody id="cost"></tbody></table>
-<p class="soft sm" style="margin-top:12px">The fee rate is your choice and stays constant. The model doesn't predict fees, and cost doesn't change what anyone does. The totals leave out 123.2M outputs under 0.001 BTC. About 25M of those hold 10,000 to 99,999 sats, so many could afford to move, and counting them would raise both fees and block use.</p>
-<details style="margin-top:10px"><summary>What an everyday payment costs with each kind of key</summary><div class="scroll"><table><thead><tr><th>Payment</th><th>Size</th><th>Fee</th><th>Against bare k1</th></tr></thead><tbody id="pay"></tbody></table></div><p class="soft sm" style="margin-top:10px"><b>Derived.</b> One input, two outputs and a two-path address, from the draft signature and key sizes. Sizes are rounded up to whole virtual bytes. The two proposals can differ by a virtual byte or so.</p></details>
-</div></section><section id="x-settings" class="band alt"><div class="in">
-<h2>All the settings</h2>
-<p>Outputs of 100 BTC or more hold 57% of all bitcoin in 22,843 coins. What happens to those decides most of the BTC totals, and the rest decide most of the output counts.</p>
-<div class="sizes" id="sizes"></div>
-<p class="soft sm" style="margin-top:14px">The sliders set how much of the BTC whose owners will move would prefer bare k1. The starting 20% everywhere is a placeholder, not a measurement.</p>
-<div id="sets"></div>
-<div class="act"><button class="btn" id="link">Save settings in the link</button><button class="btn" id="csv">Download results (CSV)</button><button class="btn" id="json">Download settings (JSON)</button><button class="btn" id="copy">Copy a summary</button><button class="btn" id="reset">Reset everything</button></div>
-<p class="soft sm" id="msg" role="status" style="margin-top:10px;min-height:1.5em"></p>
-</div></section><section class="band" id="x-doublestone"><div class="in"><h2>DoubleStone</h2>
-<p>DoubleStone offers two distinguishable address types. One excludes k1-only spending and the other allows it. It matches Hashstone unless you assume public visibility persuades some owners, or that it activates at a different time.</p>
-<div class="x-scroll"><table id="x-dbl-now"></table></div>
-<h3 style="margin-top:30px">Visibility and timing, fast break</h3>
-<p class="soft sm" style="margin-top:6px">DoubleStone with strict defaults against Hashstone with strict defaults, holding your other assumptions.</p>
-<div class="x-scroll" tabindex="0" role="region" aria-label="DoubleStone against Hashstone by visibility and activation"><table id="x-dbl-grid"></table></div>
-<p class="soft sm" style="margin-top:10px">A consensus-enforced address flag can be explored under the same visibility and timing assumptions. The model doesn't simulate flags separately, or show that their engineering, privacy or political effects would match.</p></div></section></div>
-<div data-view="method" hidden><h1>Method and sources</h1><section class="band"><div class="in"><p class="soft sm">Nic Carter's <a href="https://bitcoinmigration.pages.dev/">How long does Bitcoin have to migrate?</a> estimates how much time there may be. This page asks a different question: which design leaves less bitcoin at risk in that time, under assumptions you choose.</p></div></section><section id="x-limits" class="band"><div class="in">
+   <p>Code: MIT licence. Coin-size data from Bitview and public-key shares from Written in Bitcoin: CC BY 4.0. Inter and Spectral fonts: SIL Open Font License.</p>
+   <details class="s-detail" id="s-fullmethod"><summary>Full method, limits, sources and licences</summary><div class="s-method"><section class="band"><div class="in"><p class="soft sm">Nic Carter's <a href="https://bitcoinmigration.pages.dev/">How long does Bitcoin have to migrate?</a> estimates how much time there may be. This page asks a different question: which design leaves less bitcoin at risk in that time, under assumptions you choose.</p></div></section><section id="x-limits" class="band"><div class="in">
 <h2>What's built in, and what isn't</h2>
 <div class="tri">
 <div><h3>Follows from the rules or the arithmetic</h3><ul>
@@ -498,9 +463,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 <div><dt>"Never"</dt><dd>the most that could ever qualify, counting everyone still waiting after 3,000 months, is still below the target. If the limit equals the target, the page says "never quite", unless nobody left could add to it. That's worked out from who the owners are, not from how close the share looks. If no BTC is willing to move at all, a share of it means nothing, so the page says N/A.</dd></div>
 </dl><p class="soft sm" style="margin-top:14px">A Waystone holdout is someone who would use Hashstone but rejects every Waystone key type. The model assumes all of them prefer bare k1. Stronger-key coins never count as at risk, so it also assumes P-521 and SHRINCS hold. A fast break counts a public key and a stuck coin equally. A Waystone user who pairs k1 with a throwaway P-521 key isn't modelled. Using 16 steps a month instead of one moves the starting dates by up to 0.06 months. When people move or change their minds within a month or two, monthly steps can be too coarse. The page warns you if finer steps would change who leads. When blocks are full, the estimates between whole months can cross level several times inside one month. That comes from working in steps, so the page says to use the whole months. Finer steps make those wobbles smaller, but don't remove them.</p></details>
 <details><summary>Recent behaviour, and why it isn't an input</summary><p>Between 30 November and 13 December, BTC behind public keys fell by 878,277, and 92.2% of the net fall was in outputs of 100 BTC or more. The authors call that check descriptive only. In a separate sample of 199 blocks, the share of value paid to already-exposed addresses fell from 74% to 30%, while the share of outputs barely changed, at 45% to 47%. One measures what's left and the other measures payments. Neither identifies owners or their reasons, or shows which keys people would choose on a new address.</p></details>
-<details><summary>What an address shows, and what a hypothetical freeze could reach</summary><p>An address type and a spending rule aren't the same thing. A permissive address can hold coins with no bare-k1 path, so the first column is a lower bound.</p>
-<table class="stack" style="margin-top:16px"><thead><tr><th>Option</th><th>Address type rules out bare k1</th><th>Address type permits bare k1</th><th>Really has a bare-k1 path</th><th>Still on old addresses</th><th>Locked if spending with k1 alone were banned</th></tr></thead><tbody id="lab"></tbody></table>
-<p class="soft sm" style="margin-top:12px">Figures for <span data-t></span>. DoubleStone here means two address types that differ by one rule. A flag in the address would show the same thing. Both freezes are hypothetical, and this says nothing about how likely either is.</p></details>
+
 <details><summary>Two answers from wallet makers that would narrow this most</summary><ol style="padding-left:20px;margin:0;max-width:72ch"><li style="margin-bottom:12px"><b>Readiness.</b> "For the BTC your users hold, what share could receive, sign and recover with each key type in production 0, 3, 6 and 12 months after activation, under each proposal? Which of that work is the same for both?"</li>
 <li><b>Choices.</b> "With the same dates and fees, where would that BTC be after 12 and 24 months if bare k1 were allowed, if k1 + P-521 were the default, and if bare k1 weren't allowed? Please split it into old addresses, bare k1 with a usable backup, bare k1 without one, and no bare-k1 path. Would the earliest bare-k1 coins already include a backup?"</li></ol></details>
 <details><summary>What changed</summary>
@@ -533,13 +496,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 </div>
 </div></section><section class="band alt"><div class="in">
 <h2>Documentation and source</h2>
-<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0-rc.5.</p>
-<p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
-<button class="x-link" data-x-save="model" data-name="model.js">Save model.js</button>
-<button class="x-link" data-x-save="state" data-name="state.js">Save state.js</button>
-<button class="x-link" data-x-save="checks-code" data-name="checks.js">Save checks.js</button>
-<button class="x-link" data-x-save="x-modeldoc" data-name="MODEL.md">Save MODEL.md</button>
-<button class="x-link" data-x-save="x-inputs" data-name="inputs.json">Save inputs.json</button></p>
+<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0-rc.7.</p>
 <p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
 <button class="x-link" data-x-read="x-modeldoc" aria-expanded="false" aria-controls="x-doc">Read how the model works (MODEL.md)</button>
 <button class="x-link" data-x-read="x-inputs" aria-expanded="false" aria-controls="x-doc">Read the inputs and their sources (inputs.json)</button></p>
@@ -548,7 +505,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 <h2>Related tools and sources</h2>
 <p>These answer other questions and are worth using alongside this one. We haven't found another tool that compares these designs.</p>
 <ul style="padding-left:20px;margin:16px 0 0;max-width:82ch">
-<li><a href="https://bitcoinmigration.pages.dev/">How long does Bitcoin have to migrate?</a> by <a href="https://x.com/nic_carter/status/2133308074043875506">Nic Carter</a>: how much time there may be before an attack pays. One scenario here uses his two-year timeline, adapted from <a href="https://chaincode.com/bitcoin-post-quantum.pdf#page=38">Chaincode</a>. Apart from that timeline, this page uses none of his code or data.</li>
+<li><a href="https://bitcoinmigration.pages.dev/">How long does Bitcoin have to migrate?</a> by <a href="https://x.com/nic_carter/status/2133308074043875506">Nic Carter</a>: how much time there may be before an attack pays. One scenario in the archived technical simulator uses his two-year timeline, adapted from <a href="https://chaincode.com/bitcoin-post-quantum.pdf#page=38">Chaincode</a>. Apart from that timeline, this page uses none of his code or data.</li>
 <li><a href="https://bitcoinyears.com/quantum/">Bitcoin Years</a>: exposure and migration arithmetic. <a href="https://github.com/Salehin-Sammo/bitcoin-pq-transition-artifacts">Bitcoin PQ transition experiments</a>: adoption and fees. <a href="https://github.com/VanvikTOR03/bitcoin-pq-exposure-migration-policy-engine">Migration Policy Engine</a>, <a href="https://leoxbt.github.io/pq-multisig-calculator/">PQ cost calculator</a> and <a href="https://delvingbitcoin.org/t/3885">Q-Day</a>.</li></ul>
 <h3 style="margin-top:30px">Sources</h3>
 <ul style="padding-left:20px;margin:12px 0 0;max-width:82ch">
@@ -768,11 +725,96 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
-</div></footer></div>
+</div></footer></div></details></div></details>
+  <details class="s-detail" id="s-downloads"><summary>Downloads</summary><div class="s-body"><p>These use the settings on screen, including any listed above the results.</p>
+   <p class="s-row3"><button class="s-btn" data-x-run="csv">Download results (CSV)</button><button class="s-btn" data-x-run="json">Download settings (JSON)</button><button class="s-btn" data-x-run="copy">Copy a summary</button></p>
+   <p>Model and source files built into this page:</p>
+   <p class="s-row3"><button class="s-btn" data-x-save="model" data-name="model.js">Save model.js</button><button class="s-btn" data-x-save="state" data-name="state.js">Save state.js</button><button class="s-btn" data-x-save="checks-code" data-name="checks.js">Save checks.js</button><button class="s-btn" data-x-save="x-modeldoc" data-name="MODEL.md">Save MODEL.md</button><button class="s-btn" data-x-save="x-inputs" data-name="inputs.json">Save inputs.json</button></p></div></details>
+ </section>
+ <footer class="s-foot">
+  <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
+  <p>Model v3.2.5 · interface 4.0 release candidate 7</p>
+ </footer>
+</div>
+<dialog id="s-sheet" aria-labelledby="s-sheeth">
+ <div class="s-sheethead"><h2 id="s-sheeth">Adjust assumptions</h2><button class="s-btn" id="s-done">Done</button></div>
+ <div class="s-pin" id="s-pin"></div>
+ <div class="s-sheetbody" id="s-sheetbody"></div>
+</dialog>
+</div>
+<div id="x-engine" data-view="analysis" hidden inert><div id="bar" role="status" aria-live="polite"><div class="in"><div id="barT"></div><div id="vSlow"></div><div id="vFast"></div></div></div><section class="band" id="play"><div class="in">
+<h2>Which design leaves less bitcoin at risk?</h2>
+<div class="grid"><div>
+<p id="lead"></p>
+<p class="sm" style="margin-top:12px" id="start"></p>
+<p class="sm warn" id="step" role="status" hidden></p>
+<p class="sm" style="margin-top:16px"><b>At risk</b> isn't the same as stolen. In a <b>slow break</b> it means the k1 key is already public. In a <b>fast break</b> it also includes coins with a hidden key and no safe way to spend, because a payment could be attacked before it confirms. A design <b>starts</b> when its first wallets are ready. Changing a start date below moves its activation too.</p>
+<p class="soft sm" style="margin-top:12px">Whole months are calculated directly, so go by those. A date such as 28.6 is an estimate between them, because the model moves a month at a time.</p>
+<div id="hs"></div>
+</div><div class="ctl" id="cMain"></div></div>
+</div></section><section id="x-dates" class="band alt"><div class="in">
+<h2>Both start dates at once</h2>
+<p>Delaying one design isn't the mirror image of bringing the other forward, because most coins move early on. The first chart covers every pair of whole months, and the ring marks yours.</p>
+<div class="pick"><div class="seg" role="group" aria-label="Compare Waystone with"><button data-r="H">Hashstone</button><button data-r="HX">Hashstone + strict defaults</button></div><div class="seg" role="group" aria-label="Break type"><button data-b="slow">Slow break</button><button data-b="fast">Fast break</button></div></div>
+<div class="duo" style="margin-top:20px;align-items:start"><div><h3>Who leaves less at risk, by start dates</h3><div class="ch" id="reg"><svg role="img" aria-label="Map of start dates showing which design leaves less bitcoin at risk. The table below gives the same data."></svg><div class="tip" hidden></div></div><div class="leg" id="leg4" style="margin-top:8px"></div><p class="soft sm" style="margin-top:8px">The dashed line is an equal start.</p><details class="data"><summary>Show as a table</summary><div class="scroll" id="d2"></div></details></div>
+<div><h3>Difference in BTC at risk, by when k1 breaks</h3><div class="ch" id="c3"><svg role="img" aria-label="Line chart of BTC at risk under Hashstone minus BTC at risk under Waystone, by the month k1 breaks. The table below gives the same data."></svg><div class="tip" hidden></div></div><div class="leg" id="leg3" style="margin-top:8px"></div><p class="sm" style="margin-top:10px">BTC, with your dates. Above zero, Waystone leaves less. Below zero, Hashstone does. Every number here depends on when k1 breaks, so don't quote one without its month.</p><details class="data"><summary>Show as a table</summary><div class="scroll" id="d3"></div></details></div></div>
+</div></section><section id="x-move" class="band"><div class="in">
+<h2>Moving sooner, or losing the bare-k1 path sooner</h2>
+<p>These are two different races, and one design can win the first while the other wins the second.</p>
+<div class="leg" id="leg1"></div>
+<div class="duo" style="margin-top:14px"><div><h3>BTC moved to new addresses</h3><div class="ch" id="c1"><svg role="img" aria-label="Line chart of the share of starting BTC moved to new addresses by month. The table below gives the same data."></svg><div class="tip" hidden></div></div></div>
+<div><h3>BTC with no bare-k1 path</h3><div class="ch" id="c2"><svg role="img" aria-label="Line chart of the share of starting BTC with no bare-k1 path by month. The table below gives the same data."></svg><div class="tip" hidden></div></div></div></div>
+<p class="soft sm" style="margin-top:10px"><span id="overlap"></span> <span id="poolTxt"></span></p>
+<details class="data"><summary>Show as a table</summary><div class="scroll" id="d1"></div></details>
+<table class="stack" style="margin-top:22px"><thead><tr><th>Option</th><th><span data-tgt></span> on new addresses</th><th><span data-tgt></span> with no bare-k1 path</th><th><span data-tgt></span> of willing BTC moved</th><th>Moved by <span data-t></span></th><th>No bare-k1 path by <span data-t></span></th></tr></thead><tbody id="mile"></tbody></table>
+<p class="soft sm" style="margin-top:12px"><b>Willing BTC</b> is everyone who would ever move under that option. It's a different group for each one, so don't compare that column across rows. An output is one unspent coin. It isn't a person or a wallet.</p>
+<p class="soft sm" style="margin-top:8px" id="twin"></p>
+</div></section><section id="x-bare" class="band alt"><div class="in">
+<h2>Having a bare-k1 path isn't the same as being at risk</h2>
+<p>The first three rows follow from which keys people choose. The last three also depend on your assumptions about public keys and backups. Who leads can change with the row you pick.</p>
+<table class="stack" id="meas" style="margin-top:20px"></table>
+<p class="soft sm" style="margin-top:12px">If one public-key rate applies everywhere, nobody hides keys and every coin size counts, the slow-break row is just that rate times "k1 alone can spend it". Change any of those and the link disappears. A backup helps an owner whose key is hidden. It doesn't stop an attacker who already has a public k1 key. <span id="measTxt"></span></p>
+<details style="margin-top:14px"><summary>Where every bitcoin is, added up</summary>
+<div class="leg" id="leg5" style="margin-top:4px"></div><div id="stack" style="margin-top:8px"></div>
+<div class="scroll" style="margin-top:22px" tabindex="0" role="region" aria-label="Table of every bitcoin by group"><table id="led"></table></div>
+<p class="soft sm" style="margin-top:12px">The six groups never overlap and are calculated separately, so the total is a real check. Neither at-risk group is a prediction of losses.</p></details>
+</div></section><section id="x-matters" class="band"><div class="in">
+<h2>Which assumptions move the answer</h2>
+<p>Each bar changes one setting and leaves the rest where you put them. It shows how the difference in BTC at risk moves with your dates.</p>
+<div class="pick"><div class="seg" role="group" aria-label="Compare Waystone with"><button data-r="H">Hashstone</button><button data-r="HX">Hashstone + strict defaults</button></div><div class="seg" role="group" aria-label="Break type"><button data-b="slow">Slow break</button><button data-b="fast">Fast break</button></div></div>
+<div id="tor"></div>
+<p class="soft sm" style="margin-top:12px" id="flat"></p>
+<p class="soft sm" style="margin-top:8px">The black mark is your current answer and the shaded strip is your tie band. Each range was chosen by hand and tried at five points. They aren't confidence intervals. A wider range makes a longer bar, so a short bar doesn't prove a setting is unimportant. When holdouts are a share of BTC preferring bare k1, changing that preference changes the number of holdouts too.</p>
+<h3 style="margin-top:44px">Do permanent holdouts have backups?</h3>
+<p class="soft sm" style="margin-top:6px">They refuse every Waystone key type for everyday use. Whether they'd still accept one as a backup is unknown, and it can decide a fast break. It makes no difference in a slow one.</p>
+<table class="stack" style="margin-top:12px;max-width:640px"><thead><tr><th>Permanent holdouts with a backup</th><th>Plain Hashstone, fast</th><th>Strict defaults, fast</th></tr></thead><tbody id="perm"></tbody></table>
+<p class="sm" style="margin-top:12px" id="permTxt"></p>
+<h3 id="x-scenarios" style="margin-top:44px">Named scenarios</h3>
+<p class="soft sm" style="margin-top:6px">Which design leaves less BTC at risk, and by how much, if k1 breaks in <span data-t></span> unless the scenario says otherwise. Each one starts from the starting point, not your settings. They were picked to answer common objections, so they aren't a range of likely outcomes. Choose one to load it.</p>
+<table class="stack" style="margin-top:12px"><thead><tr><th>Scenario</th><th>Plain Hashstone, slow</th><th>Strict defaults, slow</th><th>Plain Hashstone, fast</th><th>Strict defaults, fast</th></tr></thead><tbody id="sc"></tbody></table>
+<p class="soft sm" style="margin-top:12px">The two-year timeline is Nic Carter's adaptation of Chaincode's plan: 12 months to activation and 12 to move coins. Here that means 90% of BTC has moved by month 24 under Hashstone and 86% under Waystone, because this model never quite reaches 100% and some holdouts wait. His two-year default is when attacking one 31,000 BTC wallet starts to pay, not when every coin is at risk. If you use his date, raise "smallest coin worth attacking" too.</p>
+</div></section><section id="x-costs" class="band alt"><div class="in">
+<h2>What moving costs</h2>
+<p>Someone who starts on bare k1 and upgrades later pays twice. These totals run to <span data-t></span>, and the options have moved different amounts by then, so the lowest bill isn't the cheapest design.</p>
+<div style="display:flex;gap:12px;align-items:center;margin-top:18px"><label for="fee">Fee rate, sat/vB</label><input id="fee" type="number" min="0" max="5000" step="0.1" value="2" inputmode="decimal"></div>
+<table class="stack" style="margin-top:14px"><thead id="costH"></thead><tbody id="cost"></tbody></table>
+<p class="soft sm" style="margin-top:12px">The fee rate is your choice and stays constant. The model doesn't predict fees, and cost doesn't change what anyone does. The totals leave out 123.2M outputs under 0.001 BTC. About 25M of those hold 10,000 to 99,999 sats, so many could afford to move, and counting them would raise both fees and block use.</p>
+<details style="margin-top:10px"><summary>What an everyday payment costs with each kind of key</summary><div class="scroll"><table><thead><tr><th>Payment</th><th>Size</th><th>Fee</th><th>Against bare k1</th></tr></thead><tbody id="pay"></tbody></table></div><p class="soft sm" style="margin-top:10px"><b>Derived.</b> One input, two outputs and a two-path address, from the draft signature and key sizes. Sizes are rounded up to whole virtual bytes. The two proposals can differ by a virtual byte or so.</p></details>
+</div></section><section id="x-settings" class="band alt"><div class="in">
+<h2>All the settings</h2>
+<p>Outputs of 100 BTC or more hold 57% of all bitcoin in 22,843 coins. What happens to those decides most of the BTC totals, and the rest decide most of the output counts.</p>
+<div class="sizes" id="sizes"></div>
+<p class="soft sm" style="margin-top:14px">The sliders set how much of the BTC whose owners will move would prefer bare k1. The starting 20% everywhere is a placeholder, not a measurement.</p>
+<div id="sets"></div>
+<div class="act"><button class="btn" id="link">Save settings in the link</button><button class="btn" id="csv">Download results (CSV)</button><button class="btn" id="json">Download settings (JSON)</button><button class="btn" id="copy">Copy a summary</button><button class="btn" id="reset">Reset everything</button></div>
+<p class="soft sm" id="msg" role="status" style="margin-top:10px;min-height:1.5em"></p>
+</div></section><details><summary>What an address shows, and what a hypothetical freeze could reach</summary><p>An address type and a spending rule aren't the same thing. A permissive address can hold coins with no bare-k1 path, so the first column is a lower bound.</p>
+<table class="stack" style="margin-top:16px"><thead><tr><th>Option</th><th>Address type rules out bare k1</th><th>Address type permits bare k1</th><th>Really has a bare-k1 path</th><th>Still on old addresses</th><th>Locked if spending with k1 alone were banned</th></tr></thead><tbody id="lab"></tbody></table>
+<p class="soft sm" style="margin-top:12px">Figures for <span data-t></span>. DoubleStone here means two address types that differ by one rule. A flag in the address would show the same thing. Both freezes are hypothetical, and this says nothing about how likely either is.</p></details></div>
 </main>
 <script type="text/plain" id="x-modeldoc"># How the Bitcoin Migration Simulator works
 
-**Engine v3.2.5 · Interface 4.0-rc.5 · 25 December 2026**
+**Engine v3.2.5 · Interface 4.0-rc.7 · 25 December 2026**
 
 [Using the simulator](README.md) · [Comparisons with published data](COMPARISONS.md) · [Change history](CHANGELOG.md)
 
@@ -786,17 +828,33 @@ In the [worked example](#worked-example), Hashstone with strict wallet defaults 
 
 In a fast break, the result can go either way. It turns largely on how many owners who prefer bare k1 would refuse every Waystone-compatible option, and on their backups. Neither has been measured. See [refusal sensitivity](#refusal-sensitivity).
 
-[Policy choices](#policy-choices) · [Evidence and assumptions](#evidence-and-assumptions) · [Worked example](#worked-example) · [Monthly calculation](#monthly-calculation) · [Timing and sensitivity](#timing-and-sensitivity) · [Refusal sensitivity](#refusal-sensitivity) · [Reproduction](#reproduction)
+[Failure assumption](#the-failure-assumption) · [Policy choices](#policy-choices) · [Evidence and assumptions](#evidence-and-assumptions) · [Worked example](#worked-example) · [Monthly calculation](#monthly-calculation) · [Timing and sensitivity](#timing-and-sensitivity) · [Refusal sensitivity](#refusal-sensitivity) · [Reproduction](#reproduction)
 
-## Reading the RC5 interface
+## The failure assumption
 
-**Simple** ranks all five options. Start with **Reset**. Simple has seven presets, including the starting settings. The delayed-defaults preset changes only the rollout delay to 12 months. A badge beside **More assumptions** counts settings that differ from the start outside the main controls. Open **Advanced** to inspect all of them. A preset preserves the fee rate and milestone target. Reset restores both.
+The model assumes that only secp256k1 fails and that P-521 and SHRINCS remain secure. This assumption could favour Waystone if its greater reliance on alternative cryptography introduced additional risks. Hashstone and DoubleStone also rely on these protections through hybrid keys and recovery paths. The simulator does not establish the direction or magnitude of this potential bias.
 
-**Advanced** has 22 named model scenarios, pairwise comparisons and separate sensitivity calculations. The Advanced headline compares Waystone with the two Hashstone policies. The Simple cards also include DoubleStone. Their questions differ when DoubleStone responds to visibility or starts later. A consensus flag is represented by the same visibility and delay settings as DoubleStone. The model cannot compare their technical or political effects.
+Independent or correlated failures of the alternative cryptography, and implementation defects in those primitives, are outside scope. No probability of cryptographic failure is estimated. The model does capture selected implementation delays, migration costs and behavioural effects.
+
+## Reading the interface
+
+The page ranks all five options. Start with **Reset**. It has six main controls and seven presets, including the starting settings. The delayed-defaults preset changes only the rollout delay to 12 months. A preset preserves the fee rate and milestone target. Reset restores both.
+
+**More assumptions** holds eight further controls: wallet availability (`rP`, `rK`), migration behaviour (`paceW`, `temp`), wallet defaults (`covS`, `covO`) and DoubleStone or address flag (`vis`, `actD`). A badge counts how many differ from the start. `rP` and `rK` set underlying availability; the main **Wallet readiness** control adds delay for one design on top. A negative `paceW` means a shorter migration time under Waystone. When standalone-k1 wallets arrive before stronger-key ones, the page says whether early outputs can carry a backup, which depends on `commit`.
+
+**Settings without a control.** A link, a restored browser setting or a preset can carry other values. Every one stays in force and is listed above the results with its value. **Also changed** can alter exposure, **Reporting only** cannot, and **Stored but not in force** is kept for the rule that isn’t selected. Editing a control leaves them alone. Reset clears them.
+
+**What would change the result?** Interactive examples that change one assumption at a time, for each kind of break: relative wallet readiness, `rP`, `rK`, `paceW`, initial Waystone refusal, strict-default acceptance and usable backup coverage. Each direction is searched from the exact current setting, in steps of one month or one percentage point (linked refusal steps `hold`, fixed refusal steps `holdFix`), and the nearest qualifying value is shown. An example qualifies when the current result is clear and the same at monthly and 16-step resolution, none of the current lowest options stays among the lowest, and the new result agrees at both resolutions. Nothing is shown for a practical tie, five equal options or a numerically unsettled start. Wallet readiness is left out when imported delays don’t fit the control, and backup coverage when ordinary and permanent coverage differ.
+
+**Tested values are not thresholds.** An example is the first whole step that qualifies, not the point where two options are exactly equal, and it is usually past it because the new leader must clear the tie band. The equality points in [refusal sensitivity](#refusal-sensitivity) and the [worked example](#worked-example) are a different calculation. The list is not a forecast or a full sensitivity analysis, and finding nothing does not mean the result can’t be reversed. The archived [technical interface](simulator/index.html) keeps the broader sensitivity analysis.
+
+**How does exposure change over time?** The first chart is the alternative’s BTC at risk minus Waystone’s by break date: above zero is more at risk than Waystone, below is less. The shaded strip is the practical tie band at the configured threshold, and the zero line is exact equality. The other charts show the share of the modelled pool moved to new addresses (`movB`) and no longer relying on standalone k1 (`strongB`). A backup does not remove a standalone path. Options whose whole displayed series are identical share one line with a combined label. Closeness within the tie band never merges lines. The detailed table splits exposure into public-key exposure and hidden BTC with no safe spend.
+
+A consensus flag is represented by the same visibility and delay settings as DoubleStone. The model cannot compare their technical or political effects. The archived [technical interface](simulator/index.html) uses the same engine and has more controls, 22 named scenarios and further analyses. Its headline compares Waystone with the two Hashstone policies only.
 
 ### Translating the controls
 
-| Quantity | Simple | Advanced and source |
+| Quantity | This page | Model setting |
 |---|---|---|
 | Standalone preference | Share of willing BTC that prefers bare k1 | `bL`, `bM`, `bS` by size. Changing the common preference sets all three. A mixed value summarises the different rates. |
 | Initial Waystone refusal | Share of all modelled BTC | In linked mode `hold` is a percentage of the bare-preferring group. In fixed mode `holdFix` is a percentage of the entire modelled pool. |
@@ -804,9 +862,9 @@ In a fast break, the result can go either way. It turns largely on how many owne
 | Acceptance of strict defaults | Share accepting when actually offered | `accept` is applied after wallet reach, among eligible owners, and from the offer date. At the start 90% acceptance times 65% reach gives 58.5% of persuadable BTC. |
 | Timing | Event date and relative wallet delay | Month 0 is December 2026. Activation, wallet support, default offers and backup use have separate dates. A configured rate can be inactive at the chosen date. |
 
-At uniform preference, the **linked refusal shown in Simple** is the willing fraction of the pool times the bare preference fraction times the linked refusal rate. At the start, 100% × 20% × 25% gives 5%. Half can reconsider. The monthly equality point against strict Hashstone, 16.624% in Advanced, is about **3.325% in Simple** at the starting preference. A 14% Advanced rate maps to 2.8% in Simple. A 14.01% rate maps to 2.802%. These conditional thresholds describe BTC, not surveyed people.
+At uniform preference, the **linked refusal shown on the page** is the willing fraction of the pool times the bare preference fraction times the linked refusal rate. At the start, 100% × 20% × 25% gives 5%. Half can reconsider. The monthly equality point against strict Hashstone, 16.624% as a linked rate, is about **3.325% of the pool** at the starting preference. A 14% linked rate maps to 2.8% on the page. A 14.01% rate maps to 2.802%. These conditional thresholds describe BTC, not surveyed people.
 
-In fixed mode, preference cannot support a larger refusal than the entire group that prefers bare k1. If 2% never move and 5% of all modelled BTC initially refuse, the common preference must reach 5% ÷ 0.98. Simple keeps the feasible limit **5.1020408163265305%**. That many digits let an entry survive a round trip. They imply no empirical accuracy. Advanced shows the applied preference beside its whole-point slider. Deliberately moving that slider to 5% creates a different, infeasible case. Use the settings code or JSON to reproduce any scenario exactly.
+In fixed mode, preference cannot support a larger refusal than the entire group that prefers bare k1. If 2% never move and 5% of all modelled BTC initially refuse, the common preference must reach 5% ÷ 0.98. The page keeps the feasible limit **5.1020408163265305%**. That many digits let an entry survive a round trip. They imply no empirical accuracy. Entering 5% instead creates a different, infeasible case. Use the settings code or JSON to reproduce any scenario exactly.
 
 ## Policy choices
 
@@ -819,7 +877,7 @@ In fixed mode, preference cannot support a larger refusal than the entire group 
 | `HX` | Hashstone with strict wallet defaults | Same permission as H. Participating wallets offer k1 + P-521 first. Eligible owners can decline. |
 | `D`, `DX` | DoubleStone, without or with strict defaults | Illustrates separate address types with visible rules. The model can vary the effect of a public label and the activation date. |
 
-These are the behaviours v3.2.5 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
+These are the behaviours v3.2.5 assigns to the [Waystone draft](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) and the [Hashstone draft at 621d3bb](https://github.com/bitcoin-hashstone/bips/blob/621d3bb8e3ccf8643a1313177a997361cb538d52/bip-tapscript-c2.md). Strict defaults are a wallet policy. DoubleStone is a stylised modelling scenario illustrating aspects of Stonecover and a consensus-enforced address flag. It does not establish technical, political or privacy equivalence. The simulator treats all paths that require stronger keys as effective throughout the scenario. It does not evaluate their security or implementation quality.
 
 ### What counts as exposure?
 
@@ -893,7 +951,7 @@ None of the following starting values is a measured adoption forecast. Percentag
 
 ## Worked example
 
-Choose **Reset** in Simple or open the page with `#s323`. The question is why strict defaults can leave **more** BTC with a bare path than Waystone while leaving **less** BTC exposed in the fast scenario.
+Choose **Reset** or open the page with `#s323`. The question is why strict defaults can leave **more** BTC with a bare path than Waystone while leaving **less** BTC exposed in the fast scenario.
 
 ### 1. Follow the first month of migration
 
@@ -961,9 +1019,9 @@ At month 48, with the other starting assumptions fixed, the same comparison give
 | Coverage varied | Monthly equality, HX versus W | Whole percentages within the 50,000 BTC band |
 |---|---:|---:|
 | Permanent holdouts alone, ordinary coverage 90% | 40.99% | 26–56% |
-| Simple control, ordinary and permanent together | 77.32% | 74–81% |
+| Page control, ordinary and permanent together | 77.32% | 74–81% |
 
-For the Simple control, the continuous tie interval is approximately 73.35%–81.28%. At exactly 73%, W leads by 54,462 BTC, just outside the band. Above each equality point HX has the smaller fast score. Below it W does. A lower score can still fall within the practical tie band. At 50% on the Simple control W leads by about 345,000 BTC. A backup means a usable, available spending path including the necessary keys, hardware and procedures. The model takes effective coverage as an input.
+For the page’s control, the continuous tie interval is approximately 73.35%–81.28%. At exactly 73%, W leads by 54,462 BTC, just outside the band. Above each equality point HX has the smaller fast score. Below it W does. A lower score can still fall within the practical tie band. At 50% on the page’s control W leads by about 345,000 BTC. A backup means a usable, available spending path including the necessary keys, hardware and procedures. The model takes effective coverage as an input.
 
 ## Monthly calculation
 
@@ -1068,13 +1126,13 @@ These are hypothetical trajectories even beyond the selected event date. The cod
 
 Here is a limit that is really reached. In `#s323-target-75-act-3-rP-0-rK-2-interim-100-half-1-block-100-bL-100-bM-100-bS-100-hold-0-later-0`, stronger wallets have the first two months to themselves and 75% of BTC takes them. Bare wallets then arrive, everyone still waiting uses those, and nobody upgrades. The share with no bare path is 75% from month 5 onwards. The separate *willing BTC* measure excludes the common stayers for all options and also excludes permanent holdouts for Waystone. Its target therefore covers less BTC for Waystone at the starting settings. If less than one satoshi is willing, the share is undefined. The page then shows N/A, and JSON gives a null month with the reason `no_willing_btc`.
 
-- **Time resolution.** The Advanced analysis reruns eight comparisons at 16 steps per month: both Hashstone and both DoubleStone options against Waystone, in each kind of break. It warns when a result category changes and names the option. One warning covers both DoubleStone and Hashstone only if their balances agree and both fall in the same category at both step sizes. Neither step size is the true answer. A change means that the result is sensitive to the method. The check covers the chosen dates, not every alternative start. In `#s323-T-24-block-3-rot-30-order-shared`, moving HX in the slow case produces several estimated crossings. Only months 21–24 qualify at 1, 16, 64 and 256 steps. Give priority to whole months.
-- **Sensitivity ranges.** The chart varies one setting at a time over up to five distinct points per hand-chosen range. The headline range excludes the event month. Range widths influence the ranking. The bars have no statistical confidence interpretation.
+- **Time resolution.** The archived technical interface reruns eight comparisons at 16 steps per month: both Hashstone and both DoubleStone options against Waystone, in each kind of break. It warns when a result category changes and names the option. One warning covers both DoubleStone and Hashstone only if their balances agree and both fall in the same category at both step sizes. Neither step size is the true answer. A change means that the result is sensitive to the method. The check covers the chosen dates, not every alternative start. In `#s323-T-24-block-3-rot-30-order-shared`, moving HX in the slow case produces several estimated crossings. Only months 21–24 qualify at 1, 16, 64 and 256 steps. Give priority to whole months.
+- **Sensitivity ranges.** The technical interface’s chart varies one setting at a time over up to five distinct points per hand-chosen range. The headline range excludes the event month. Range widths influence the ranking. The bars have no statistical confidence interpretation.
 - **Different thresholds.** `holdoutBackups()` varies permanent-holdout backup coverage. `reachNeeded()` varies effective take-up of wallet defaults among flexible users. The starting fast comparison reaches equality at about 41% for the former and 32% for the latter. They refer to different populations. The page applies `reachNeeded()` to Hashstone. Called with `'D'`, it answers the same question for DoubleStone with strict defaults.
 
-**Simple also compares the five-way result** at one and 16 steps per month. If only a comparison without strict defaults is sensitive, its warning is scoped to that comparison. For example, `#s323-hold-31` keeps the same strict leaders. At `#s323-vis-20` the overall result is sensitive. The copied summary and, where applicable, the additional JSON field `five_option_time_step` identify the scope. The compact share text flags an unsettled overall result only.
+**This page compares the five-way result** at one and 16 steps per month. If only a comparison without strict defaults is sensitive, its warning is scoped to that comparison. For example, `#s323-hold-31` keeps the same strict leaders. At `#s323-vis-20` the overall result is sensitive. The copied summary and, where applicable, the additional JSON field `five_option_time_step` identify the scope. The compact share text flags an unsettled overall result only.
 
-**The warning is a diagnostic.** Set Simple refusal to 10% and backup coverage to 47%, starting from Reset. The monthly gap favouring W over HX is 54,801 BTC. At 16 steps it is 50,105 BTC. Both sit just outside the tie band. At 256 steps the gap is 49,806 BTC, inside that band. Do not infer convergence from the absence of a warning.
+**The warning is a diagnostic.** Set refusal on the page to 10% and backup coverage to 47%, starting from Reset. The monthly gap favouring W over HX is 54,801 BTC. At 16 steps it is 50,105 BTC. Both sit just outside the tie band. At 256 steps the gap is 49,806 BTC, inside that band. Do not infer convergence from the absence of a warning.
 
 ### Refusal sensitivity
 
@@ -1207,7 +1265,7 @@ for (const [option, takeUp] of [['H', 0], ['HX', 0.585]]) {
 
 ### Source map
 
-The root `index.html` is the standalone release. The build writes the same bytes to `app/index.html`. The current guide is embedded in the Method view and available to save. The reference page in `simulator/` retains the historical guide.
+The root `index.html` is the standalone release. The build writes the same bytes to `app/index.html`. The current guide is embedded in Methodology and sources and available under Downloads. The reference page in `simulator/` retains the historical guide.
 
 | Path from the repository root | Contents |
 |---|---|
@@ -1216,7 +1274,7 @@ The root `index.html` is the standalone release. The build writes the same bytes
 | `simulator/checks.js` and `simulator/tests/` | Original in-page checks, regression and Python tests |
 | `simulator/data/inputs.json` | Input provenance, blocks, units, transformations and reuse notes |
 | `simulator/shell.html`, `simulator/ui.js` | Reference page sections, original analysis, CSV and JSON |
-| `app/build.py` and `app/src/` | Single-file assembly, display adaptations, Simple controls, warnings and exports |
+| `app/build.py` and `app/src/` | Single-file assembly, display adaptations, controls, charts, warnings and exports |
 | `tests/quick-check.cjs` and `app/tests/quick.py` | Selected engine results and focused interface regression checks |
 | `baseline/v3.2.5/` | Reference HTML, three scripts and original release manifest for comparison |
 
@@ -1853,23 +1911,24 @@ window.SIMUI={settings:()=>({...S}),flush,rebuild,share,snapshot:()=>({S:{...S},
 // The copied summary adds five-option results. JSON adds two fields only if
 // a five-option or non-strict comparison warning applies. CSV is unchanged.
 const swap=(id,fn)=>{const old=$(id),next=old.cloneNode(true);old.replaceWith(next);next.addEventListener('click',fn)};
-swap('link',async()=>{flush();location.hash=share();if(window.claude){note("Saved. Copy the link from this page's own address bar or its Share menu.");return}try{await navigator.clipboard.writeText(location.href);note('Link copied.')}catch(e){note('Saved in the address bar.')}});
+// The same link as the Share panel's. It is never read from the address bar, which can hold a file path or a private address.
+swap('link',async()=>{flush();location.hash=share();const home=window.SIMHOME,url=home.link();try{await navigator.clipboard.writeText(url);note(url[0]==='#'?'Settings code copied.':'Link copied.')}catch(e){if(url===location.href)note('Saved in the address bar.');else home.showShare()}});
 swap('copy',async()=>{current();const extra=window.SIMHOME?.copyWarnings()||[];try{await navigator.clipboard.writeText([...lines(),...extra.map(t=>'Warning: '+t),'',...setts(),'Settings code: '+code(),...(window.SIMHOME?.summary()||[])].join('\n'));note('Copied.')}catch(e){note('Your browser blocked copying.')}});
 swap('json',()=>{current();let text=json();const extra=window.SIMHOME?.warnings()||[];if(extra.length){const o=JSON.parse(text);o.interface_version=window.SIMHOME.version;o.five_option_time_step=extra;text=JSON.stringify(o,null,1)}save('migration-simulator-v3.2.5-settings.json',text,'application/json')});
 }
 }
 </script>
 <script id="home-ui">
-// Simple mode, the mode selector, and the two sections added to Advanced mode. It holds no model and no settings of its own:
+// The simulator's one page: assumptions, results and the analytical sections. It holds no model and no settings of its own:
 // every figure is sim() and KIND from the reviewed v3.2.5 engine, on the one settings object the reviewed code holds (window.SIMUI).
 (() => {
-const INTERFACE = '4.0-rc.5';
+const INTERFACE = '4.0-rc.7';
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], home = $('home');
 const ORDER = ['W', 'H', 'HX', 'D', 'DX'], KINDS = ['slow', 'fast'];
 const LABEL = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone + strict defaults', D: 'DoubleStone / flag', DX: 'DoubleStone / flag + strict defaults' };
 const SHORT = { W: 'Waystone', H: 'Hashstone', HX: '+ strict defaults', D: 'DoubleStone / flag', DX: '+ strict defaults' };
 const WHO = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone', D: 'DoubleStone', DX: 'DoubleStone' };
-let S = SIMUI.settings(), view = 'home', undo = null, picked = null, drawn = '', lastValues = null, note = null, cleared = null;
+let S = SIMUI.settings(), undo = null, picked = null, drawn = '', lastValues = null, note = null, cleared = null;
 // With no link in the address, anything but the start can only be the last visit's settings, restored by the reviewed code.
 let restored = !location.hash && pack(S) !== pack(START) ? pack(S) : '';
 
@@ -2005,8 +2064,47 @@ function canon(s) {
 }
 const PRESET_KEY = new Map(PRESETS.map(p => [canon({ ...START, ...p[3] }), p[0]]));
 const presetState = (id, s) => ({ ...START, ...PRESETS.find(p => p[0] === id)[3], fee: s.fee, target: s.target });
-const HOME_KEYS = ['T', 'xW', 'xH', 'bL', 'bM', 'bS', 'hold', 'holdFix', 'holdMode', 'accept', 'backup', 'backupPerm'];
-const hiddenChanges = s => Object.keys(START).filter(k => !HOME_KEYS.includes(k) && k !== 'fee' && k !== 'target' && s[k] !== START[k]);
+// Secondary assumptions that have a control under "More assumptions" and differ from the start
+const moreChanges = s => ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'actD'].filter(k => s[k] !== START[k]);
+/* Every non-default setting that no control on the page fully shows, with its actual value. exposure changes balances,
+   reporting only changes what is said about them, idle is stored but not in force. */
+function alsoChanged(s) {
+  const out = { exposure: [], reporting: [], idle: [] }, d = k => s[k] !== START[k], add = (to, k, text) => { if (d(k)) out[to].push(text); };
+  if (!(s.bL === s.bM && s.bM === s.bS)) out.exposure.push(`standalone preference by BTC size: large ${s.bL}%, medium ${s.bM}%, small ${s.bS}%`);
+  if (s.backup !== s.backupPerm) out.exposure.push(`backup coverage: ordinary ${s.backup}%, permanent holdouts ${s.backupPerm}%`);
+  if (!simple(s)) out.exposure.push(`wallet delays: Waystone ${delayWords(s.xW).toLowerCase()}, Hashstone ${delayWords(s.xH).toLowerCase()}`);
+  if (!linked(s)) out.exposure.push(`fixed holdouts: ${s.holdFix}% of all modelled BTC`);
+  add('idle', linked(s) ? 'holdFix' : 'hold', linked(s) ? `fixed refusal share ${s.holdFix}%` : `linked refusal rate ${s.hold}%`);
+  add('exposure', 'defStart', `strict defaults offered ${mo(s.defStart)} later`);
+  add('exposure', 'commit', `backup paths can be added ${s.commit === 0 ? 'with' : `${mo(Math.abs(s.commit))} ${s.commit < 0 ? 'before' : 'after'}`} stronger-key wallets`);
+  add('exposure', 'use', `backups usable ${s.use === 0 ? 'with' : `${mo(Math.abs(s.use))} ${s.use < 0 ? 'before' : 'after'}`} stronger-key wallets`);
+  add('exposure', 'act', `activation in ${month(s.act)}`);
+  add('exposure', 'actW', `Waystone activation ${delayWords(s.actW).toLowerCase()}`);
+  add('exposure', 'actH', `Hashstone activation ${delayWords(s.actH).toLowerCase()}`);
+  add('exposure', 'interim', `${s.interim}% take the first wallet`);
+  add('exposure', 'half', `half of willing BTC moves within ${s.half} months`);
+  add('exposure', 'block', `block space ${s.block}%`);
+  add('exposure', 'order', s.order === 'shared' ? 'shared allocation' : 'largest coins first');
+  add('exposure', 'vb', `${s.vb} vB per first move`);
+  add('exposure', 'stay', `${s.stay}% never move`);
+  add('exposure', 'come', `half of refusers reconsider within ${mo(s.come)}`);
+  add('exposure', 'later', `${s.later}% a year of bare-k1 users upgrade later`);
+  add('exposure', 'single', `${s.single}% of eligible BTC in single-signer wallets`);
+  add('reporting', 'strictUse', `${s.strictUse}% of stronger-key BTC placed on DoubleStone’s strict address`);
+  add('exposure', 'expMode', s.expMode === 'size' ? 'public keys measured by coin size' : s.expMode === 'free' ? 'one chosen public-key rate' : 'census public-key rate');
+  if (s.expMode === 'free') out.exposure.push(`${s.exp}% of keys public`);    // in force even at its stored starting value
+  else add('idle', 'exp', `${s.exp}% of keys public`);
+  add('exposure', 'bareX', `bare-k1 keys public at ${s.bareX} times the old-address rate`);
+  add('exposure', 'rot', `${s.rot}% a year hide a public key`);
+  add('exposure', 'dorm', `${s.dorm}M BTC never moves`);
+  add('exposure', 'minBand', `only coins of ${BANDS[s.minBand][0] / SAT} BTC or more counted at risk`);
+  add('reporting', 'backupPub', `public-key backups ${s.backupPub}%`);
+  add('reporting', 'tie', `practical tie band ${(s.tie * 1000).toLocaleString('en')} BTC`);
+  add('reporting', 'fee', `fee ${s.fee} sat/vB`);
+  add('reporting', 'target', `milestone target ${s.target}%`);
+  return out;
+}
+const alsoText = s => { const a = alsoChanged(s); return [['Also changed', a.exposure], ['Reporting only', a.reporting], ['Stored but not in force', a.idle]].filter(x => x[1].length).map(([h, l]) => `${h}: ${l.join(', ')}.`).join(' '); };
 
 /* ---------- time-step check over all five options ---------- */
 // The reviewed check compares each option with Waystone. This page compares all five, so it also asks whether the lowest set or
@@ -2033,74 +2131,43 @@ function standing() {
   const notes = [], H = people(S);
   if (!H.ok) notes.push(`This isn’t a possible scenario. Only ${+(100 * H.max).toFixed(6)}% of modelled BTC prefers k1-only, below the fixed refusal of ${S.holdFix}%. The figures use the largest holdout group that is possible.`);
   if (relabelled(S)) notes.push('DoubleStone’s figures for these settings can differ from versions 3.2 to 3.2.2. In those, owners persuaded by the label took the first wallet to arrive. Here they act like owners who prefer stronger keys. The Waystone and Hashstone figures are the same in all of them.');
-  if (S.minBand) notes.push('At-risk figures count only the larger coins set in Advanced mode.');
+  if (S.minBand) notes.push(`At-risk figures count only coins of ${BANDS[S.minBand][0] / SAT} BTC or more.`);
   return notes;
 }
 
-/* ---------- reversals: a different result must take over, the same at both step sizes ---------- */
-const VARY = {
-  wallet: { lo: -12, hi: 12, cur: s => walletValue(s) ?? 0 }, accept: { lo: 0, hi: 100, cur: s => s.accept }, bar: { lo: 0, hi: 100, cur: s => s.bM },
-  refuse: { lo: 0, hi: 100, cur: refusing }, backup: { lo: 0, hi: 100, cur: s => s.backup }, backupOrdinary: { lo: 0, hi: 100, cur: s => s.backup },
-  backupPerm: { lo: 0, hi: 100, cur: s => s.backupPerm }, T: { lo: 1, hi: 120, cur: s => s.T }, vis: { lo: 0, hi: 100, cur: s => s.vis }, actD: { lo: -24, hi: 24, cur: s => s.actD }
-};
-function nearest(key, k, now) {
-  const V = VARY[key], cur = Math.round(V.cur(S)), far = Math.max(Math.abs(V.hi - cur), Math.abs(cur - V.lo));
-  for (let n = 1; n <= far; n++) for (const v of [cur - n, cur + n]) {
-    if (v < V.lo || v > V.hi || (key === 'refuse' && v > refuseMax(S) + 1e-9) || (key === 'bar' && v < prefMin(S))) continue;
-    const q = changed(S, key, v); if (!people(q).ok || pack(q) === pack(S) || unusable(q).length) continue;
-    const c = compare(q, k);
-    // no current leader is left among the lowest, even if those overtaking are too close to separate
-    if (!c.set.some(o => now.set.includes(o)) && !sensitive(q, k)) return { v, to: c, q };
-  }
-  return null;
-}
+/* ---------- reversal examples: wording. The search is in analysis.js ---------- */
 const outcomeText = c => c.tie ? `${phrase(c.set)} would be ahead, too close to call between them` : `${phrase(c.set)} would be lowest`;
-const pc = x => `${+x.toFixed(2)}%`;
-// Every setting that the button would change, each with its old and new value
-function differences(a, b) {
-  const out = [], add = (name, x, y) => out.push(`${name} ${x} → ${y}`);
-  if (a.xW !== b.xW) add('Waystone wallet delay', mo(a.xW), mo(b.xW));
-  if (a.xH !== b.xH) add('Hashstone wallet delay', mo(a.xH), mo(b.xH));
-  if (a.bL !== b.bL || a.bM !== b.bM || a.bS !== b.bS) add('standalone-k1 preference', a.bL === a.bM && a.bM === a.bS ? pc(a.bM) : `${a.bL}/${a.bM}/${a.bS}% by coin size`, b.bL === b.bM && b.bM === b.bS ? pc(b.bM) : `${b.bL}/${b.bM}/${b.bS}%`);
-  if (Math.abs(refusing(a) - refusing(b)) > 1e-9) add('Waystone refusal', pc(refusing(a)), pc(refusing(b)) + (linked(b) ? ' (linked)' : ''));
-  if (a.backup !== b.backup) add('ordinary backup coverage', pc(a.backup), pc(b.backup));
-  if (a.backupPerm !== b.backupPerm) add('permanent holdouts’ backup coverage', pc(a.backupPerm), pc(b.backupPerm));
-  if (a.accept !== b.accept) add('strict-default acceptance', pc(a.accept), pc(b.accept));
-  if (a.T !== b.T) add('k1 break date', month(a.T), month(b.T));
-  if (a.vis !== b.vis) add('DoubleStone extra uptake', pc(a.vis), pc(b.vis));
-  if (a.actD !== b.actD) add('DoubleStone activation', delayWords(a.actD).toLowerCase(), delayWords(b.actD).toLowerCase());
-  return out;
-}
-function action(q) { const d = differences(S, q); return d.length === 1 ? `Change ${d[0]}` : `Combined change: ${d.join('; ')}`; }
-const example = (key, x, k) => `<div class="s-ex"><p>${outcomeText(x.to)}.</p><button class="s-try" data-xtry="${key}:${x.v}" data-xk="${k}">${action(x.q)}</button></div>`;
 const undoHTML = '<div class="s-ex"><p>Change applied.</p><button class="s-try" data-xundo>Undo</button></div>';
-function reversal(k) {
-  const c = compare(S, k);
-  if (c.tie) return '<p>This is already too close to call, so there is no clear lead to reverse.</p>';
-  if (c.all) return '<p>All five are equal, so there is no lead to reverse.</p>';
-  const w = nearest('wallet', k, c), tryAccept = c.set.some(strict), a = tryAccept ? nearest('accept', k, c) : null;
-  return [w ? example('wallet', w, k) : '', a ? example('accept', a, k) : ''].join('')
-    || `<p>No change to wallet timing (up to 12 months either way)${tryAccept ? ' or strict-default acceptance' : ''} alone gives a different result that holds at both time-step sizes. Other assumptions are checked in Advanced mode.</p>`;
-}
 
 /* ---------- controls ---------- */
+// When standalone-k1 wallets come first: whether the outputs made before stronger-key wallets arrive can carry a backup
+function earlyText(s) {
+  const d = dates(s, 'H'); if (d.bare >= d.strong) return '';
+  return d.commit > d.bare ? `Standalone-k1 wallets arrive first (${month(d.bare)}). Early outputs can’t yet include a backup; backup paths can be added from ${month(d.commit)}.`
+    : `Standalone-k1 wallets arrive first (${month(d.bare)}). Early outputs can already include a backup.`;
+}
 const CTL = {
   T: ['When k1 breaks', 1, 120, 0], wallet: ['Wallet readiness', -12, 12, 0],
   bar: ['Standalone k1 preference', 0, 100, 1], refuse: ['Initial Waystone refusal', 0, 100, 1],
   accept: ['Strict default acceptance', 0, 100, 1], backup: ['Usable backup coverage', 0, 100, 1],
   vis: ['DoubleStone: extra uptake from visibility', 0, 100, 1], actD: ['DoubleStone: activation delay', -24, 24, 0],
+  rP: ['Stronger-key wallets ready after activation', 0, 30, 0], rK: ['Standalone-k1 wallets ready after activation', 0, 30, 0],
+  paceW: ['Relative migration time under Waystone', -50, 100, 1],
   temp: ['Refusers who later reconsider', 0, 100, 1], covS: ['Wallet coverage: single-signer', 0, 100, 1], covO: ['Wallet coverage: other wallets', 0, 100, 1]
 };
-const MAIN = ['T', 'wallet', 'bar', 'refuse', 'accept', 'backup'], MORE = ['vis', 'actD', 'temp', 'covS', 'covO'];
+const MAIN = ['T', 'wallet', 'bar', 'refuse', 'accept', 'backup'], MORE = ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'actD'];
 function help(k) {
   const V = (pool(S).V / 1e6).toFixed(2);
   return {
     T: 'The assumed event date applies to both cards. Nobody knows if or when k1 will break. Timing matters because owners need time to move.',
-    wallet: `When each design’s wallets are ready, which is separate from when it activates. This adds delay to one side only; DoubleStone follows Hashstone’s wallet timing. ${readyText(S)}.${!simple(S) ? ` Now: ${addedText(S)}.` : ''}`,
+    wallet: `When each design’s wallets are ready, which is separate from when it activates. This adds a design-specific delay to one side only, on top of the underlying wallet availability set under More assumptions; DoubleStone follows Hashstone’s wallet timing. ${readyText(S)}.${!simple(S) ? ` Now: ${addedText(S)}.` : ''}`,
     bar: `Share of willing BTC whose owners would choose k1 alone if offered, before strict defaults. “Willing” means BTC whose owners will ever move.${S.bL === S.bM && S.bM === S.bS ? '' : ` Now mixed by coin size: ${S.bL}%, ${S.bM}%, ${S.bS}%. Moving this sets all three.`}`,
     refuse: `Share of the full ${V}M modelled BTC whose owners at first decline every Waystone-compatible policy. ${linked(S) ? `The rule in force is linked: refusal is ${+S.hold.toFixed(2)}% of the BTC preferring k1, so it moves with preference. It can’t exceed preference (now ${+prefShare(S).toFixed(2)}%).` : `The rule in force is a fixed share: it stays put when preference changes. It can’t exceed preference (now ${+prefShare(S).toFixed(2)}%) or the model’s limit of 60%.`} ${S.temp}% reconsider over time, half of them within ${S.come} months. The rest refuse permanently.`,
-    accept: `Eligible BTC is what wallets offer a strict default and whose owners can be persuaded (holdouts can’t). This is the share of it keeping the default. Wallet coverage is separate, now ${+(100 * coverage(S)).toFixed(1)}%, so ${+(100 * winOver(S)).toFixed(1)}% of persuadable BTC switches.${defaultsWait(S) ? ` By the chosen date, strict defaults are not yet offered (${defaultsWait(S).who}, from ${defaultsWait(S).from}). The rate applies only once they are.` : ''}`,
+    accept: `Strict wallet defaults require k1 + P-521, with standalone k1 available by explicit opt-in. Eligible BTC is what wallets offer a strict default and whose owners can be persuaded (holdouts can’t). This is the share of it keeping the default. Wallet coverage is separate, now ${+(100 * coverage(S)).toFixed(1)}%, so ${+(100 * winOver(S)).toFixed(1)}% of persuadable BTC switches.${defaultsWait(S) ? ` By the chosen date, strict defaults are not yet offered (${defaultsWait(S).who}, from ${defaultsWait(S).from}). The rate applies only once they are.` : ''}`,
     backup: `Share of k1-only BTC with a second, stronger way to spend that the owner can really use: the key stays hidden until then, and the owner has what’s needed to use it. It helps in a fast break, not a slow one. ${S.backup === S.backupPerm ? 'It applies to ordinary holders and permanent holdouts alike.' : `They differ now: ${S.backup}% for ordinary holders, ${S.backupPerm}% for permanent holdouts. Moving this sets both.`} The 90% start is illustrative and unverified.${backupsWait(S) ? ` By the chosen date, backups cannot yet be used (${backupsWait(S).who}, from ${backupsWait(S).from}). The rate applies only once they can.` : ''}`,
+    rP: 'Months after activation before wallets can create, sign and recover with P-521 or another stronger key, for every option. The main Wallet readiness control adds further delay for one design.',
+    rK: `Months after activation before wallets offer standalone-k1 addresses, for Hashstone and DoubleStone. ${earlyText(S) || 'Stronger-key wallets are ready no later than these.'}`,
+    paceW: 'How long willing owners take to migrate under Waystone, compared with the other options. Positive values mean longer migration times. Negative values mean shorter ones: −6% is 6% less time. Type any value from −50% to 100%.',
     vis: 'Share of eligible remaining BTC persuaded by the public label to choose stronger keys. An assumption; nobody has measured it.',
     actD: 'DoubleStone’s planned activation compared with Hashstone’s. Dates can’t fall before today.',
     temp: 'The share of initial refusers who eventually accept Waystone’s key types. The rest refuse permanently.',
@@ -2116,10 +2183,12 @@ function ctl(k) {
   const box = pct ? `<input type="number" id="s-n-${k}" data-xs="${k}" min="${lo}" max="${hi}" step="any" aria-label="${label}, percent"><span aria-hidden="true">%</span>`
     : `<select id="s-n-${k}" data-xs="${k}" aria-label="${label}, value"></select>`;
   return `<div class="s-ctl" id="s-c-${k}"><div class="s-top"><span class="s-lab"><label for="s-r-${k}">${label}</label>${infoButton(k, label)}</span><span class="s-val">${box}</span></div>
-  <input type="range" id="s-r-${k}" data-xs="${k}" min="${lo}" max="${hi}" step="1" ${MAIN.includes(k) ? `aria-describedby="s-s-${k}"` : ''}>${MAIN.includes(k) ? `<div class="s-line"><p class="s-hint s-status" id="s-s-${k}"></p>${k === 'wallet' ? '<button class="s-link" id="s-simple" hidden>Use simple timing</button>' : k === 'refuse' ? '<button class="s-link" id="s-separate" hidden>Set separately</button>' : ''}</div>` : ''}</div>`;
+  <input type="range" id="s-r-${k}" data-xs="${k}" min="${lo}" max="${hi}" step="1" ${MAIN.includes(k) ? `aria-describedby="s-s-${k}"` : ''}>${MAIN.includes(k) ? `<div class="s-line"><p class="s-hint s-status" id="s-s-${k}"></p>${k === 'wallet' ? '<button class="s-link" id="s-simple" hidden>Use simple timing</button>' : k === 'refuse' ? '<button class="s-link" id="s-separate" hidden>Set separately</button>' : ''}</div>` : k === 'rK' ? '<p class="s-hint" id="s-s-rK"></p>' : ''}</div>`;
 }
 $('s-controls').innerHTML = MAIN.map(ctl).join('');
-$('s-adv').innerHTML = `<h3>DoubleStone / flag</h3>${ctl('vis')}${ctl('actD')}<h3>Holdouts and wallet coverage</h3>${ctl('temp')}${ctl('covS')}${ctl('covO')}<button class="s-link" data-x-view="analysis" data-x-target="x-settings">All settings, in Advanced mode</button>`;
+$('s-adv').innerHTML = [['Wallet availability', ['rP', 'rK'], 'Underlying availability. The main Wallet readiness control adds design-specific delay.'], ['Migration behaviour', ['paceW', 'temp']], ['Wallet defaults', ['covS', 'covO']], ['DoubleStone / address flag', ['vis', 'actD']]]
+  .map(([title, keys, hint]) => `<h3>${title}</h3>${hint ? `<p class="s-hint">${hint}</p>` : ''}${keys.map(ctl).join('')}`).join('')
+  + '<p class="s-hint s-advfoot">Any other setting carried by a link is kept and listed above the results.</p>';
 $('s-scenario').innerHTML = PRESETS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('') + '<option value="custom" disabled>Custom settings</option>';
 function options(k, list) { const e = $('s-n-' + k), key = list.join(); if (e.dataset.key !== key) { e.dataset.key = key; e.innerHTML = list.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); } }
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -2127,7 +2196,7 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 // one digit, can make a manually reproduced setting impossible. Only a
 // weighted summary of *different* rates should be rounded.
 const inputPercent = (k, v, mixed) => k === 'bar' && !mixed ? v : +v.toFixed(4);
-const values = () => ({ T: S.T, wallet: `${S.xW}/${S.xH}`, refuse: +refusing(S).toFixed(3), bar: `${S.bL}/${S.bM}/${S.bS}`, accept: S.accept, backup: `${S.backup}/${S.backupPerm}`, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO });
+const values = () => ({ T: S.T, wallet: `${S.xW}/${S.xH}`, refuse: +refusing(S).toFixed(3), bar: `${S.bL}/${S.bM}/${S.bS}`, accept: S.accept, backup: `${S.backup}/${S.backupPerm}`, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW });
 // Which wallets the chosen date is too early for, from the model's own dates for each option
 function availability(s) {
   const first = o => dates(s, o).first, names = { W: 'Waystone', H: 'Hashstone', D: 'DoubleStone' }, late = ['W', 'H', 'D'].filter(o => s.T < first(o));
@@ -2150,8 +2219,9 @@ function controls() {
   const locked = !simple(S), wv = walletValue(S);
   options('wallet', locked ? [['x', 'Custom delays']] : range(-12, 12).map(v => [v, walletWords(v)]));
   options('actD', range(-24, 24).map(v => [v, delayWords(v)]));
+  for (const k of ['rP', 'rK']) options(k, range(0, 30).map(v => [v, `${mo(v)} after`]));
   const pref = prefShare(S), ref = refusing(S), mixedBar = !(S.bL === S.bM && S.bM === S.bS), mixedBackup = S.backup !== S.backupPerm, over = !linked(S) && S.holdFix > pref + 1e-9;
-  const vals = { T: S.T, wallet: locked ? 0 : wv, refuse: ref, bar: mixedBar ? willingPref(S) : S.bM, accept: S.accept, backup: S.backup, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO };
+  const vals = { T: S.T, wallet: locked ? 0 : wv, refuse: ref, bar: mixedBar ? willingPref(S) : S.bM, accept: S.accept, backup: S.backup, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW };
   $('s-r-refuse').max = $('s-n-refuse').max = linked(S) ? 100 : 60;
   for (const k in CTL) {
     const r = $('s-r-' + k), n = $('s-n-' + k), v = vals[k];
@@ -2163,7 +2233,7 @@ function controls() {
       $('s-c-bar').classList.toggle('exact-rate', shown.length > 5);
       n.title = mixedBar ? 'Weighted average across coin sizes' : shown + '% of willing BTC';
     }
-    r.setAttribute('aria-valuetext', k === 'T' ? month(v) : k === 'wallet' ? (locked ? 'custom delays' : walletWords(wv)) : k === 'actD' ? delayWords(v) : inputPercent(k, v, mixedBar) + '%');
+    r.setAttribute('aria-valuetext', k === 'T' ? month(v) : k === 'wallet' ? (locked ? 'custom delays' : walletWords(wv)) : k === 'actD' ? delayWords(v) : k === 'rP' || k === 'rK' ? `${mo(v)} after activation` : inputPercent(k, v, mixedBar) + '%');
   }
   if (mixedBackup) { $('s-n-backup').value = ''; $('s-n-backup').placeholder = 'Mixed'; }
   $('s-r-wallet').disabled = $('s-n-wallet').disabled = locked; $('s-simple').hidden = !locked;
@@ -2184,6 +2254,7 @@ function controls() {
   if (bw) status.backup = bw.all ? `Not usable until ${bw.from}. Assumed: ${rates}.` : `Not usable yet: ${bw.who}. Assumed: ${rates}.`;
   if (note && note.at !== pack(S)) note = null;
   if (note) status[note.k] = note.text;
+  $('s-s-rK').textContent = earlyText(S).replace(/^Standalone-k1 wallets arrive first \([^)]*\)\. /, '').replace(/; backup paths.*$/, '.');
   for (const k of MAIN) { const e = $('s-s-' + k); e.textContent = status[k]; e.classList.toggle('s-noted', note?.k === k); }
   const now = values();
   if (lastValues) for (const k in now) if (now[k] !== lastValues.v[k] && lastValues.flash) { const e = $('s-c-' + k); e.classList.remove('s-flash'); void e.offsetWidth; e.classList.add('s-flash'); }
@@ -2192,7 +2263,7 @@ function controls() {
   const id = PRESET_KEY.get(canon(S));
   if (id) picked = id;
   $('s-scenario').value = id || 'custom';
-  const hidden = hiddenChanges(S), based = !id && !!picked;
+  const hidden = moreChanges(S), based = !id && !!picked;
   if (restored && (restored !== pack(S) || id)) restored = '';
   $('s-desc').hidden = based;
   $('s-desc').textContent = restored ? 'Restored your last custom settings.' : id ? PRESETS.find(p => p[0] === id)[2] : 'Your own combination of assumptions.';
@@ -2200,9 +2271,10 @@ function controls() {
   if (based) $('s-basedon').textContent = `Based on ${PRESETS.find(p => p[0] === picked)[1]}.`;
   $('s-hidden').hidden = !hidden.length;
   $('s-hidden').textContent = `${hidden.length} changed`;
-  $('s-more').title = hidden.length ? `Advanced assumptions are active (${hidden.length} ${hidden.length === 1 ? 'differs' : 'differ'} from the start).` : '';
-  $('s-showing').textContent = restored ? 'Restored your last custom settings' : `Showing: ${id ? PRESETS.find(p => p[0] === id)[1] : 'Custom settings'}${hidden.length && !id ? ' (advanced too)' : ''}`;
+  $('s-more').title = hidden.length ? `${hidden.length} more ${hidden.length === 1 ? 'assumption differs' : 'assumptions differ'} from the start.` : '';
+  $('s-showing').textContent = restored ? 'Restored your last custom settings' : `Showing: ${id ? PRESETS.find(p => p[0] === id)[1] : 'Custom settings'}${hidden.length && !id ? ` (${hidden.length} under More assumptions)` : ''}`;
   $('s-avail').textContent = avail ? avail.text : '';
+  const also = alsoText(S); $('s-also').textContent = also; $('s-also').hidden = !also;
   $('s-reset').disabled = SIMUI.share() === START_CODE;
 }
 
@@ -2291,7 +2363,6 @@ function render() {
       li.querySelector('.s-v').textContent = fmt(c.v[o]); li.dataset.v = c.v[o];
       li.querySelector('.s-fill').style.width = (100 * c.v[o] / scale) + '%';
     }
-    $('s-rev-' + k).innerHTML = '';
   });
   $('s-sums').innerHTML = sums.join('');
   const pinHead = (c, i) => { const k = KINDS[i], cond = condition(c);
@@ -2299,8 +2370,7 @@ function render() {
   $('s-pin').innerHTML = `<table><thead><tr><th scope="col">${month(S.T)}<b>BTC at risk</b></th>${cs.map(pinHead).join('')}</tr></thead><tbody>${ORDER.map(o => `<tr><th scope="row">${strict(o) ? '&nbsp;&nbsp;' + SHORT[o] : SHORT[o]}</th>${cs.map((c, i) => `<td data-xstate="${KINDS[i]}" class="${c.set.includes(o) && !c.all ? (c.tie ? 'close' : 'lead') : ''}"><b>${fmt(c.v[o])}</b></td>`).join('')}</tr>`).join('')}</tbody></table>`;
   $('s-explain').textContent = explain(cs);
   const page = standing(); $('s-warn').hidden = !page.length; $('s-warn').textContent = page.join(' ');
-  $('s-breakdown').innerHTML = `<div class="s-scroll"><table><thead><tr><th>Fast break</th><th>Not migrated</th><th>Migrated, still exposed</th><th>Total</th></tr></thead><tbody>${ORDER.map(o => { const r = result(S, o); return `<tr><td>${LABEL[o]}</td>${S.minBand === 0 ? `<td>${fmt(r.legB)}</td><td>${fmt(Math.max(0, r.bareB - r.safeB))}</td>` : '<td>–</td><td>–</td>'}<td>${fmt(cs[1].v[o])}</td></tr>`; }).join('')}</tbody></table></div>`;
-  controls(); mark(); refreshHelp();
+  controls(); staleSections(); mark(); refreshHelp();
   const said = xs.map((x, i) => `${HEAD[KINDS[i]][0]}: ${x.eyebrow}, ${x.title}${x.cond ? ', ' + x.cond : ''}, ${x.at}. ${x.margin}`).join(' ');
   clearTimeout(timer); timer = setTimeout(() => later(said), 160);
 }
@@ -2308,19 +2378,11 @@ function render() {
 function later(said) {
   clearTimeout(timer);
   const r = check(); mark(); refreshShare(); refreshHelp();
-  showReversals();
-  advancedWarnings(r.shown);
+  sections();
   $('s-live').textContent = [announce, said, ...KINDS.map(k => r[k])].filter(Boolean).join(' ');   // a reset is announced first
   announce = '';
   document.documentElement.dataset.x = 'done';
 }
-function showReversals() {
-  if (!$('s-revs').open) return;
-  for (const k of KINDS) $('s-rev-' + k).innerHTML = (undo && undo.k === k ? undoHTML : '') + reversal(k);
-}
-$('s-revs').addEventListener('toggle', showReversals);
-const advancedWarnings = texts => { $('x-warn').hidden = !texts.length; $('x-warn').innerHTML = texts.map(t => `<p>${t}</p>`).join(''); };
-
 /* ---------- changes ---------- */
 // Every change reads the shared settings first, so nothing changed elsewhere (a fee, say) is ever written back over.
 function apply(fn, keepUndo, flash) { if (!keepUndo) undo = null; if (flash && lastValues) lastValues.flash = true; SIMUI.set(fn(SIMUI.settings())); drawn = ''; render(); }
@@ -2337,7 +2399,7 @@ function input(k, v) {
   if (why) { note = { k, text: why, at: pack(S) }; drawn = ''; render(); }
   return why;
 }
-function more(open) { $('s-adv').hidden = !open; $('s-more').setAttribute('aria-expanded', open); $('s-sign').textContent = open ? '−' : '+'; }
+function more(open) { $('s-adv').hidden = !open; setTimeout(stick); $('s-more').setAttribute('aria-expanded', open); $('s-sign').textContent = open ? '−' : '+'; }
 function fresh() { restored = ''; undo = null; note = null; drawn = ''; lastValues = null; }
 
 /* Reset everything, with a short chance to take it back. The button and Undo sit in places that never move. */
@@ -2419,56 +2481,210 @@ addEventListener('resize', place);
 const phone = matchMedia('(max-width:860px)'), sheet = $('s-sheet'), panel = $('s-panel');
 function openSheet() { closeHelp(); $('s-sheetbody').append(panel); sheet.showModal(); document.documentElement.classList.add('s-locked'); $('s-done').focus(); }
 function closeSheet() { if (sheet.open) sheet.close(); }
-sheet.addEventListener('close', () => { closeHelp(); $('s-slot').append(panel); document.documentElement.classList.remove('s-locked'); if (phone.matches && view === 'home') $('s-adjust').focus({ preventScroll: true }); });
+sheet.addEventListener('close', () => { closeHelp(); $('s-slot').append(panel); document.documentElement.classList.remove('s-locked'); if (phone.matches) $('s-adjust').focus({ preventScroll: true }); });
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 phone.addEventListener('change', closeSheet);
 
-/* ---------- views ---------- */
-function show(v, target) {
-  closeHelp(); closeSheet(); view = v; document.body.dataset.mode = v;
-  all('[data-view]').forEach(e => e.hidden = e.dataset.view !== v);
-  all('.x-modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.xView === v));
-  if (v !== 'home') SIMUI.rebuild();
-  if (v === 'analysis') extras();
-  else if ($('x-examples').dataset.state === 'working') { clearTimeout(extraTimer); extraSeen = ''; }   // drop a half-done sweep
-  if (target === 'x-licences') $(target).open = true;
-  requestAnimationFrame(() => {
-    if (v === 'home') { scrollTo(0, 0); return; }
-    const t = target ? $(target) : document.querySelector(`[data-view=${v}] h1`);
-    target ? t.scrollIntoView() : scrollTo(0, 0); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
-  });
+/* ---------- the analytical sections. app/build.py places this inside home.js. Nothing here runs while a section is closed ---------- */
+// Every figure is the reviewed engine's, from sim() records.
+const HORIZON = 120;
+const NAME = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone, strict defaults', D: 'DoubleStone', DX: 'DoubleStone, strict defaults' };
+const whole = x => Math.round(x).toLocaleString('en');
+const signed = x => Math.abs(x) < CENT ? '0' : `${x > 0 ? '+' : '−'}${Math.round(Math.abs(x)) ? whole(Math.abs(x)) : '<1'}`;
+
+/* ----- reversal examples ----- */
+const exact = x => `${tidy(x)}%`, ofPool = x => `${+x.toFixed(2)}%`;
+const readyWords = v => v === 0 ? 'same time' : `${v > 0 ? 'Waystone' : 'Hashstone & DoubleStone'} ${mo(Math.abs(v))} later`;
+const paceWords = v => v === 0 ? 'same as the others' : `${tidy(Math.abs(v))}% ${v > 0 ? 'longer' : 'shorter'}`;
+// One entry per control: the input it sets, its current value, its limits, and the words for a change to v
+function reversalControls(s) {
+  const linkedRule = linked(s), plain = (id, key, label, lo, hi, text) => ({ id, key, cur: s[key], lo, hi, text: v => `${label}: ${text(s[key], v)}` });
+  return [
+    simple(s) && plain('wallet', 'wallet', 'Wallet readiness', -12, 12, () => ''),
+    plain('rP', 'rP', 'Stronger-key wallets ready', 0, 30, (a, b) => `${a} → ${b} months after activation`),
+    plain('rK', 'rK', 'Standalone-k1 wallets ready', 0, 30, (a, b) => `${a} → ${b} months after activation`),
+    plain('paceW', 'paceW', 'Migration time under Waystone', -50, 100, (a, b) => `${paceWords(a)} → ${paceWords(b)}`),
+    { id: 'refuse', key: linkedRule ? 'hold' : 'holdFix', cur: linkedRule ? s.hold : s.holdFix, lo: 0, hi: linkedRule ? 100 : Math.min(60, prefShare(s)),
+      text: v => linkedRule ? `Initial Waystone refusal: ${ofPool(refusing(s))} → ${ofPool(refusing({ ...s, hold: v }))} of modelled BTC (${exact(s.hold)} → ${exact(v)} of those preferring standalone k1)`
+        : `Initial Waystone refusal: ${exact(s.holdFix)} → ${exact(v)} of modelled BTC (fixed share)` },
+    plain('accept', 'accept', 'Strict default acceptance', 0, 100, (a, b) => `${exact(a)} → ${exact(b)}`),
+    s.backup === s.backupPerm && plain('backup', 'backup', 'Usable backup coverage', 0, 100, (a, b) => `${exact(a)} → ${exact(b)}`)
+  ].filter(Boolean).map(c => c.id === 'wallet' ? { ...c, cur: walletValue(s), text: v => `Wallet readiness: ${readyWords(walletValue(s))} → ${readyWords(v)}` } : c);
+}
+const resultAt = (s, k, step) => compare(s, k, ORDER, step);
+// Why there is nothing to reverse, or '' if the current lead is clear and the same at both step sizes
+function noLead(s, k) {
+  const c = resultAt(s, k, 1);
+  if (c.all) return 'All five options are equal here, so there is no lead to reverse.';
+  if (sig(c) !== sig(resultAt(s, k, 16))) return 'The current result differs between monthly and 16-step calculation, so no clear reversal is shown.';
+  return c.tie ? 'This is already too close to call, so no clear reversal is shown.' : '';
+}
+// The nearest qualifying change in each direction of each control, for both breaks at once. A generator, so it can pause.
+function* search(s) {
+  const found = { slow: [], fast: [] }, why = {}, now = {};
+  for (const k of KINDS) { why[k] = noLead(s, k); now[k] = resultAt(s, k, 1); yield; }
+  for (const c of reversalControls(s)) for (const dir of [-1, 1]) {
+    let open = KINDS.filter(k => !why[k]);
+    for (let n = 1; open.length; n++) {
+      const v = tidy(c.cur + dir * n); if (v < c.lo - 1e-9 || v > c.hi + 1e-9) break;
+      const q = changed(s, c.key, v);
+      if (!people(q).ok || pack(q) === pack(s) || unusable(q).length) continue;
+      for (const k of open) {
+        const to = resultAt(q, k, 1); yield;
+        if (to.set.some(o => now[k].set.includes(o)) || sig(to) !== sig(resultAt(q, k, 16))) continue;   // 16 steps only for candidates
+        found[k].push({ id: c.id, key: c.key, v, to, text: c.text(v) }); open = open.filter(x => x !== k); yield;
+      }
+    }
+  }
+  return { found, why };
+}
+const omitted = s => [simple(s) ? '' : 'Wallet readiness isn’t tested: these settings have custom wallet delays.',
+  s.backup === s.backupPerm ? '' : 'Usable backup coverage isn’t tested: ordinary and permanent coverage differ.'].filter(Boolean).join(' ');
+function reversalHTML(k, out) {
+  if (out.why[k]) return `<p>${out.why[k]}</p>`;
+  if (!out.found[k].length) return '<p>None of the tested one-at-a-time changes gives a different result at both time steps. Other changes may still reverse it.</p>';
+  const groups = new Map();
+  for (const x of out.found[k]) { const t = outcomeText(x.to); groups.set(t, [...(groups.get(t) || []), x]); }
+  return [...groups].map(([t, list]) => `<div class="s-ex"><p>${t}:</p>${list.map(x => `<button class="s-try" data-xtry="${x.key}:${x.v}" data-xk="${k}" data-c="${x.id}" data-set="${x.to.set}">${x.text}</button>`).join('')}</div>`).join('');
+}
+let job = 0, jobTimer = 0, lastFound = null;
+const cancelSearch = () => { job++; clearTimeout(jobTimer); };
+function drawReversals(done) {
+  cancelSearch();
+  const mine = job, s = SIMUI.settings(), key = pack(s), steps = search(s);
+  for (const k of KINDS) $('s-rev-' + k).innerHTML = (undo && undo.k === k ? undoHTML : '') + '<div class="s-found"><p>Looking for changes…</p></div>';
+  $('s-rev-omit').textContent = omitted(s);
+  const run = () => {
+    if (mine !== job || pack(SIMUI.settings()) !== key) return;                  // outdated: never shown
+    const until = performance.now() + 20; let r;
+    do r = steps.next(); while (!r.done && performance.now() < until);
+    if (!r.done) return void (jobTimer = setTimeout(run));
+    lastFound = r.value;
+    for (const k of KINDS) $('s-rev-' + k).querySelector('.s-found').innerHTML = reversalHTML(k, r.value);
+    done();
+  };
+  jobTimer = setTimeout(run);
 }
 
-/* ---------- the two sections this interface adds to Advanced mode ---------- */
-const EXAMPLE = { wallet: 'Wallet delay', bar: 'k1-only preference', refuse: 'Refusal of Waystone', hold: 'Refusal of Waystone', accept: 'Acceptance of strict defaults', backup: 'Usable backups', backupOrdinary: 'Usable backups, ordinary holders', backupPerm: 'Usable backups, permanent holdouts', T: 'Break date', vis: 'DoubleStone visibility', actD: 'DoubleStone activation' };
-let extraTimer = 0, extraSeen = '';
-function extras() {
-  S = SIMUI.settings();
-  const now = pack(S) + (undo ? undo.k : ''); if (now === extraSeen) return; extraSeen = now; clearTimeout(extraTimer);
-  doubleStone();
-  const box = $('x-examples'); box.dataset.state = 'working';
-  const cs = KINDS.map(k => Object.assign(compare(S, k), { kind: k }));
-  box.innerHTML = cs.map(c => `<div><h3>${c.kind === 'slow' ? 'Slow' : 'Fast'} break</h3><p class="soft sm">Now: ${say(c)}.</p>${undo && undo.k === c.kind ? undoHTML : ''}<ul id="x-ex-${c.kind}">${c.tie ? '<li class="soft">The result is too close to call, so there is no single lead to reverse.</li>' : ''}</ul></div>`).join('');
-  // where the two backup rates differ each is tried on its own, so no example moves them together unannounced
-  const keys = ['wallet', 'accept', 'T', 'vis', 'actD', 'refuse', 'bar', ...(S.backup === S.backupPerm ? ['backup'] : ['backupOrdinary', 'backupPerm'])];
-  const jobs = cs.flatMap(c => c.tie || c.all ? [] : keys.map(key => [c, key]));
-  const next = () => {                                               // one assumption per turn, so the page stays responsive
-    const job = jobs.shift();
-    if (!job) { for (const c of cs) { const u = $('x-ex-' + c.kind); if (!u.children.length) u.innerHTML = '<li class="soft">No single change to these assumptions reverses it.</li>'; } box.dataset.state = 'done'; return; }
-    const [c, key] = job, x = nearest(key, c.kind, c);
-    if (x) $('x-ex-' + c.kind).insertAdjacentHTML('beforeend', `<li><b>${EXAMPLE[key]}.</b> ${outcomeText(x.to)}. <button class="x-try" data-xtry="${key}:${x.v}" data-xk="${c.kind}">${action(x.q)}</button></li>`);
-    extraTimer = setTimeout(next, 10);
+/* ----- change over time ----- */
+let trajKey = '', traj = null, inspect = null, inspectT = 0, charts = {};
+function trajectories() {
+  const key = pack(S);
+  if (key !== trajKey) { trajKey = key; traj = Object.fromEntries(ORDER.map(o => [o, sim(S, o, HORIZON)])); }   // one run per option per settings
+  return traj;
+}
+// One entry per distinct trajectory, compared over every month. The tolerance only absorbs floating-point noise, never a real gap.
+function distinct(values) {
+  const out = [];
+  for (const o of ORDER) {
+    const g = out.find(g => g.values.every((v, i) => Math.abs(v - values[o][i]) < CENT));
+    g ? g.set.push(o) : out.push({ set: [o], values: values[o] });
+  }
+  return out;
+}
+function setName(set) {
+  if (set.length === 5) return 'All five options';
+  const rest = set.filter(o => o !== 'W'), k = rest.join();
+  const words = { 'H,D': 'Hashstone and DoubleStone', 'HX,DX': 'Hashstone and DoubleStone, with strict defaults', 'H,HX,D,DX': 'Hashstone and DoubleStone, with or without strict defaults', 'H,HX': 'Hashstone, with or without strict defaults', 'D,DX': 'DoubleStone, with or without strict defaults' }[k]
+    ?? and(rest.map(o => NAME[o]));
+  return set.includes('W') ? (rest.length ? `Waystone and ${words}` : 'Waystone') : words;
+}
+const DASH = { W: '', H: '7 4', HX: '', D: '2 3', DX: '10 3 2 3' };
+const sample = o => `<svg class="s-key" viewBox="0 0 28 8" aria-hidden="true"><line x1="0" x2="28" y1="4" y2="4" style="stroke:var(--c${o})" stroke-width="${o === 'W' ? 3.5 : 2.5}" stroke-dasharray="${DASH[o]}"/></svg>`;
+function niceTicks(lo, hi, n) {
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + step / 1e6; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function drawChart(id) {
+  const c = charts[id], box = $(id), w = box.clientWidth; if (!w) return;
+  const h = w < 500 ? 230 : 270, l = 46, r = 8, t = 8, b = 24;
+  const x = m => l + (w - l - r) * m / HORIZON, y = v => t + (h - t - b) * (c.hi - v) / (c.hi - c.lo);
+  const line = (a, b2, cls) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b2[0]}" y2="${b2[1]}" class="${cls}"/>`;
+  const text = (tx, ty, s, anchor = 'start', cls = '') => `<text x="${tx}" y="${ty}" text-anchor="${anchor}" class="${cls}">${s}</text>`;
+  let s = c.band ? `<rect class="s-tiefill" x="${l}" width="${w - l - r}" y="${y(Math.min(c.hi, c.band))}" height="${y(-c.band) - y(Math.min(c.hi, c.band))}" data-band="${c.band}"/>` : '';
+  for (const v of niceTicks(c.lo, c.hi, 5)) s += line([l, y(v)], [w - r, y(v)], 's-grid-line') + text(l - 5, y(v) + 4, c.tick(v), 'end');
+  for (let m = 1; m <= HORIZON; m += 24) s += text(x(m), h - 6, 2026 + Math.floor((11 + m) / 12), m === 1 ? 'start' : 'middle');
+  if (c.signed) s += line([l, y(0)], [w - r, y(0)], 's-zeroline');
+  const sides = !c.signed ? '' : text(l + 6, t + 11, 'More at risk than Waystone', 'start', 's-side') + text(l + 6, h - b - 6, 'Less at risk than Waystone', 'start', 's-side');
+  // the reference line is drawn first and thickest, so a line lying on it stays visible
+  for (const g of c.groups) s += `<path class="s-path" data-set="${g.set}" style="stroke:var(--c${g.set[0]})" stroke-width="${g.set[0] === 'W' ? 3.5 : 2.25}" stroke-dasharray="${DASH[g.set[0]]}" d="${g.values.map((v, m) => `${m ? 'L' : 'M'}${x(m).toFixed(1)} ${y(v).toFixed(1)}`).join('')}"/>`;
+  s += sides + line([x(S.T), t], [x(S.T), h - b], 's-selected');
+  if (inspect !== S.T) s += line([x(inspect), t], [x(inspect), h - b], 's-inspected');
+  box.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${c.title}. Values for ${month(inspect)} are listed below.">${s}</svg>`;
+  box.onpointerdown = box.onpointermove = e => {
+    if (e.type === 'pointermove' && e.pointerType !== 'mouse' && !e.buttons) return;
+    const m = Math.round((e.clientX - box.getBoundingClientRect().left - l) / (w - l - r) * HORIZON);
+    look(Math.max(0, Math.min(HORIZON, m)));
   };
-  extraTimer = setTimeout(next, 30);
 }
-function doubleStone() {
-  const c = KINDS.map(k => compare(S, k));
-  $('x-dbl-now').innerHTML = `<thead><tr><th>Option</th><th>Slow break</th><th>Fast break</th></tr></thead><tbody>${ORDER.map(o => `<tr><td>${LABEL[o]}</td>${c.map(x => `<td>${fmt(x.v[o])}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  const acts = [-3, -1, 0, 1, 3];
-  $('x-dbl-grid').innerHTML = `<thead><tr><th>Visibility persuades</th>${acts.map(a => `<th>${a === 0 ? 'Same activation' : mo(Math.abs(a)) + (a > 0 ? ' later' : ' earlier')}</th>`).join('')}</tr></thead><tbody>${[0, 10, 20, 30, 50].map(v => `<tr><td>${v}%</td>${acts.map(a => {
-    const q = { ...S, vis: v, actD: a }, d = result(q, 'HX').slowB + result(q, 'HX').stuckB - result(q, 'DX').slowB - result(q, 'DX').stuckB;
-    return `<td>${Math.abs(d) < CENT ? 'Equal' : Math.abs(d) <= S.tie * 1000 ? `Tie, ${fmt(Math.abs(d))}` : `${d > 0 ? 'DoubleStone' : 'Hashstone'} ${fmt(Math.abs(d))} less`}${pairClass(q, 1) !== pairClass(q, 16) ? ' <span class="roughnote">(rough)</span>' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+function readout(id) {
+  const c = charts[id];
+  $(id + '-read').innerHTML = c.groups.map(g => `<li data-set="${g.set}" data-v="${g.values[inspect]}">${sample(g.set[0])}<span>${setName(g.set)}${c.signed && g.set.includes('W') ? ' (zero line)' : ''}</span><b>${c.value(g.values[inspect])}</b></li>`).join('');
 }
+function look(m) {
+  inspect = m; $('s-inspect').value = m;
+  const when = `${month(m)}${m === S.T ? ', the selected date' : ''}`;
+  $('s-inspect').setAttribute('aria-valuetext', when); $('s-inspect-when').textContent = when;
+  for (const id in charts) { drawChart(id); readout(id); }
+}
+function drawTime() {
+  const R = trajectories(), kind = $('s-time-kind').value, series = f => Object.fromEntries(ORDER.map(o => [o, R[o].map((r, m) => f(r, m, o))]));
+  const diff = series((r, m) => KIND[kind](r) - KIND[kind](R.W[m])), band = S.tie * 1000, all = Object.values(diff).flat();
+  const pad = v => v * 1.3, floor = Math.max(band * 2, 1e4);
+  const share = f => ({ groups: distinct(series(f)).map(g => ({ set: g.set, values: g.values.map(v => 100 * v / R.W[0].allB) })), lo: 0, hi: 100, tick: v => `${v}%`, value: v => `${v.toFixed(1)}%` });
+  charts = {
+    's-chart-diff': { groups: distinct(diff), lo: pad(Math.min(-floor, ...all)), hi: pad(Math.max(floor, ...all)), band, signed: true, title: `Difference from Waystone in BTC at risk, ${kind} break`,
+      tick: v => v === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v) >= 1e6 ? +(Math.abs(v) / 1e6).toFixed(2) + 'M' : +(Math.abs(v) / 1e3).toFixed(1) + 'k'}`, value: v => `${signed(v)} BTC` },
+    's-chart-moved': { ...share(r => r.movB), title: 'Share of modelled BTC moved to new addresses' },
+    's-chart-strong': { ...share(r => r.strongB), title: 'Share of modelled BTC with no standalone-k1 spending path' }
+  };
+  if (inspect === null || inspectT !== S.T) inspect = inspectT = S.T;
+  $('s-band-note').textContent = band ? `Shaded: practical tie band, ±${whole(band)} BTC. The line at 0 is exact equality.` : 'The line at 0 is exact equality. No practical tie band is set.';
+  look(inspect);
+  const rows = ORDER.map(o => [o, result(S, o)]);
+  $('s-exposure').innerHTML = `<table><thead><tr><th>Option</th><th>Public key exposed</th><th>Hidden, no safe spend</th><th>Fast-break total</th></tr></thead><tbody>${rows.map(([o, r]) => `<tr data-o="${o}"><td>${NAME[o]}</td><td>${whole(r.slowB)}</td><td>${whole(r.stuckB)}</td><td>${whole(r.slowB + r.stuckB)}</td></tr>`).join('')}</tbody></table>`;
+  $('s-exposure-note').textContent = `Whole BTC in ${month(S.T)}. Each figure is rounded separately. The public-key column is the slow-break result. Exposure is not theft.${S.minBand ? ` Only coins of ${BANDS[S.minBand][0] / SAT} BTC or more are counted.` : ''}`;
+  $('s-breakdown').innerHTML = `<table><thead><tr><th>Fast break</th><th>Not migrated</th><th>Migrated, still exposed</th><th>Total</th></tr></thead><tbody>${rows.map(([o, r]) => `<tr><td>${NAME[o]}</td>${S.minBand === 0 ? `<td>${fmt(r.legB)}</td><td>${fmt(Math.max(0, r.bareB - r.safeB))}</td>` : '<td>–</td><td>–</td>'}<td>${fmt(r.slowB + r.stuckB)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ----- work is done only for open sections, and only when the settings on screen have changed ----- */
+const SECTIONS = { 's-revs': drawReversals, 's-time': done => { drawTime(); done(); } };
+const sectionKey = id => pack(S) + (id === 's-revs' ? `|${undo ? undo.k : ''}` : `|${$('s-time-kind').value}`);
+// Anything on screen or still being searched for other settings is dropped at once
+function discardReversals() {
+  cancelSearch(); delete $('s-revs').dataset.key; $('s-revs').dataset.state = 'stale';
+  for (const k of KINDS) $('s-rev-' + k).innerHTML = ''; $('s-rev-omit').textContent = '';
+}
+function staleSections() {
+  for (const id in SECTIONS) {
+    const d = $(id); if (d.dataset.key === sectionKey(id)) continue;
+    if (id === 's-revs' && d.dataset.key) discardReversals(); else d.dataset.state = d.dataset.key ? 'stale' : 'unbuilt';
+  }
+}
+function sections() {
+  S = SIMUI.settings();
+  for (const id in SECTIONS) {
+    const d = $(id); if (!d.open) continue;
+    const key = sectionKey(id);
+    if (d.dataset.key === key) continue;
+    d.dataset.key = key; d.dataset.state = 'working';
+    SECTIONS[id](() => d.dataset.state = 'done');
+  }
+}
+for (const id in SECTIONS) $(id).addEventListener('toggle', () => {
+  if (id === 's-revs' && !$(id).open && $(id).dataset.state === 'working') discardReversals(); else sections();
+});
+$('s-time-kind').addEventListener('change', sections);
+
+/* ----- desktop: with More assumptions open, the result cards stay in view if the window is tall enough for them ----- */
+const results = document.querySelector('#home .s-results');
+function stick() { results.closest('.s-grid').classList.toggle('s-stick', !$('s-adv').hidden && results.offsetHeight <= innerHeight - 16); }
+new ResizeObserver(stick).observe(results); addEventListener('resize', stick);
+$('s-inspect').addEventListener('input', e => look(+e.target.value));
+let chartWidth = 0;
+new ResizeObserver(() => { const w = $('s-chart-diff').clientWidth; if (w && w !== chartWidth) { chartWidth = w; for (const id in charts) drawChart(id); } }).observe($('s-time'));
+
 
 /* ---------- sharing. Works even where the address bar or clipboard can't be written ---------- */
 const shareBox = $('x-sharebox'), shareBtn = $('x-share');
@@ -2501,13 +2717,22 @@ function postText(s, link) {
   for (const x of tries) { const t = make(...x); if (fits(t)) return t; }
   return make('Least BTC at risk?', short, '', KINDS.map((k, i) => `${HEAD[k][0]} — ${res[i].startsWith('too close') ? 'too close to call' : res[i]}${rough.has(k) ? ' (rough)' : ''}`));
 }
+// An address other people can use: the configured public one, or a hosted page's own. A file on this computer, or an
+// embedded page, has none: its address is never shown or copied, only the settings code.
+const shareBase = () => publicURL() || (/^https?:$/.test(location.protocol) && !window.claude ? location.href.split('#')[0] : '');
+// The one place a shared link is built
+const shareURL = () => shareBase() + '#' + SIMUI.share();
+const OFFLINE_HELP = 'Share this code with someone who has their own copy of the simulator. They can add it to the end of their simulator’s address and press Enter.';
+const HOSTED_HELP = $('x-private').textContent;
+const codeBlocked = 'Copying was blocked. Select the code above and copy it.';
+const linkBlocked = 'Copying was blocked. Select the link above and copy it.';
 // The link to what is on screen now. Null if the reviewed decoder wouldn't give these settings back.
 function buildLink() {
   SIMUI.flush();
   const s = SIMUI.settings(), lost = unusable(s);
   if (lost.length) return { lost };
   const code = SIMUI.share(), pub = publicURL();
-  return { code, pub, url: (pub || location.href.split('#')[0]) + '#' + code };
+  return { code, pub, url: shareURL() };
 }
 const lostText = lost => `These settings can’t be saved in a link: ${lost.join(', ')} is outside what this version can read.`;
 const composer = link => 'https://x.com/intent/post?text=' + encodeURIComponent(postText(SIMUI.settings(), link));
@@ -2517,6 +2742,10 @@ function refreshShare() {
   if (shareBox.hidden) return;
   const l = buildLink(), url = l.url || '';
   if (url !== shown) { $('x-shared').textContent = ''; shown = url; }
+  const codeOnly = !shareBase();
+  document.querySelector('label[for=x-url]').textContent = codeOnly ? 'Settings code' : 'Link to these settings';
+  $('x-copyurl').textContent = codeOnly ? 'Copy settings code' : 'Copy scenario link';
+  $('x-private').textContent = codeOnly ? OFFLINE_HELP : HOSTED_HELP;
   $('x-url').value = url; $('x-copyurl').disabled = !url;
   if (l.lost) $('x-shared').textContent = lostText(l.lost);
   $('x-private').hidden = !!l.pub;
@@ -2525,8 +2754,9 @@ function refreshShare() {
 async function copyURL() {
   const l = buildLink(); refreshShare();
   if (!l.url) return;
-  try { await navigator.clipboard.writeText(l.url); $('x-shared').textContent = 'Link copied.'; }
-  catch { $('x-url').focus(); $('x-url').select(); $('x-shared').textContent = 'Copying was blocked. Select the link above and copy it.'; }
+  const codeOnly = !shareBase();
+  try { await navigator.clipboard.writeText(l.url); $('x-shared').textContent = codeOnly ? 'Settings code copied.' : 'Link copied.'; }
+  catch { $('x-url').focus(); $('x-url').select(); $('x-shared').textContent = codeOnly ? codeBlocked : linkBlocked; }
 }
 function postX() {
   const l = buildLink(); if (!l.pub || !l.url) return refreshShare();
@@ -2596,7 +2826,7 @@ home.addEventListener('change', e => {
   const v = parseFloat(e.target.value);
   if (Number.isFinite(v)) input(k, CTL[k][3] ? v : Math.round(v)); else { drawn = ''; e.target.blur(); render(); return; }
   if (e.target.type === 'number') {
-    const applied = k === 'refuse' ? refusing(S) : k === 'bar' ? S.bM : Math.max(0, Math.min(100, v));
+    const applied = k === 'refuse' ? refusing(S) : k === 'bar' ? S.bM : Math.max(CTL[k][1], Math.min(CTL[k][2], v));
     e.target.value = inputPercent(k, applied, false);
   }
 });
@@ -2604,10 +2834,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !shareBox.
 document.addEventListener('click', e => {
   if (!shareBox.hidden && !e.target.closest('.x-top') && !e.target.closest('#s-controls, #s-scenario, .s-scen')) share(false);
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.sc !== undefined) { fresh(); picked = null; render(); }                                       // a named scenario, already loaded by the reviewed code
-  else if (d.xView) { show(d.xView, d.xTarget); render(); }
-  else if (b.id === 'reset') { fresh(); picked = 'start'; badLink([]); setTimeout(render); }           // Reset everything, in Advanced mode
-  else if (b.id === 's-reset') resetAll();
+  if (b.id === 's-reset') resetAll();
   else if (b.id === 's-undo') undoReset();
   else if (b.id === 's-popclose') closeHelp(true);
   else if (b.id === 'x-dismiss') badLink([]);
@@ -2626,11 +2853,9 @@ document.addEventListener('click', e => {
   else if (d.xtry) {
     const [key, v] = d.xtry.split(':'), k = d.xk; S = SIMUI.settings(); undo = { S, k };
     apply(s => changed(s, key, +v), true, true); undo.after = pack({ ...SIMUI.settings(), fee: START.fee }); drawn = ''; render(); later('Change applied.');
-    if (view === 'analysis') { extraSeen = ''; extras(); }
-    (view === 'analysis' ? $('x-examples') : $('s-rev-' + k)).querySelector('[data-xundo]')?.focus({ preventScroll: true });
+    $('s-rev-' + k).querySelector('[data-xundo]')?.focus({ preventScroll: true });
   }
-  else if (d.xundo !== undefined && undo) { const back = undo.S, k = undo.k; apply(s => ({ ...back, fee: s.fee }), false, true); later('Change undone.'); if (view === 'analysis') { extraSeen = ''; extras(); } else $('s-rev-' + k).querySelector('button')?.focus({ preventScroll: true }); }
-  else if (d.xJump) $(d.xJump).scrollIntoView();
+  else if (d.xundo !== undefined && undo) { const back = undo.S, k = undo.k; apply(s => ({ ...back, fee: s.fee }), false, true); later('Change undone.'); $('s-rev-' + k).focus({ preventScroll: true }); }
   else if (d.xRead) {
     const doc = $('x-doc'), open = b.getAttribute('aria-expanded') !== 'true';
     all('[data-x-read]').forEach(x => x.setAttribute('aria-expanded', 'false'));
@@ -2652,11 +2877,14 @@ let toastTimer = 0;
 const toast = () => { const t = $('msg').textContent; if (!t) return; $('x-toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('x-toast').textContent = ''; $('msg').textContent = ''; }, 6000); };
 new MutationObserver(toast).observe($('msg'), { childList: true, characterData: true, subtree: true });
 
-window.SIMHOME = { version: INTERFACE, summary, post: link => postText(SIMUI.settings(), link), weight, warnings: () => warnings(SIMUI.settings()), copyWarnings: () => { S = SIMUI.settings(); return check().shown; }, presets: PRESETS.map(p => [p[0], p[1], p[3]]) };
-window.SIMHOOK = () => { render(); if (view === 'analysis') extras(); };                             // the reviewed page redrew
-if (hiddenChanges(S).some(k => ['vis', 'actD'].includes(k))) more(true);
+// The reviewed page's own copy button (never shown here), when the clipboard is refused and the address bar holds something else: show what to copy,
+// selected, in the Share panel
+// Deferred: the refusal can arrive before the click has finished, and a click outside the panel closes it
+const showShare = () => setTimeout(() => { share(true); $('x-shared').textContent = shareBase() ? linkBlocked : codeBlocked; });
+window.SIMHOME = { link: shareURL, showShare, also: alsoText, charts: () => ({ month: inspect, groups: Object.fromEntries(Object.entries(charts).map(([id, c]) => [id, c.groups])) }), version: INTERFACE, summary, post: link => postText(SIMUI.settings(), link), weight, warnings: () => warnings(SIMUI.settings()), copyWarnings: () => { S = SIMUI.settings(); return check().shown; }, presets: PRESETS.map(p => [p[0], p[1], p[3]]) };
+window.SIMHOOK = () => render();                                                  // the reviewed page redrew
 badLink(location.hash.length > 1 ? linkProblems(location.hash) : []);
-document.body.dataset.mode = 'home'; all('.x-modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.xView === 'home'));
+document.body.dataset.mode = 'home';
 render(); toast();
 })();
 </script>

@@ -2,7 +2,7 @@
 
 [Simulator guide](README.md) · [Model and assumptions](MODEL.md) · [Reproduction appendix](#reproduction-appendix)
 
-**Interface 4.0-rc.5 · Engine v3.2.5 · 25 December 2026**
+**Interface 4.0-rc.7 · Engine v3.2.5 · 25 December 2026**
 
 ChatGPT prepared this analysis for the simulator project. Citing a study implies no endorsement by its authors. This work does not constitute independent third-party validation. Behavioural inputs remain hypothetical.
 
@@ -23,7 +23,7 @@ Those conclusions depend on choices the ledger cannot settle. The two policies d
 
 - **Population.** A UTXO is an unspent transaction output. One owner can control many outputs. The raw snapshot contains 161,904,457 outputs. The default simulation excludes balances below 0.001 BTC and assumes 2.02 million BTC never move. That leaves approximately 18.091 million BTC in 38.418 million modelled outputs. The output count is estimated after the dormancy adjustment.
 - **Policies.** W is Waystone, which excludes a standalone secp256k1 (k1) spending path in the new format. H is Hashstone, which permits one. HX uses the same rules as H with strict wallet defaults. D and DX add DoubleStone visibility to H and HX respectively. These are policy scenarios. No wallet commitment is assumed to have been verified.
-- **Scores.** **Public** means BTC spendable by k1 alone with its key already public. **Impaired** means additional BTC with a hidden key and no modelled safe way to spend in the fast-break scenario. The fast score adds the two disjoint amounts with equal weight. Neither amount measures realised losses. Breaks are supplied as scenarios throughout.
+- **Scores.** **Public** means BTC spendable by k1 alone with its key already public. **Impaired** means additional BTC with a hidden key and no modelled safe way to spend in the fast-break scenario. The fast score adds the two disjoint amounts with equal weight. Neither amount measures realised losses. Breaks are supplied as scenarios throughout. Only k1 is assumed to fail, with P-521 and SHRINCS remaining secure; see the [failure assumption](MODEL.md#the-failure-assumption).
 - **Sign.** Unless stated otherwise, Δ means HX minus W at month 48. A positive Δ favours W. A negative Δ favours HX. The simulator calls an absolute gap of 50,000 BTC or less a practical tie. This tolerance is a display setting. It has no statistical interpretation.
 - **Clock.** The default run allows 12 months to activation and six more to wallet readiness, leaving 30 months of migration. The engine normally takes one step per month. Capacity estimates assume 144 blocks per day. A virtual byte (vB) measures block-space use. Reported precision is for reproduction.
 
@@ -82,13 +82,13 @@ To isolate the exposure count `E`, keep the reference supply and the assumed exp
 
 Each column is rounded independently. The three fast gaps span about 962 BTC before rounding. With the starting behaviours, W leads on public exposure and HX leads on the combined score. Plain H trails W on both scores in every row, by about 192,000–194,000 BTC on the combined score. With equal activation dates and visibility persuasion set to zero, D equals H and DX equals HX by construction. The engine’s separate size-dependent exposure option gives Δ fast of −162,048 BTC.
 
-**Refusal denominator.** In linked mode, Advanced measures refusal as a percentage of BTC whose owners prefer standalone k1. Simple shows initial Waystone refusal as a percentage of **all modelled BTC**. With 20% preference and no common non-movers, 25% refusal in Advanced means 5% in Simple. Half of those initially refusing can reconsider with an 18-month half-life. The reference monthly equality is about **16.62% in Advanced** or **3.325% in Simple**. For uniform preference, multiply the Advanced refusal fraction by the willing fraction and then by the preference fraction. The conversion changes with those inputs. These are conditional break-even points. No owner survey is implied.
+**Refusal denominator.** In linked mode, the model measures refusal as a percentage of BTC whose owners prefer standalone k1. The page shows initial Waystone refusal as a percentage of **all modelled BTC**. With 20% preference and no common non-movers, 25% linked refusal means 5% on the page. Half of those initially refusing can reconsider with an 18-month half-life. The reference monthly equality is about **16.62% linked** or **3.325% of all modelled BTC**. For uniform preference, multiply the linked refusal fraction by the willing fraction and then by the preference fraction. The conversion changes with those inputs. These are conditional break-even points. No owner survey is implied.
 
-**A boundary case.** The reference monthly practical tie interval is approximately 14.01–19.24% refusal in Advanced. At exactly 14%, the three monthly gaps in table order are +50,135, +49,730 and +50,575 BTC. Only Project Eleven lands inside the tie band. At 256 steps per month all three are ties, at +47,363, +46,958 and +47,802 BTC. This is why Simple can label 2.8% differently from 2.802%, corresponding to Advanced values of 14% and 14.01%. The latter gives a reference monthly gap of +49,944 BTC. The interface checks monthly results against 16 steps per month. The 256-step values are separate calculations.
+**A boundary case.** The reference monthly practical tie interval is approximately 14.01–19.24% linked refusal. At exactly 14%, the three monthly gaps in table order are +50,135, +49,730 and +50,575 BTC. Only Project Eleven lands inside the tie band. At 256 steps per month all three are ties, at +47,363, +46,958 and +47,802 BTC. This is why the page can label 2.8% differently from 2.802%, corresponding to linked values of 14% and 14.01%. The latter gives a reference monthly gap of +49,944 BTC. The interface checks monthly results against 16 steps per month. The 256-step values are separate calculations.
 
 ### Separate measurement differences from changes over time
 
-| Exposure count substituted | Δ fast BTC | Refusal at equality | Simple backup coverage at equality | Permanent holdouts only | Relative weight at equality |
+| Exposure count substituted | Δ fast BTC | Refusal at equality | Page backup coverage at equality | Permanent holdouts only | Relative weight at equality |
 |---|---:|---:|---:|---:|---:|
 | 8 Nov · 7,164,754 | −38,905 | 22.81% | 86.55% | 76.66% | 0.877 |
 | 21 Dec · 5,617,017 | −160,009 | 16.62% | 77.32% | 40.99% | 0.548 |
@@ -98,7 +98,7 @@ The 8 November figure is from the same census method at block 975,019. The [24 D
 
 Each threshold column varies one assumption, leaving the others at their starting values.
 
-- **Simple backup coverage** changes `backup` and `backupPerm` together. At month 48 this gives equality at **77.32%** for the reference census. **Permanent holdouts only** changes `backupPerm` while ordinary coverage stays at 90%, giving **40.99%**. For the Simple control, the continuous monthly tie range is about 73.35% to 81.28%, or 74% through 81% at whole percentages. Public-key coverage (`backupPub`) stays at 90% in both. Varying it too leaves these exposure scores unchanged because already public keys still count as exposed. Neither threshold establishes that owners can actually restore and use a fallback.
+- **Page backup coverage** changes `backup` and `backupPerm` together. At month 48 this gives equality at **77.32%** for the reference census. **Permanent holdouts only** changes `backupPerm` while ordinary coverage stays at 90%, giving **40.99%**. For the page’s control, the continuous monthly tie range is about 73.35% to 81.28%, or 74% through 81% at whole percentages. Public-key coverage (`backupPub`) stays at 90% in both. Varying it too leaves these exposure scores unchanged because already public keys still count as exposed. Neither threshold establishes that owners can actually restore and use a fallback.
 - **Relative weight** solves `Δ public + w × Δ impaired = 0` outside the engine. With the reference data, `193,760 / 353,770 ≈ 0.548`. Below this value W has the lower weighted score. Above it HX does. The built-in fast score uses `w = 1`. The ledger cannot tell us how to value these consequences.
 
 **Implication.** Label exposure with its block height. Repeat the date sensitivity when the underlying stock moves materially. An owner moving to a fresh address may reduce public exposure while retaining the same standalone signing dependency.

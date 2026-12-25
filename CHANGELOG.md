@@ -1,10 +1,39 @@
 # Change log
 
+## 4.0-rc.7 · 25 December 2026
+
+**Private release candidate** · Engine v3.2.5 · Settings code `s323`
+
+- **What would change the result?** now holds interactive reversal examples for seven assumptions, both directions, for both kinds of break. The sensitivity chart and its selectors are gone from the page; the [technical interface](simulator/index.html) keeps that analysis.
+- On desktop, the result cards stay in view while **More assumptions** is open, if the window is tall enough.
+- Corrected two entries in the changed-settings line: `strictUse` is described as reporting only, and a chosen public-key rate shows its value even at 20%.
+- Dropdowns have a consistent chevron with more space around it.
+- The computational engine, starting assumptions, tie rules and settings codes are unchanged.
+
+## 4.0-rc.6 · 25 December 2026
+
+**Private release candidate** · Engine v3.2.5 · Settings code `s323`
+
+- One interface. The Simple/Advanced switch and the Advanced view are gone from the page. The archived [technical interface](simulator/index.html) keeps those controls, scenarios and analyses with the same engine.
+- **More assumptions** now holds eight controls, adding wallet availability and Waystone migration time.
+- Non-default settings without a control are listed above the results.
+- Four sections below the results: sensitivity and reversal examples, change over time, methodology and sources, downloads. They compute only while open.
+- New charts: difference from Waystone with the tie band, BTC moved, and BTC no longer relying on standalone k1.
+- The computational engine, starting assumptions, numerical steps, tie rules and settings codes are unchanged. Links and exports work as before.
+
 ## 4.0-rc.5 · 25 December 2026
 
 **Private GitHub candidate** · Engine v3.2.5 · Settings code `s323`
 
-This package contains the local RC5 release build. It incorporates the completed Replit RC5 source and the precision, source-download and documentation corrections below. The private preview has not been updated with these packaging changes.
+This package contains the local RC5 release build. It incorporates the completed Replit RC5 source and the precision, source-download and documentation corrections below.
+
+### Housekeeping for private external review
+
+- The introduction now states the failure assumption: only k1 fails, and P-521 and SHRINCS remain secure. The strict-default wallet requirement moved into that setting's information. README, model guide and comparison study explain the assumption's limits.
+- From a file or an embedded page without a shareable address, Share and Advanced copy only the settings code, never a local file path. Hosted links are unchanged.
+- README now maps the repository, links the proposals, explains the quick checks and adds an optional AI review prompt. Added [examples/try-your-own.cjs](examples/try-your-own.cjs).
+- The quick browser check now also covers the Reset button, offline sharing and the new wording.
+- The computational engine is unchanged: `model.js`, `state.js`, `checks.js` and everything under `simulator/` and `baseline/` are as before. The interface version stays 4.0-rc.5.
 
 ### What changes for a reviewer coming from v3.2.5
 

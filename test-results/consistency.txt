@@ -1,13 +1,23 @@
-Bitcoin Migration Simulator • 4.0-rc.5 / v3.2.5
-PASS   No development workspace URLs, local review paths or private account identifiers in the targeted scan
-PASS   Python and JavaScript syntax, JSON parsing
-PASS   Matching RC5 pages, model guide, data and original MIT terms. Public URL empty. No remote page assets.
-PASS   49/49 archived v3.2.5 files, original checksum manifest and five baseline files
-PASS   33/33 quick checks on index.html
-PASS   33/33 quick checks on app/index.html
-PASS   33/33 quick checks on simulator/
-PASS   33/33 quick checks on baseline/v3.2.5/
-PASS   33/33 quick checks on baseline/v3.2.5/index.html
-PASS   Added line break in a disposable HTML wrapper detected before engine execution
-PASS   Local documentation links and anchors verified
-PASS   Standalone SHA-256 cea0cf2973c2a24df516b27675f971f00f9ba06a47edab964a95266bebbf047e
+Bitcoin Migration Simulator • 4.0-rc.7 / v3.2.5 • release checks
+PASS   Three frozen scripts match the reviewed hashes in simulator/ and baseline/v3.2.5/
+PASS   49/49 archived files match the original checksum manifest
+PASS   simulator/, baseline/ and tests/quick-check.cjs have no changes
+PASS   index.html and app/index.html identical: SHA-256 9cd7de1669e82b2ab5188d10b098ca5d07da2829231f7ff9739125e1225d1ea4
+PASS   Public URL empty
+PASS   100 internal Markdown links name existing files
+PASS   Current documents name interface 4.0-rc.7
+PASS   Example script: month-48 fast results as documented; strict Hashstone against Waystone 160,009 less at the start, 218,469 more in the example
+
+Starting settings: BTC at risk   Slow break   Fast break
+Waystone                            475,502    2,393,763
+Hashstone                           920,851    2,586,838
+Hashstone, strict defaults          669,262    2,233,754
+DoubleStone                         920,851    2,586,838
+DoubleStone, strict defaults        669,262    2,233,754
+
+Your settings: BTC at risk       Slow break   Fast break
+Waystone                            475,502    2,393,763
+Hashstone                           920,851    3,269,803
+Hashstone, strict defaults          669,262    2,612,232
+DoubleStone                         920,851    3,269,803
+DoubleStone, strict defaults        669,262    2,612,232

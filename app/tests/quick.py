@@ -1,20 +1,25 @@
-"""Quick check for RC5: no hidden Advanced work, nothing stale, and the seven visible corrections.
+"""Quick check for RC7: one page, closed sections do no work, charts match the engine, hidden settings, Reset and sharing.
     python3 app/tests/quick.py [path to browser] [build to count calls in, for comparison]"""
 import hashlib, json, re, time, tempfile
 from common import *
 
 # Optional screenshots go to a private per-run directory outside the source tree.
-shots = pathlib.Path(tempfile.mkdtemp(prefix="migration-rc5-")) if os.getenv("RC5_SCREENSHOTS") else None
+shots = pathlib.Path(tempfile.mkdtemp(prefix="migration-rc7-")) if os.getenv("RC7_SCREENSHOTS") else None
 def capture(g, name):
     if shots: g.screenshot(path=str(shots / name))
 START = time.time()
 OTHER = sys.argv[2] if len(sys.argv) > 2 else None
-ADV = '[data-view=analysis]'
-# Counts sim() calls, and every change made inside the two hidden views. #x-warn only mirrors Simple's own time-step check.
+# Counts sim() calls, and every change made to the reviewed code's hidden elements or to a section's own output
 WATCH = """()=>{const real=sim;window.calls=0;window.sim=(...a)=>{calls++;return real(...a)};window.redraws=0;
- const seen=new MutationObserver(l=>{redraws+=l.filter(m=>!(m.target.nodeType===1?m.target:m.target.parentElement).closest('#x-warn')).length});
- for(const e of document.querySelectorAll('[data-view=analysis],[data-view=method]'))seen.observe(e,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style','value','aria-valuetext','aria-pressed','data-state']})}"""
-SHOWN = "()=>['lead','start','barT','vSlow','vFast','meas','cost','step','hs','tor','sc'].map(i=>document.getElementById(i).textContent).concat(document.getElementById('s-accept')?.value)"
+ const seen=new MutationObserver(l=>{redraws+=l.length});
+ for(const e of document.querySelectorAll('#x-engine,#s-rev-slow,#s-rev-fast,.s-chart,.s-read,#s-exposure,#s-breakdown'))seen.observe(e,{subtree:true,childList:true,characterData:true,attributes:true})}"""
+# Opens a section and waits for it to be built from the settings on screen
+def section(g, ident):
+    g.evaluate("i=>document.getElementById(i).open=true", ident); g.wait_for_function("i=>document.getElementById(i).dataset.state==='done'", arg=ident)
+def shut(g, ident): g.evaluate("i=>document.getElementById(i).open=false", ident)
+# What the engine itself gives at month m, for every option
+ENGINE = "m=>{const S=SIMUI.settings();return Object.fromEntries(['W','H','HX','D','DX'].map(o=>{const r=sim(S,o,120)[m];return [o,{slow:KIND.slow(r),fast:KIND.fast(r),slowB:r.slowB,stuckB:r.stuckB,moved:100*r.movB/r.allB,strong:100*r.strongB/r.allB}]}))}"
+READ = "i=>[...document.querySelectorAll('#'+i+'-read li')].map(e=>[e.dataset.set.split(','),+e.dataset.v,e.querySelector('span').textContent])"
 
 print("Frozen files")
 listed = {n[2:]: h for h, n in (l.split(None, 1) for l in (ROOT / "simulator/test-results/SHA256.txt").read_text().splitlines())}
@@ -41,21 +46,27 @@ with sync_playwright() as p:
     got = g.evaluate("['slow','fast'].map(k=>Object.fromEntries([...document.querySelectorAll('.s-card.'+k+' .s-row')].map(e=>[e.dataset.so,Math.round(e.dataset.v)])))")
     want = {"W": (475502, 2393763), "H": (920851, 2586838), "D": (920851, 2586838), "HX": (669262, 2233754), "DX": (669262, 2233754)}
     ok("All five slow/fast pairs", g.evaluate("SIMUI.settings().T") == 48 and all((got[0][o], got[1][o]) == v for o, v in want.items()), str(got))
-    ok("Loading Simple draws none of the analysis", g.evaluate("document.getElementById('lead').textContent===''&&!document.querySelector('#c1 svg').children.length&&document.documentElement.dataset.advanced==='stale'"))
+    ok("One page: no mode switch, the reviewed interface out of sight and out of reach", not g.locator("[data-x-view], .x-modes").count() and g.evaluate("(()=>{const e=document.getElementById('x-engine');return e.inert&&!e.getClientRects().length&&!document.querySelector('#c1 svg').children.length})()"))
+    ok("Four sections, all closed and unbuilt", g.evaluate("[...document.querySelectorAll('.s-below>details')].map(d=>[d.querySelector('summary').textContent,d.open])") == [[t, False] for t in ("What would change the result?", "How does exposure change over time?", "Methodology and sources", "Downloads")] and not g.locator("#s-sens *, .s-chart *").count())
+    ok("Seven presets, More assumptions closed with its eight controls", g.locator("#s-scenario option:not([disabled])").count() == 7 and g.locator("#s-adv").is_hidden() and g.evaluate("[...document.querySelectorAll('#s-adv .s-ctl')].map(e=>e.id.slice(4))") == ["rP", "rK", "paceW", "temp", "covS", "covO", "vis", "actD"] and g.locator("#s-adv .s-q").count() == 8)
 
-    print("One settled Simple edit, acceptance 90 to 89, details closed")
+    print("One settled edit, acceptance 90 to 89, sections closed")
     g, (calls, redraws, opened) = counted(APP)
-    ok("No hidden Advanced redraws or sweeps, observed 1.5 s past settling", 0 < calls <= 20 and redraws == 0 and not opened, f"sim() calls: {calls}; changes in hidden views: {redraws}")
-    if OTHER: o, (c, r, _) = counted(pathlib.Path(OTHER).resolve().as_uri()); print(f"      same edit on {OTHER}: {c} sim() calls, {r} changes in hidden views")
-    g.set_viewport_size({"width": 1100, "height": 768}); g.wait_for_timeout(600); ok("Resizing in Simple redraws nothing hidden", g.evaluate("redraws") == 0, str(g.evaluate("redraws")))
-    g.click(f".x-modes [data-x-view=analysis]"); P.wait(g); ok("The watcher does see the rebuild when Advanced opens", g.evaluate("redraws") > 0 and g.evaluate("document.documentElement.dataset.advanced") == "current")
+    ok("No section or hidden work, observed 1.5 s past settling", 0 < calls <= 20 and redraws == 0 and not opened, f"sim() calls: {calls}; changes: {redraws}")
+    if OTHER: o, (c, r, _) = counted(pathlib.Path(OTHER).resolve().as_uri()); print(f"      same edit on {OTHER}: {c} sim() calls")
+    g.set_viewport_size({"width": 1100, "height": 768}); g.wait_for_timeout(600); ok("Resizing with sections closed redraws nothing", g.evaluate("redraws") == 0)
+    g.evaluate("calls=0"); section(g, "s-time"); ok("Opening the timeline runs each option once", g.evaluate("calls") <= 7 and g.evaluate("redraws") > 0, str(g.evaluate("calls")))
+    shut(g, "s-time"); g.evaluate("redraws=0"); edit(g, 70); P.wait(g); g.wait_for_timeout(800)
+    ok("A closed section is only marked stale", g.get_attribute("#s-time", "data-state") == "stale" and g.evaluate("redraws") == 0)
+    section(g, "s-time"); h = g.evaluate(ENGINE, 48)
+    ok("Reopening shows the latest settings", all(abs(v - (h[s[0]]["fast"] - h["W"]["fast"])) < 1e-6 for s, v, _ in g.evaluate(READ, "s-chart-diff")))
 
     print("Each action straight after its own fresh edit")
     def fresh(v):
         g = P.open(APP, w=1366, h=768); edit(g, v); return g     # no waiting between the edit and the action
-    g = fresh(81); g.click("#x-share"); g.click("#x-copyurl"); g.wait_for_function("window.copied"); url = g.evaluate("window.copied"); h = P.open(url)
-    ok("Settings link copies and reopens with the edit", url.endswith("#s323-accept-81") and h.evaluate("SIMUI.settings().accept") == 81, url.split("#")[1])
-    run = "k=>{document.querySelectorAll('#home details.s-detail:has([data-x-run])').forEach(d=>d.open=true);document.querySelector(`[data-x-run=${k}]`).click()}"
+    g = fresh(81); g.click("#x-share"); g.click("#x-copyurl"); g.wait_for_function("window.copied"); url = g.evaluate("window.copied")
+    ok("Settings code copies and reopens with the edit", url == "#s323-accept-81" and P.open(APP + url).evaluate("SIMUI.settings().accept") == 81, url)
+    run = "k=>{document.getElementById('s-downloads').open=true;document.querySelector(`[data-x-run=${k}]`).click()}"
     def saved(g, kind):
         with g.expect_download() as d: g.evaluate(run, kind)
         return open(d.value.path(), encoding="utf-8").read()
@@ -66,26 +77,15 @@ with sync_playwright() as p:
     extra = g.evaluate("SIMHOME.copyWarnings()")
     for t in extra: text = text.replace("Warning: " + t + "\n", "", 1)
     ok("Copied summary equals v3.2.5, plus the five-option block", text.split("\n\nAll five options")[0] == copied(reference("s323-accept-84")) and "All five options" in text)
-    g = fresh(85); g.click(".x-modes [data-x-view=analysis]"); P.wait(g)
-    ok("Advanced opens on the edit and matches v3.2.5", g.evaluate(SHOWN)[:-1] == reference("s323-accept-85").evaluate(SHOWN)[:-1] and g.input_value("#s-accept") == "85")
 
-    print("Rapid edits and switching back")
-    g = P.open(APP, w=1366, h=768)
-    for v in (80, 70, 60): edit(g, v)
-    g.click(".x-modes [data-x-view=analysis]"); g.click(".x-modes [data-x-view=home]"); g.evaluate(WATCH); edit(g, 55); P.wait(g); g.wait_for_timeout(1500); P.wait(g)
-    ok("Leaving mid-rebuild discards it: nothing hidden runs afterwards", g.evaluate("redraws") == 0, str(g.evaluate("redraws")))
-    g.click(".x-modes [data-x-view=analysis]"); P.wait(g); g.wait_for_function("document.getElementById('x-examples').dataset.state==='done'")
-    ok("Reopening Advanced shows the latest edit", g.evaluate(SHOWN)[:-1] == reference("s323-accept-55").evaluate(SHOWN)[:-1] and g.input_value("#s-accept") == "55")
-    g.click(".x-modes [data-x-view=home]"); g.evaluate("document.querySelector('[data-x-view=method]').click()"); P.wait(g)
-    ok("Method opens current too", g.evaluate("document.documentElement.dataset.advanced") == "current")
-
+    g = P.open(APP, w=1366, h=768); g.evaluate("document.getElementById('s-downloads').open=true")
     for ident, path in (("model","simulator/model.js"),("state","simulator/state.js"),("checks-code","simulator/checks.js"),
                         ("x-modeldoc","MODEL.md"),("x-inputs","simulator/data/inputs.json")):
         # Exercise the actual save action in Method, not just the inline tags.
         with g.expect_download() as grab:
             g.locator(f'[data-x-save="{ident}"]').click()
         item = grab.value
-        ok(f"Method downloads {path} byte for byte", item.suggested_filename == pathlib.Path(path).name and
+        ok(f"Downloads gives {path} byte for byte", item.suggested_filename == pathlib.Path(path).name and
            pathlib.Path(item.path()).read_bytes() == (ROOT / path).read_bytes())
     for c in b.contexts[1:]: c.close()
     def at(code, w=1366, h=768, **kw): return P.open(APP + "#" + code, w=w, h=h, **kw)
@@ -101,9 +101,9 @@ with sync_playwright() as p:
     for typed_rate, hold, gap, unsettled in (("2.8", 14, 50135, True), ("2.802", 14.01, 49944, False)):
         g = P.open(APP, w=1366, h=768); typed(g, "refuse", typed_rate); link = "s323-hold-" + str(hold).replace(".", "p")
         shown = [field(g, "refuse")]
-        g.click(".x-modes [data-x-view=analysis]"); P.wait(g); adv = g.locator("[data-o=hold]").first.text_content(); g.click(".x-modes [data-x-view=home]"); shown.append(field(g, "refuse"))
+        section(g, "s-time"); shut(g, "s-time"); shown.append(field(g, "refuse"))
         h = at(link); shown.append(field(h, "refuse")); v = fast(g)
-        ok(f"{typed_rate}% stays distinct after blur, mode change and reload", shown == [typed_rate] * 3 and abs(cfg(g)["hold"] - hold) < 1e-9 and code(g) == link and adv == f"{hold}%", f"{shown} {code(g)} Advanced {adv}")
+        ok(f"{typed_rate}% stays distinct after blur, opening a section and reload", shown == [typed_rate] * 3 and abs(cfg(g)["hold"] - hold) < 1e-9 and code(g) == link, f"{shown} {code(g)}")
         ok(f"{typed_rate}%: Waystone against strict Hashstone {gap:,} BTC", round(v["HX"] - v["W"]) == gap and (rough(g, "fast") if unsettled else "Practical tie" in words(g, "#s-cfast")), words(g, "#s-cfast .s-eyebrow"))
 
     print("2. Feasible minimum preference")
@@ -114,18 +114,13 @@ with sync_playwright() as p:
        field(g, "bar") == field(h, "bar") == exact and "5.1%" not in words(g, "#s-s-bar")
        and g.get_attribute("#s-r-bar", "aria-valuetext") == exact + "%", exact)
     saved_code = code(g)
-    g.click(".x-modes [data-x-view=analysis]"); P.wait(g)
     keys = ("bAll", "bL", "bM", "bS")
-    ok("Advanced labels and spoken values preserve the exact preference",
-       all(g.locator(f"[data-o={k}]").first.text_content() == exact + "%" and
-           g.locator(f"input[data-k={k}]").first.get_attribute("aria-valuetext") == exact + "%" for k in keys))
-    g.click(".x-modes [data-x-view=home]"); P.wait(g)
     copy = copied(g)
     ok("All three preferences are exact in the copied text, settings code and JSON",
        all(f"{size} coins preferring bare k1: {exact}%" in copy for size in ("Large","Medium","Small"))
        and "Settings code: " + saved_code in copy and all(js["settings"][k] == s[k] for k in keys[1:]))
     typed(g, "bar", exact)
-    ok("Re-entering the shown minimum after a mode switch preserves the scenario",
+    ok("Re-entering the shown minimum preserves the scenario",
        code(g) == saved_code and cfg(g) == s and g.evaluate("people(SIMUI.settings()).ok"))
     invalid = at("s323-bL-5-bM-5-bS-5-stay-2-holdMode-fixed")
     ok("A genuinely infeasible 5% preference identifies 4.9% of the pool",
@@ -139,9 +134,11 @@ with sync_playwright() as p:
     for c in b.contexts[1:]: c.close()
     print("3. Migrated, still exposed")
     cells = "[...document.querySelectorAll('#s-breakdown tbody tr')].map(r=>r.children[2].textContent)"
+    def split(c):
+        g = at(c); section(g, "s-time"); return g.evaluate(cells)
     for c in ("s323-block-3-order-shared", "s323-rot-30"):
-        v = at(c).evaluate(cells); ok(f"{c}: Waystone shows 0 and the others stay positive", v[0] == "0" and all(x.endswith("M") for x in v[1:]), str(v))
-    v = at("s323-minBand-3").evaluate(cells); ok("With a size cutoff the split is still withheld", v == ["–"] * 5)
+        v = split(c); ok(f"{c}: Waystone shows 0 and the others stay positive", v[0] == "0" and all(x.endswith("M") for x in v[1:]), str(v))
+    v = split("s323-minBand-3"); ok("With a size cutoff the split is still withheld", v == ["–"] * 5)
 
     print("4. Scope of sensitivity warnings")
     g = at("s323-hold-31"); flag = words(g, "#s-cfast .s-flag"); summary = words(g, ".s-sum.fast")
@@ -170,10 +167,183 @@ with sync_playwright() as p:
     ok("Month 48 fast break: Waystone 62,362 BTC below strict Hashstone", round(v["HX"] - v["W"]) == 62362)
     typed(g, "accept", 70); g.click("#s-restore"); P.wait(g); h = at("s323-defStart-12")
     ok("Restore and link reload return the preset", code(g) == "s323-defStart-12" and h.input_value("#s-scenario") == "defaultslate" and fast(h) == v)
-    ok("Interface version is 4.0-rc.5", g.evaluate("SIMHOME.version") == "4.0-rc.5")
+    ok("Interface version is 4.0-rc.7", g.evaluate("SIMHOME.version") == "4.0-rc.7")
+
+    def tidy_up():                              # finished pages are closed: keeping them all open can crash Chromium
+        for c in b.contexts[1:]: c.close()
+    tidy_up()
+    print("8. Reset")
+    LEADERS = "[...document.querySelectorAll('.s-concl')].map(e=>e.textContent.replace(/\\s+/g,' '))"
+    ROWS = "[...document.querySelectorAll('.s-row')].map(e=>[e.dataset.so,e.dataset.v,e.className])"
+    g = P.open(APP, w=1366, h=768); start = (g.evaluate(ROWS), g.evaluate(LEADERS))
+    g = at("s323-xH-7-temp-80"); changed = (g.evaluate(ROWS), g.evaluate(LEADERS), cfg(g))
+    ok("The starting point for Reset differs in figures and leaders", changed[0] != start[0] and changed[1] != start[1] and g.evaluate("location.hash") == "#s323-xH-7-temp-80")
+    g.click("#s-reset"); P.wait(g); g.wait_for_timeout(300); P.wait(g)
+    ok("Reset restores the starting settings and scenario", code(g) == "s323" and g.input_value("#s-scenario") == "start" and g.is_disabled("#s-reset"), code(g))
+    ok("Reset restores the displayed figures and leaders", (g.evaluate(ROWS), g.evaluate(LEADERS)) == start)
+    ok("The previous scenario fragment is cleared", g.evaluate("location.hash") == "", g.evaluate("location.href.split('#')[1]||''"))
+    g.click("#s-undo"); P.wait(g); g.wait_for_timeout(300); P.wait(g)
+    ok("Undo Reset restores the settings and figures", cfg(g) == changed[2] and (g.evaluate(ROWS), g.evaluate(LEADERS)) == changed[:2])
+
+    print("9. Offline sharing")
+    folder = str(ROOT); leaks = lambda t: "file:" in t or folder in t or "/app/index.html" in t
+    CLIP = "window.copied=undefined"
+    for frag in ("s323-defStart-12", "s323-hold-14p01", "s323-stay-2-bL-5p1020408163265305-bM-5p1020408163265305-bS-5p1020408163265305-holdMode-fixed"):
+        g = at(frag); want = "#" + code(g); g.evaluate(CLIP); g.click("#x-share"); P.wait(g)
+        shown = g.input_value("#x-url"); panel = g.inner_text("#x-sharebox"); untouched = g.evaluate("window.copied") is None
+        g.click("#x-copyurl"); g.wait_for_function("window.copied"); got = g.evaluate("window.copied")
+        ok(f"Share shows and copies only the code {want[:24]}", shown == got == want and untouched and not leaks(shown + got + panel) and "Settings code copied." in g.inner_text("#x-shared") and "Copy settings code" in panel and "their own copy" in panel and g.is_disabled("#x-post"), got[:60])
+        f = P.open(APP + got)
+        ok("Appending it to a fresh page restores the settings and results", cfg(f) == cfg(g) and f.evaluate(ROWS) == g.evaluate(ROWS))
+    DENY = "navigator.clipboard.writeText=async()=>{throw new Error('blocked')};0"
+    g = at("s323-accept-71"); g.evaluate(DENY); g.click("#x-share"); g.click("#x-copyurl"); P.wait(g)
+    selected = "(()=>{const e=document.getElementById('x-url');return e.value.slice(e.selectionStart,e.selectionEnd)})()"
+    ok("A refused copy says so and leaves the code selected", "blocked" in g.inner_text("#x-shared") and g.evaluate(selected) == "#s323-accept-71")
+    tidy_up()
+    # A hosted page keeps its full link, and a configured public address is used. Served from memory: nothing leaves the machine.
+    c = b.new_context(); g = c.new_page(); g.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}})")
+    g.route("**/*", lambda r: r.fulfill(body=page, content_type="text/html")); g.goto("https://hosted.test/sim/#s323-accept-72"); P.wait(g)
+    g.click("#x-share"); g.click("#x-copyurl"); g.wait_for_function("window.copied")
+    ok("A hosted page still copies its full link", g.evaluate("window.copied") == "https://hosted.test/sim/#s323-accept-72" and g.inner_text("#x-copyurl") == "Copy scenario link" and g.is_disabled("#x-post"))
+    g.evaluate("document.querySelector('meta[name=public-url]').content='https://public.test/'"); g.click("#x-closeshare"); g.click("#x-share")
+    ok("A valid configured public address is used", g.input_value("#x-url") == "https://public.test/#s323-accept-72")
+    ok("The build keeps the public address empty", '<meta name="public-url" content="">' in page)
+    # Both copy routes, on a hosted preview and on a file, with and without a dummy public address
+    PUBLIC = "https://public.test/sim/"; CODE = "s323-hold-14p01"; want = PUBLIC + "#" + CODE
+    public = "u=>document.querySelector('meta[name=public-url]').content=u"
+    def panel_copy(g):
+        g.evaluate(CLIP); g.click("#x-share"); shown = g.input_value("#x-url"); g.click("#x-copyurl"); g.wait_for_function("window.copied"); g.click("#x-closeshare"); return shown, g.evaluate("window.copied")
+    hosted = "https://hosted.test/sim/#" + CODE
+    g.goto(hosted.replace("#" + CODE, "?fresh#" + CODE)); P.wait(g); g.evaluate("history.replaceState(null,'',location.pathname+location.hash)")
+    shown, got = panel_copy(g); ok("Hosted preview, no public address: the preview link", shown == got == hosted, got)
+    g.evaluate(public, PUBLIC)
+    shown, got = panel_copy(g)
+    ok("Hosted preview with a public address uses it", shown == got == want, got)
+    c.close()
+    g = at(CODE); g.evaluate(public, PUBLIC); shown, got = panel_copy(g)
+    ok("Offline with a public address uses it, with no local path", shown == got == want and not leaks(got), got)
+    g.evaluate(DENY); g.click("#x-share"); g.click("#x-copyurl"); P.wait(g)
+    ok("and a refused copy leaves the public link selected", g.evaluate(selected) == want and "Select the link" in g.inner_text("#x-shared"))
+    tidy_up()
+
+    print("10. Failure assumption")
+    g = P.open(APP, w=1366, h=768)
+    ok("The introduction states it, and names the proposals in bold", words(g, ".s-defs") == "k1 is Bitcoin’s secp256k1 curve. We assume only k1 fails and that P-521 and SHRINCS remain secure." and g.locator(".s-lead b").all_inner_texts() == ["Waystone", "Hashstone", "DoubleStone", "address flag"])
+    g.click("[data-xhelp=accept]")
+    ok("The strict-default requirement is in that setting's information", words(g, "#s-poptext").startswith("Strict wallet defaults require k1 + P-521, with standalone k1 available by explicit opt-in. Eligible BTC"))
+    tidy_up()
+
+    print("11. Month 48 fast break, one change from Reset")
+    def diff(g, a="HX", b="W"): v = fast(g); return round(v[a] - v[b])
+    g = P.open(APP, w=1366, h=768); ok("Start: strict Hashstone lower by 160,009", diff(g) == -160009, str(diff(g)))
+    g.click("#s-more")
+    for k, v, expected in (("rP", "8", 140608), ("rK", "4", 146439), ("rK", "18", 70328), ("paceW", "-6", 79394)):
+        if g.is_enabled("#s-reset"): g.click("#s-reset"); P.wait(g); g.wait_for_timeout(300); P.wait(g)
+        if k == "paceW": typed(g, k, v)
+        else: g.select_option("#s-n-" + k, v); P.wait(g); g.wait_for_timeout(300); P.wait(g)
+        ok(f"{k}={v} from its control: Waystone lower by {expected:,}", diff(g) == expected and cfg(g)[k] == int(v) and words(g, "#s-hidden") == "1 changed", f"{diff(g)} {code(g)}")
+    g = at("s323-rK-4"); ok("Early standalone-k1 wallets: no backup yet", "can’t yet include a backup" in g.evaluate("document.getElementById('s-s-rK').textContent"))
+    g = at("s323-rK-4-commit-m2"); ok("rK=4, commit=-2: strict Hashstone lower by 156,725, commit disclosed", diff(g) == -156725 and "backup paths can be added 2 months before stronger-key wallets" in words(g, "#s-also"), words(g, "#s-also"))
+    g = at("s323-defStart-12"); ok("defStart=12: Waystone lower by 62,362, disclosed", diff(g) == 62362 and words(g, "#s-also") == "Also changed: strict defaults offered 12 months later.", words(g, "#s-also"))
+    g = at("s323-vis-30"); section(g, "s-time"); lines = [s for s, _, _ in g.evaluate(READ, "s-chart-diff")]
+    ok("vis=30: strict DoubleStone lower by 75,144, on its own line", diff(g, "DX", "HX") == -75144 and ["HX"] in lines and ["DX"] in lines and ["H"] in lines and ["D"] in lines, str(lines))
+    tidy_up()
+
+    print("12. Timeline")
+    g = P.open(APP, w=1366, h=768); section(g, "s-time"); h = g.evaluate(ENGINE, 48)
+    legends = {i: [t for _, _, t in g.evaluate(READ, i)] for i in ("s-chart-diff", "s-chart-moved", "s-chart-strong")}
+    ok("Combined legends at the start", legends == {"s-chart-diff": ["Waystone (zero line)", "Hashstone and DoubleStone", "Hashstone and DoubleStone, with strict defaults"],
+        "s-chart-moved": ["Waystone", "Hashstone and DoubleStone, with or without strict defaults"], "s-chart-strong": ["Waystone", "Hashstone and DoubleStone", "Hashstone and DoubleStone, with strict defaults"]}, str(legends))
+    ok("One line per trajectory", [g.locator(f"#{i} path.s-path").count() for i in legends] == [3, 2, 3])
+    def matches(g, m, kind):
+        h = g.evaluate(ENGINE, m)
+        return all(abs(v - (h[o][kind] - h["W"][kind])) < 1e-6 for s, v, _ in g.evaluate(READ, "s-chart-diff") for o in s) and all(abs(v - h[o][f]) < 1e-9 for i, f in (("s-chart-moved", "moved"), ("s-chart-strong", "strong")) for s, v, _ in g.evaluate(READ, i) for o in s)
+    ok("Every readout equals the engine at the selected date", matches(g, 48, "fast"))
+    d = {s[0]: v for s, v, _ in g.evaluate(READ, "s-chart-diff")}
+    ok("Sign: alternative minus Waystone", round(d["H"]) == 193075 and round(d["HX"]) == -160009)
+    g.locator("#s-inspect").fill("80"); ok("Another date is read from the same series", matches(g, 80, "fast") and "selected date" not in words(g, "#s-inspect-when"))
+    box = g.locator("#s-chart-diff"); box.scroll_into_view_if_needed(); b_ = box.bounding_box(); g.mouse.move(b_["x"] + b_["width"] * .3, b_["y"] + 60)
+    ok("The pointer inspects a date", g.input_value("#s-inspect") not in ("48", "80") and matches(g, int(g.input_value("#s-inspect")), "fast"))
+    g.select_option("#s-time-kind", "slow"); g.locator("#s-inspect").fill("48"); ok("Slow break", matches(g, 48, "slow"))
+    cells = g.evaluate("[...document.querySelectorAll('#s-exposure tbody tr')].map(r=>[r.dataset.o,...[...r.children].slice(1).map(c=>c.textContent)])")
+    ok("Detailed table: whole BTC for all five", len(cells) == 5 and all(c[1:] == [f"{round(h[c[0]]['slowB']):,}", f"{round(h[c[0]]['stuckB']):,}", f"{round(h[c[0]]['slowB'] + h[c[0]]['stuckB']):,}"] for c in cells), str(cells[0]))
+    band = lambda g: g.get_attribute("#s-chart-diff .s-tiefill", "data-band")
+    t = at("s323-tie-10"); section(t, "s-time"); ok("The tie band follows the threshold", band(g) == "50000" and band(t) == "10000" and "±10,000" in words(t, "#s-band-note") and "practical tie band 10,000 BTC" in words(t, "#s-also"))
+    tidy_up()
+
+    print("13. Reversal examples")
+    BTN = "[...document.querySelectorAll('#s-revs [data-xtry]')].map(b=>[b.dataset.xk,b.dataset.c,b.dataset.xtry,b.textContent,b.dataset.set])"
+    def examples(g): section(g, "s-revs"); return g.evaluate(BTN)
+    def settle(g): P.wait(g); g.wait_for_timeout(300); P.wait(g); g.wait_for_function("document.getElementById('s-revs').dataset.state==='done'")
+    lowest = lambda g, k: g.evaluate("k=>[...document.querySelectorAll('.s-card.'+k+' .s-row')].filter(e=>e.querySelector('.s-tag').textContent).map(e=>e.dataset.so)", k)
+    def apply_undo(g, row, want):
+        before = cfg(g); start = lowest(g, row[0]); g.locator(f'#s-rev-{row[0]} [data-xtry="{row[2]}"]').click(); settle(g); s = cfg(g)
+        now = lowest(g, row[0]); changed_ = {k: s[k] for k in s if s[k] != before[k]}
+        good = changed_ == want and now == row[4].split(",") and not set(now) & set(start)
+        g.locator(f"#s-rev-{row[0]} [data-xundo]").click(); settle(g)
+        return good and cfg(g) == before and g.evaluate(BTN) == rows, changed_
+    g = P.open(APP, w=1366, h=768); g.evaluate(WATCH); rows = examples(g)
+    EXPECTED = [("slow", "wallet", {"xW": 7}), ("slow", "paceW", {"paceW": 31}), ("fast", "wallet", {"xH": 2}), ("fast", "rP", {"rP": 8}), ("fast", "rK", {"rK": 4}), ("fast", "rK", {"rK": 18}),
+                ("fast", "paceW", {"paceW": -6}), ("fast", "refuse", {"hold": 13}), ("fast", "accept", {"accept": 35}), ("fast", "backup", {"backup": 73, "backupPerm": 73})]
+    ok("Ten starting examples, and no others", [(r[0], r[1]) for r in rows] == [(k, c) for k, c, _ in EXPECTED], str([(r[0], r[2]) for r in rows]))
+    ok("Outcomes: strict pair lowest in the slow break, Waystone in the fast", all(r[4] == ("HX,DX" if r[0] == "slow" else "W") for r in rows))
+    ok("Refusal names both denominators", any(r[3] == "Initial Waystone refusal: 5% → 2.6% of modelled BTC (25% → 13% of those preferring standalone k1)" for r in rows), str([r[3] for r in rows if r[1] == "refuse"]))
+    ok("The introduction", "Each example gives the same conclusion at both numerical time steps. Other changes may also reverse the result." in words(g, "#s-revs") and not g.locator("#s-sens-kind, .s-srow").count())
+    for row, (_, c, want) in zip(rows, EXPECTED):
+        good, got_ = apply_undo(g, row, want); ok(f"{row[0]} {c}: applies exactly, changes the leader, undoes", good, str(got_))
+    tidy_up()
+    g = at("s323-T-24-holdMode-fixed"); other = examples(g)
+    ok("Another scenario gives its own examples; fixed refusal stays fixed", other != rows and any(r[2].startswith("holdFix:") and "(fixed share)" in r[3] for r in other) and not any(r[2].startswith("hold:") for r in other), str([(r[0], r[2]) for r in other]))
+    r = next(r for r in other if r[1] == "refuse"); rows_, rows = rows, other
+    good, got_ = apply_undo(g, r, {"holdFix": float(r[2].split(":")[1])}); ok("and applies as a fixed share", good and cfg(g)["holdMode"] == "fixed", str(got_))
+    frac = "s323-hold-24p123456789"; g = at(frac); rows = examples(g)
+    r = next(r for r in rows if r[1] == "refuse"); v = float(r[2].split(":")[1])
+    good, got_ = apply_undo(g, r, {"hold": v}); ok("A fractional linked rate steps by whole points, keeps its digits and stays linked", good and abs((24.123456789 - v) - round(24.123456789 - v)) < 1e-8 and cfg(g)["holdMode"] == "linked" and code(g) == frac, f"{r[2]} {got_}")
+    g = at("s323-xW-3-xH-3-backupPerm-0"); rows = examples(g)
+    ok("Custom wallet delays and split backups are not offered", not {r[1] for r in rows} & {"wallet", "backup"} and "custom wallet delays" in words(g, "#s-rev-omit") and "coverage differ" in words(g, "#s-rev-omit"))
+    r = rows[0]; k_, v = r[2].split(":"); good, got_ = apply_undo(g, r, {k_: float(v)}); ok("and applying another example keeps them", good, str(got_))
+    for c, msg in (("s323-hold-14p01", "already too close to call"), ("s323-vis-20", "differs between monthly and 16-step")):
+        g = at(c); rows = examples(g)
+        ok(f"{c}: no fast reversal is shown, with the reason", not [r for r in rows if r[0] == "fast"] and msg in words(g, "#s-rev-fast"), words(g, "#s-rev-fast"))
+    tidy_up()
+    g = P.open(APP, w=1366, h=768); g.evaluate("document.getElementById('s-revs').open=true"); g.wait_for_function("document.getElementById('s-revs').dataset.state==='working'")
+    edit(g, 70); P.wait(g)
+    ok("Settings changing mid-search: nothing from the old ones is shown", not [r for r in g.evaluate(BTN) if "90% →" in r[3]])
+    settle(g); ref_ = at("s323-accept-70"); ok("and the finished examples are for the new settings", g.evaluate(BTN) == examples(ref_))
+    edit(g, 60); g.wait_for_function("document.getElementById('s-revs').dataset.state==='working'"); shut(g, "s-revs"); g.wait_for_timeout(200);
+    g.evaluate(WATCH); g.wait_for_timeout(800)
+    ok("Closing mid-search cancels it", g.evaluate("calls") == 0 and not g.locator("#s-revs [data-xtry]").count() and g.get_attribute("#s-revs", "data-state") == "stale")
+    section(g, "s-revs"); ok("Reopening searches the current settings", g.evaluate(BTN) == examples(at("s323-accept-60")))
+    tidy_up()
+
+    print("Desktop: results stay in view with More assumptions open")
+    STICK = """()=>{const R=e=>document.querySelector(e).getBoundingClientRect();let overlap=0,hidden=0,n=0;const max=document.documentElement.scrollHeight-innerHeight,end=R('#s-slot').bottom+scrollY;
+     for(let y=0;y<=max;y+=40){scrollTo(0,y);const c=R('.s-results'),k=R('#s-cards');overlap=Math.max(overlap,c.bottom-R('.s-below').top);if(y>80&&y<end-innerHeight){n++;if(k.top<0||k.bottom>innerHeight)hidden++}}
+     scrollTo(0,0);return [document.querySelector('.s-grid').classList.contains('s-stick'),Math.round(overlap),hidden,n]}"""
+    BOXES = "JSON.stringify(['#s-slot','.s-results','.s-below'].map(e=>{const r=document.querySelector(e).getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height]}))"
+    for w, h_ in ((1366, 768), (900, 700), (1366, 480)):
+        g = P.open(APP, w=w, h=h_); closed = g.evaluate(BOXES); g.click("#s-more"); g.evaluate("document.querySelectorAll('.s-below>details').forEach(d=>d.open=true)")
+        g.wait_for_function("['s-revs','s-time'].every(i=>document.getElementById(i).dataset.state==='done')"); g.wait_for_timeout(300); r = g.evaluate(STICK)
+        if h_ >= 700: ok(f"{w}x{h_}: cards in view down the whole panel, sections never covered", r[0] and r[1] <= 0 and r[2] == 0 and r[3] > 5, str(r))
+        else: ok(f"{w}x{h_}: too short, so the page scrolls normally", not r[0] and r[1] <= 0, str(r))
+        g.evaluate("document.querySelectorAll('.s-below>details').forEach(d=>d.open=false)"); g.click("#s-more"); g.evaluate("scrollTo(0,0)"); g.wait_for_timeout(300)
+        ok(f"{w}x{h_}: closed again, the layout is as before", g.evaluate(BOXES) == closed and not g.evaluate("document.querySelector('.s-grid').classList.contains('s-stick')"))
+    tidy_up()
+
+    print("14. Settings without a control")
+    g = at("s323-block-3-order-shared"); t = words(g, "#s-also"); ok("Disclosed by name and value", t == "Also changed: block space 3%, shared allocation.", t)
+    typed(g, "accept", 70); s = cfg(g); ok("Editing a control keeps them", s["block"] == 3 and s["order"] == "shared" and words(g, "#s-also") == t and "block-3" in code(g))
+    g.click("#s-reset"); P.wait(g); g.wait_for_timeout(300); ok("Reset restores them and hides the line", code(g) == "s323" and g.locator("#s-also").is_hidden())
+    t = words(at("s323-fee-10-target-80"), "#s-also"); ok("Reporting-only settings are named as such", t == "Reporting only: fee 10 sat/vB, milestone target 80%.", t)
+    t = words(at("s323-bL-10-bM-30-bS-60-backupPerm-0-xW-18"), "#s-also"); ok("Mixed preferences, separate backups and long delays", all(w in t for w in ("large 10%, medium 30%, small 60%", "ordinary 90%, permanent holdouts 0%", "Waystone 18 months later")), t)
+    t = words(at("s323-holdMode-fixed-holdFix-8"), "#s-also"); ok("A fixed holdout share", "fixed holdouts: 8%" in t and "linked refusal" not in t, t)
+    ok("An older link still opens with its settings", cfg(at("s32-accept-71"))["accept"] == 71)
+    t = words(at("s323-strictUse-20"), "#s-also"); ok("strictUse is reporting only", t == "Reporting only: 20% of stronger-key BTC placed on DoubleStone’s strict address.", t)
+    t = words(at("s323-expMode-free"), "#s-also"); ok("A chosen public-key rate shows its value, even at 20%", t == "Also changed: one chosen public-key rate, 20% of keys public.", t)
+    bad = at("s323-accept-500"); ok("A rejected value is still reported", bad.locator("#x-badlink").is_visible())
+    tidy_up()
 
     print("One desktop and one phone view")
-    for c in b.contexts[1:]: c.close()          # the pages above are finished with; keeping them all open can crash Chromium
     for w, h_, extra_ in ((1366, 768, {}), (390, 660, {"has_touch": True, "is_mobile": True})):
         g = P.open(APP, w=w, h=h_, **extra_); capture(g, f"quick-{w}x{h_}.png")
         precise = at(saved_code, w, h_, **extra_)
@@ -190,7 +360,20 @@ with sync_playwright() as p:
             one_line += x.evaluate("['accept','backup'].map(k=>document.getElementById('s-s-'+k)).filter(e=>e.getBoundingClientRect().height>20).map(e=>e.textContent)")
             capture(x, f"quick-{w}-{c[5:]}.png"); x.context.close()
         ok(f"{w}x{h_}: the new status lines fit on one line", not one_line, str(one_line))
+        o = P.open(APP, w=w, h=h_, **extra_)
+        for ident in ("s-revs", "s-time"): section(o, ident)
+        o.evaluate("document.querySelectorAll('#home .s-below details').forEach(d=>d.open=true)"); o.wait_for_timeout(300)
+        ok(f"{w}x{h_}: every section open, no sideways scroll", o.evaluate("document.documentElement.scrollWidth<=innerWidth")); o.context.close()
+        g.click("#x-share"); P.wait(g)
+        ok(f"{w}x{h_}: the Share panel fits and its buttons are reachable", g.evaluate("['x-url','x-copyurl','x-closeshare','x-private'].every(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})"))
+        capture(g, f"quick-{w}-share.png"); g.click("#x-closeshare")
         ok(f"{w}x{h_}: results on screen, no sideways scroll", g.evaluate("document.documentElement.scrollWidth<=innerWidth") and g.locator("#s-cards" if w > 860 else "#s-sums").is_visible())
+    # heights of the introduction before this wording change
+    tall = {}
+    for w, h_, before in ((390, 660, 226.4), (360, 760, 194.7), (1366, 768, 141.8)):
+        g = P.open(APP, w=w, h=h_); now = g.evaluate("document.querySelector('.s-intro').getBoundingClientRect().height"); g.context.close()
+        tall[f"{w}x{h_}"] = (now, now <= before)
+    ok("The introduction is no taller than before", all(v[1] for v in tall.values()), str({k: v[0] for k, v in tall.items()}))
     ok("No script errors and no network requests", not P.errors and not P.network, str((P.errors + P.network)[:3]))
     b.close()
 print(f"      elapsed {time.time() - START:.0f} s")

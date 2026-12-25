@@ -41,5 +41,5 @@ pass  Starting settings: no time-step warning
 pass  A shared link keeps 14.01% exactly
 pass  Links from versions 3.2 to 3.2.2 still open
 
-33 of 33 passed in 0.4 seconds.
+33 of 33 passed in 0.5 seconds.
 Reviewed script hashes and selected engine checks passed. Check changed UI behaviour separately.

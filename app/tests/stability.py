@@ -103,8 +103,8 @@ with sync_playwright() as p:
             g.click("#x-share"); settle(g); url = g.input_value("#x-url"); off = g.is_disabled("#x-post"); g.keyboard.press("Escape"); return url, off
         public = lambda g, u=PUBLIC: g.evaluate("u=>document.querySelector('meta[name=public-url]').content=u", u)
         g = P.open(); g.evaluate("window.copied=undefined;window.opened=[];window.open=(...a)=>{window.opened.push(a);return null};0"); g.click("#x-share")
-        ok("Share offers Copy scenario link and Share on X", g.inner_text("#x-post") == "Share on X" and g.inner_text("#x-copyurl") == "Copy scenario link")
-        ok("In the private preview Share on X is disabled, explained and has no destination", g.is_disabled("#x-post") and "when a public link is configured" in g.inner_text("#x-nolink") and g.locator("a[href*='x.com/intent']").count() == 0 and "Private preview link" in g.inner_text("#x-private"))
+        ok("Share offers Copy settings code and Share on X", g.inner_text("#x-post") == "Share on X" and g.inner_text("#x-copyurl") == "Copy settings code")
+        ok("In the private preview Share on X is disabled, explained and has no destination", g.is_disabled("#x-post") and "when a public link is configured" in g.inner_text("#x-nolink") and g.locator("a[href*='x.com/intent']").count() == 0 and "their own copy of the simulator" in g.inner_text("#x-private"))
         g.locator("#x-post").click(force=True); g.locator("#x-post").click(force=True, button="middle"); g.locator("#x-post").dispatch_event("click"); g.evaluate("document.getElementById('x-post').focus()"); g.keyboard.press("Enter")
         ok("Pointer, middle button and keyboard can't open X", g.evaluate("window.opened.length") == 0 and len(g.context.pages) == 1)
         g.keyboard.press("Escape")
