@@ -1,12 +1,18 @@
-"""Quick check for RC8: one page, closed sections do no work, charts match the engine, hidden settings, Reset and sharing.
+"""Quick check for 4.0.0: page behavior, sharing, explainer, credits and responsive layout.
     python3 app/tests/quick.py [path to browser] [build to count calls in, for comparison]"""
 import hashlib, json, re, time, tempfile
+import atexit
 from common import *
 
-# Optional screenshots go to a private per-run directory outside the source tree.
-shots = pathlib.Path(tempfile.mkdtemp(prefix="migration-rc8-")) if os.getenv("RC8_SCREENSHOTS") else None
+# Optional screenshots go to a temporary folder, or to the current release record when requested.
+PUBLIC_URL = "https://bitcoinmigration.org/"
+shots = (ROOT / "test-results" / "screenshots" if os.getenv("RELEASE_SCREENSHOTS")
+         else pathlib.Path(tempfile.mkdtemp(prefix="migration-4.0.0-")) if os.getenv("RC8_SCREENSHOTS") else None)
+if shots and os.getenv("RELEASE_SCREENSHOTS"): shots.mkdir(parents=True, exist_ok=True)
 def capture(g, name):
-    if shots: g.screenshot(path=str(shots / name))
+    if shots:
+        if os.getenv("RELEASE_SCREENSHOTS") and name.startswith("quick-"): name = "v4.0.0-" + name[6:]
+        g.screenshot(path=str(shots / name))
 START = time.time()
 OTHER = sys.argv[2] if len(sys.argv) > 2 else None
 # Counts sim() calls, and every change made to the reviewed code's hidden elements or to a section's own output
@@ -24,6 +30,13 @@ READ = "i=>[...document.querySelectorAll('#'+i+'-read li')].map(e=>[e.dataset.se
 print("Frozen files")
 listed = {n[2:]: h for h, n in (l.split(None, 1) for l in (ROOT / "simulator/test-results/SHA256.txt").read_text().splitlines())}
 page = (ROOT / "app/index.html").read_text()
+public_meta = f'<meta name="public-url" content="{PUBLIC_URL}">'
+if page.count(public_meta) != 1: sys.exit("STOP: expected the production public URL exactly once in the built page")
+page_without_public = page.replace(public_meta, '<meta name="public-url" content="">')
+with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".html", delete=False) as fixture:
+    fixture.write(page_without_public)
+NO_PUBLIC_APP = pathlib.Path(fixture.name).as_uri()
+atexit.register(pathlib.Path(fixture.name).unlink, missing_ok=True)
 sha = lambda b: hashlib.sha256(b).hexdigest()
 for ident, name in (("model", "model.js"), ("state", "state.js"), ("checks-code", "checks.js")):
     got = [sha((ROOT / "simulator" / name).read_bytes()), sha((ROOT / "baseline/v3.2.5" / name).read_bytes()),
@@ -65,7 +78,7 @@ with sync_playwright() as p:
     def fresh(v):
         g = P.open(APP, w=1366, h=768); edit(g, v); return g     # no waiting between the edit and the action
     g = fresh(81); g.click("#x-share"); g.click("#x-copyurl"); g.wait_for_function("window.copied"); url = g.evaluate("window.copied")
-    ok("Settings code copies and reopens with the edit", url == "#s323-accept-81" and P.open(APP + url).evaluate("SIMUI.settings().accept") == 81, url)
+    ok("Canonical link copies and reopens with the edit", url == PUBLIC_URL + "#s323-accept-81" and P.open(APP + "#" + url.split("#", 1)[1]).evaluate("SIMUI.settings().accept") == 81, url)
     run = "k=>{document.getElementById('s-downloads').open=true;document.querySelector(`[data-x-run=${k}]`).click()}"
     def saved(g, kind):
         with g.expect_download() as d: g.evaluate(run, kind)
@@ -96,6 +109,38 @@ with sync_playwright() as p:
     fast = lambda g: g.evaluate("Object.fromEntries([...document.querySelectorAll('.s-card.fast .s-row')].map(e=>[e.dataset.so,+e.dataset.v]))")
     words = lambda g, s: re.sub(r"\s+", " ", g.locator(s).text_content()).strip()
     rough = lambda g, k: g.evaluate("k=>document.querySelector('.s-card.'+k).classList.contains('rough')", k)
+
+    print("How it works, footer links and public credits")
+    g = P.open(APP, w=1366, h=768); g.evaluate(WATCH)
+    state = g.evaluate("JSON.stringify({settings:SIMUI.settings(),rows:[...document.querySelectorAll('.s-row')].map(e=>[e.dataset.so,e.dataset.v]),scroll:scrollY})")
+    g.evaluate("calls=0;redraws=0"); g.click("#x-how")
+    text = re.sub(r"\s+", " ", g.locator("#x-how-dialog").inner_text())
+    required = ("What is being compared?", "What does the simulator do?", "What do the two results mean?", "Slow break", "Fast break",
+                "What are strict wallet defaults?", "How should I use it?", "Waystone wallets 7 months later", "Strict defaults 12 months later",
+                "BTC at risk does not mean BTC stolen.", "P-521 and SHRINCS remain secure.")
+    ok("How it works contains every requested topic", g.locator("#x-how-dialog").is_visible() and all(s in text for s in required))
+    g.keyboard.press("Escape")
+    g.wait_for_function("!document.getElementById('x-how-dialog').open")
+    ok("Escape closes the dialog, restores focus and changes no settings, results, scroll or calculations",
+       g.evaluate("document.activeElement.id==='x-how' && JSON.stringify({settings:SIMUI.settings(),rows:[...document.querySelectorAll('.s-row')].map(e=>[e.dataset.so,e.dataset.v]),scroll:scrollY})") == state
+       and g.evaluate("calls===0 && redraws===0"))
+    g.click("#x-how"); g.click("#x-how-close")
+    ok("The visible Close button closes and restores focus", not g.locator("#x-how-dialog").is_visible() and g.evaluate("document.activeElement.id==='x-how'"))
+    g.click("#x-how"); g.mouse.click(4, 300)
+    ok("Clicking outside closes the dialog", not g.locator("#x-how-dialog").is_visible())
+    g.click("#x-how"); g.click("#x-how-methods")
+    ok("The explainer links to the open methodology and sources section",
+       not g.locator("#x-how-dialog").is_visible() and g.locator("#s-methods").get_attribute("open") is not None)
+    g.evaluate("document.getElementById('s-methods').open=true")
+    credits = g.evaluate("""()=>{const e=document.querySelector('.s-credits'),a=[...e.querySelectorAll('a')];return {
+      text:e.textContent.replace(/\\s+/g,' ').trim(),gap:getComputedStyle(e).columnGap,wrap:getComputedStyle(e).flexWrap,
+      links:a.map(x=>[x.textContent,x.href]),source:[...document.querySelectorAll('#s-methods a')].map(x=>[x.textContent,x.href])}}""")
+    ok("Credits use exactly the approved aliases and links with 24px spacing",
+       credits["text"] == "Website produced by @block2futureseanothis on GitHub" and credits["gap"] == "24px"
+       and credits["links"] == [["@block2future", "https://x.com/block2future"],
+                                ["seanothis on GitHub", "https://github.com/seanothis/bitcoin-migration-simulator"]])
+    ok("Methodology contains the exact GitHub source link",
+       ["View source code on GitHub", "https://github.com/seanothis/bitcoin-migration-simulator"] in credits["source"])
 
     print("1. Input precision")
     for typed_rate, hold, gap, unsettled in (("2.8", 14, 50135, True), ("2.802", 14.01, 49944, False)):
@@ -148,7 +193,8 @@ with sync_playwright() as p:
     ok("hold-31: the JSON warning is preserved", [w["compared"] for w in js["five_option_time_step"]] == ["options without strict defaults"])
     ok("Share text leaves settled leaders unmarked for hold-31", "(rough)" not in g.evaluate("SIMHOME.post('')"))
     g = at("s323-vis-20")
-    ok("Share text flags an unsettled overall comparison and posting stays disabled", "(rough)" in g.evaluate("SIMHOME.post('')") and g.is_disabled("#x-post"))
+    g.click("#x-share")
+    ok("Share text flags an unsettled comparison and the configured composer is available", "(rough)" in g.evaluate("SIMHOME.post('')") and not g.is_disabled("#x-post"))
     ok("vis-20: the overall warning remains", rough(g, "fast") and "Not a settled result" in words(g, "#s-cfast") and "Not settled" in words(g, ".s-sum.fast"))
 
     print("5. Fast-break help")
@@ -167,7 +213,7 @@ with sync_playwright() as p:
     ok("Month 48 fast break: Waystone 62,362 BTC below strict Hashstone", round(v["HX"] - v["W"]) == 62362)
     typed(g, "accept", 70); g.click("#s-restore"); P.wait(g); h = at("s323-defStart-12")
     ok("Restore and link reload return the preset", code(g) == "s323-defStart-12" and h.input_value("#s-scenario") == "defaultslate" and fast(h) == v)
-    ok("Interface version is 4.0-rc.8", g.evaluate("SIMHOME.version") == "4.0-rc.8")
+    ok("Interface version is 4.0.0", g.evaluate("SIMHOME.version") == "4.0.0")
 
     def tidy_up():                              # finished pages are closed: keeping them all open can crash Chromium
         for c in b.contexts[1:]: c.close()
@@ -185,45 +231,40 @@ with sync_playwright() as p:
     g.click("#s-undo"); P.wait(g); g.wait_for_timeout(300); P.wait(g)
     ok("Undo Reset restores the settings and figures", cfg(g) == changed[2] and (g.evaluate(ROWS), g.evaluate(LEADERS)) == changed[:2])
 
-    print("9. Offline sharing")
+    print("9. Canonical public sharing and safe unconfigured fallback")
     folder = str(ROOT); leaks = lambda t: "file:" in t or folder in t or "/app/index.html" in t
     CLIP = "window.copied=undefined"
     for frag in ("s323-defStart-12", "s323-hold-14p01", "s323-stay-2-bL-5p1020408163265305-bM-5p1020408163265305-bS-5p1020408163265305-holdMode-fixed"):
-        g = at(frag); want = "#" + code(g); g.evaluate(CLIP); g.click("#x-share"); P.wait(g)
+        g = P.open(NO_PUBLIC_APP + "#" + frag); want = "#" + code(g); g.evaluate(CLIP); g.click("#x-share"); P.wait(g)
         shown = g.input_value("#x-url"); panel = g.inner_text("#x-sharebox"); untouched = g.evaluate("window.copied") is None
         g.click("#x-copyurl"); g.wait_for_function("window.copied"); got = g.evaluate("window.copied")
-        ok(f"Share shows and copies only the code {want[:24]}", shown == got == want and untouched and not leaks(shown + got + panel) and "Settings code copied." in g.inner_text("#x-shared") and "Copy settings code" in panel and "their own copy" in panel and g.is_disabled("#x-post"), got[:60])
-        f = P.open(APP + got)
+        ok(f"Unconfigured build copies only the code {want[:24]}", shown == got == want and untouched and not leaks(shown + got + panel) and "Settings code copied." in g.inner_text("#x-shared") and "Copy settings code" in panel and "their own copy" in panel and g.is_disabled("#x-post") and "Private preview" not in panel, got[:60])
+        f = P.open(NO_PUBLIC_APP + got)
         ok("Appending it to a fresh page restores the settings and results", cfg(f) == cfg(g) and f.evaluate(ROWS) == g.evaluate(ROWS))
     DENY = "navigator.clipboard.writeText=async()=>{throw new Error('blocked')};0"
-    g = at("s323-accept-71"); g.evaluate(DENY); g.click("#x-share"); g.click("#x-copyurl"); P.wait(g)
+    g = P.open(NO_PUBLIC_APP + "#s323-accept-71"); g.evaluate(DENY); g.click("#x-share"); g.click("#x-copyurl"); P.wait(g)
     selected = "(()=>{const e=document.getElementById('x-url');return e.value.slice(e.selectionStart,e.selectionEnd)})()"
     ok("A refused copy says so and leaves the code selected", "blocked" in g.inner_text("#x-shared") and g.evaluate(selected) == "#s323-accept-71")
     tidy_up()
-    # A hosted page keeps its full link, and a configured public address is used. Served from memory: nothing leaves the machine.
+    # Both fixture pages are served from memory; no public service is contacted.
     c = b.new_context(); g = c.new_page(); g.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}})")
-    g.route("**/*", lambda r: r.fulfill(body=page, content_type="text/html")); g.goto("https://hosted.test/sim/#s323-accept-72"); P.wait(g)
+    g.route("**/*", lambda r: r.fulfill(body=page_without_public, content_type="text/html")); g.goto("https://hosted.test/sim/#s323-accept-72"); P.wait(g)
     g.click("#x-share"); g.click("#x-copyurl"); g.wait_for_function("window.copied")
-    ok("A hosted page still copies its full link", g.evaluate("window.copied") == "https://hosted.test/sim/#s323-accept-72" and g.inner_text("#x-copyurl") == "Copy scenario link" and g.is_disabled("#x-post"))
-    g.evaluate("document.querySelector('meta[name=public-url]').content='https://public.test/'"); g.click("#x-closeshare"); g.click("#x-share")
-    ok("A valid configured public address is used", g.input_value("#x-url") == "https://public.test/#s323-accept-72")
-    ok("The build keeps the public address empty", '<meta name="public-url" content="">' in page)
-    # Both copy routes, on a hosted preview and on a file, with and without a dummy public address
-    PUBLIC = "https://public.test/sim/"; CODE = "s323-hold-14p01"; want = PUBLIC + "#" + CODE
-    public = "u=>document.querySelector('meta[name=public-url]').content=u"
-    def panel_copy(g):
-        g.evaluate(CLIP); g.click("#x-share"); shown = g.input_value("#x-url"); g.click("#x-copyurl"); g.wait_for_function("window.copied"); g.click("#x-closeshare"); return shown, g.evaluate("window.copied")
-    hosted = "https://hosted.test/sim/#" + CODE
-    g.goto(hosted.replace("#" + CODE, "?fresh#" + CODE)); P.wait(g); g.evaluate("history.replaceState(null,'',location.pathname+location.hash)")
-    shown, got = panel_copy(g); ok("Hosted preview, no public address: the preview link", shown == got == hosted, got)
-    g.evaluate(public, PUBLIC)
-    shown, got = panel_copy(g)
-    ok("Hosted preview with a public address uses it", shown == got == want, got)
+    ok("Unconfigured hosted build uses a settings code, not its preview address", g.evaluate("window.copied") == "#s323-accept-72" and g.inner_text("#x-copyurl") == "Copy settings code" and g.is_disabled("#x-post") and "hosted.test" not in g.input_value("#x-url"))
     c.close()
-    g = at(CODE); g.evaluate(public, PUBLIC); shown, got = panel_copy(g)
-    ok("Offline with a public address uses it, with no local path", shown == got == want and not leaks(got), got)
+    c = b.new_context(); g = c.new_page()
+    g.add_init_script("window.opened=[];window.open=(...a)=>{window.opened.push(a);return null};Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}})")
+    g.route("**/*", lambda r: r.fulfill(body=page, content_type="text/html")); g.goto("https://hosted.test/sim/#s323-accept-72"); P.wait(g)
+    g.click("#x-share")
+    ok("Production page advertises one canonical public link", g.input_value("#x-url") == PUBLIC_URL + "#s323-accept-72" and g.locator("#x-private").is_hidden() and not g.is_disabled("#x-post"))
+    ok("Opening Share does not post or open a window", g.evaluate("window.opened.length") == 0)
+    g.click("#x-post")
+    ok("X opens a prepared canonical-link draft only after clicking", g.evaluate("window.opened.length===1 && new URL(window.opened[0][0]).hostname==='x.com' && new URLSearchParams(new URL(window.opened[0][0]).search).get('text').includes('https://bitcoinmigration.org/#s323-accept-72')"))
+    c.close()
+    g = P.open(APP + "#s323-hold-14p01")
     g.evaluate(DENY); g.click("#x-share"); g.click("#x-copyurl"); P.wait(g)
-    ok("and a refused copy leaves the public link selected", g.evaluate(selected) == want and "Select the link" in g.inner_text("#x-shared"))
+    want = PUBLIC_URL + "#s323-hold-14p01"
+    ok("Refused public-link copy selects the canonical URL", g.evaluate(selected) == want and "Select the link" in g.inner_text("#x-shared"))
     tidy_up()
 
     print("10. Failure assumption")
@@ -372,7 +413,8 @@ with sync_playwright() as p:
     g = at("s323-T-6"); ok("T-6: all equal, unchanged", all("All five are equal" in words(g, i) for i in ("#s-cslow", "#s-cfast")) and [c[1] for c in cards(g)] == ["", ""])
     g = P.open(APP, w=1366, h=768); g.evaluate(WATCH); edit(g, 89); P.wait(g); g.wait_for_timeout(1000)
     ok("The second line adds no work to a settled edit", g.evaluate("calls") <= 20, str(g.evaluate("calls")))
-    ok("The revised introduction", "which may leave more BTC exposed, though strict wallet defaults could reduce that." in words(g, ".s-lead") and "offers both as separate address types." in words(g, ".s-lead"))
+    ok("The approved DoubleStone and Stonecover introduction",
+       "DoubleStone models two address types, as proposed in Stonecover, where one permits standalone k1 and the other excludes it." in words(g, ".s-lead"))
     tidy_up()
 
     print("One desktop and one phone view")
@@ -397,17 +439,42 @@ with sync_playwright() as p:
         o.evaluate("document.querySelectorAll('#home .s-below details').forEach(d=>d.open=true)"); o.wait_for_timeout(300)
         ok(f"{w}x{h_}: every section open, no sideways scroll", o.evaluate("document.documentElement.scrollWidth<=innerWidth")); o.context.close()
         g.click("#x-share"); P.wait(g)
-        ok(f"{w}x{h_}: the Share panel fits and its buttons are reachable", g.evaluate("['x-url','x-copyurl','x-closeshare','x-private'].every(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})"))
+        ok(f"{w}x{h_}: the Share panel fits, its controls are reachable, and the private-preview warning stays hidden",
+           g.evaluate("['x-url','x-copyurl','x-closeshare','x-post'].every(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})") and g.locator("#x-private").is_hidden())
         capture(g, f"quick-{w}-share.png"); g.click("#x-closeshare")
         ok(f"{w}x{h_}: results on screen, no sideways scroll", g.evaluate("document.documentElement.scrollWidth<=innerWidth") and g.locator("#s-cards" if w > 860 else "#s-sums").is_visible())
-    # heights of the introduction before this wording change
-    tall = {}
-    for w, h_, before in ((390, 660, 226.4), (360, 760, 194.7), (1366, 768, 141.8)):
-        g = P.open(APP, w=w, h=h_); now = g.evaluate("document.querySelector('.s-intro').getBoundingClientRect().height"); g.context.close()
-        tall[f"{w}x{h_}"] = (now, now <= before)
-    ok("The introduction is no taller than before", all(v[1] for v in tall.values()), str({k: v[0] for k, v in tall.items()}))
+    print("16. Header, explainer and credits at release viewports")
+    for w, h_, extra_ in ((1366, 768, {}), (390, 660, {"has_touch": True, "is_mobile": True}), (320, 640, {"has_touch": True, "is_mobile": True})):
+        g = P.open(APP, w=w, h=h_, **extra_)
+        metrics = g.evaluate("""()=>{const top=document.querySelector('.x-top'),how=document.querySelector('#x-how'),share=document.querySelector('#x-share'),
+          intro=document.querySelector('.s-intro'),title=intro.querySelector('h1'),a=top.getBoundingClientRect(),b=how.getBoundingClientRect(),c=share.getBoundingClientRect(),
+          before=intro.getBoundingClientRect().height,head=top.getBoundingClientRect().height,display=how.style.display;
+          how.style.display='none';const without=top.getBoundingClientRect().height;how.style.display=display;
+          return {sameRow:Math.abs(b.top-c.top)<1&&b.right<=c.left,fit:a.left>=0&&a.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth,
+            unchanged:Math.abs(head-without)<1&&before===intro.getBoundingClientRect().height,
+            noOverlap:innerWidth<1200?a.bottom<=intro.getBoundingClientRect().top+1:b.left>=title.getBoundingClientRect().right-parseFloat(getComputedStyle(title).paddingRight),
+            gap:getComputedStyle(document.querySelector('.s-credits')).columnGap,wrap:getComputedStyle(document.querySelector('.s-credits')).flexWrap}}""")
+        ok(f"{w}x{h_}: the two header buttons stay on one row without widening or pushing the introduction",
+           metrics["sameRow"] and metrics["fit"] and metrics["unchanged"] and metrics["noOverlap"], str(metrics))
+        g.click("#x-how")
+        dlg = g.evaluate("""()=>{const d=document.querySelector('#x-how-dialog'),r=d.getBoundingClientRect(),body=d.querySelector('.x-how-body');
+          return {modal:d.matches(':modal'),fit:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
+            noOverflow:d.scrollWidth<=d.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth,
+            bodyScrollable:body.scrollHeight>=body.clientHeight}}""")
+        ok(f"{w}x{h_}: the accessible explainer fits the viewport and scrolls internally",
+           dlg["modal"] and dlg["fit"] and dlg["noOverflow"] and dlg["bodyScrollable"], str(dlg))
+        capture(g, f"quick-{w}-how.png")
+        g.click("#x-how-close"); ok(f"{w}x{h_}: Close works", not g.locator("#x-how-dialog").is_visible())
+        if w == 320:
+            credits_box = g.evaluate("""()=>{const a=[...document.querySelectorAll('.s-credits a')].map(x=>x.getBoundingClientRect());
+              return {stacked:a[1].top>a[0].top,wrap:getComputedStyle(document.querySelector('.s-credits')).flexWrap,
+                gap:getComputedStyle(document.querySelector('.s-credits')).columnGap,overflow:document.documentElement.scrollWidth>innerWidth}}""")
+            ok("320px credits stack naturally without overflow",
+               credits_box == {"stacked": True, "wrap": "wrap", "gap": "24px", "overflow": False}, str(credits_box))
+        g.context.close()
     ok("No script errors and no network requests", not P.errors and not P.network, str((P.errors + P.network)[:3]))
     b.close()
 print(f"      elapsed {time.time() - START:.0f} s")
-if shots: print(f"Screenshots: {shots}")
+if shots:
+    print(f"Screenshots: {shots.relative_to(ROOT) if shots.is_relative_to(ROOT) else 'temporary directory'}")
 finish()

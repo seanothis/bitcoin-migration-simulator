@@ -1,11 +1,50 @@
 <header class="x-top">
+ <button class="x-how" id="x-how" type="button" aria-haspopup="dialog" aria-controls="x-how-dialog">How it works</button>
  <button class="x-share" id="x-share" aria-expanded="false" aria-controls="x-sharebox">Share</button>
  <div class="x-sharebox" id="x-sharebox" hidden role="dialog" aria-label="Share these settings">
   <label for="x-url">Link to these settings</label><input id="x-url" readonly>
-  <p id="x-private">Private preview link. It works only for people with access to this project.</p>
+  <p id="x-private">Public links use the configured simulator address; otherwise Share copies only the settings code.</p>
   <p id="x-shared" role="status"></p>
   <div><button id="x-copyurl">Copy scenario link</button><button id="x-post" disabled aria-describedby="x-nolink">Share on X</button><button id="x-closeshare">Close</button></div>
   <p id="x-nolink">Share on X is available when a public link is configured.</p>
  </div>
 </header>
+<dialog class="x-how-dialog" id="x-how-dialog" aria-labelledby="x-how-title">
+ <div class="x-how-head">
+  <h2 id="x-how-title">How it works</h2>
+  <button class="x-how-close" id="x-how-close" type="button">Close</button>
+ </div>
+ <div class="x-how-body">
+  <section>
+   <h3>What is being compared?</h3>
+   <p>Bitcoin currently relies on a type of cryptographic key called k1. Several proposed upgrades would allow people to move their bitcoin to addresses with additional protection.</p>
+   <p>The proposals differ over whether k1 alone should still be allowed to authorise spending from new addresses.</p>
+  </section>
+  <section>
+   <h3>What does the simulator do?</h3>
+   <p>It follows the same pool of bitcoin under each proposal, month by month, using assumptions about wallet readiness, migration speed, user preferences and available backups.</p>
+   <p>It then compares how much bitcoin would remain at risk if k1 failed on the selected date.</p>
+  </section>
+  <section>
+   <h3>What do the two results mean?</h3>
+   <h4>Slow break</h4>
+   <p>Counts bitcoin that can be spent using k1 alone and whose public key is already exposed.</p>
+   <h4>Fast break</h4>
+   <p>Also counts bitcoin whose public key is hidden but whose owner would have no safe way to spend it if k1 failed.</p>
+   <p>The fast-break calculation gives both types of exposure equal weight. Each bitcoin is counted once.</p>
+  </section>
+  <section>
+   <h3>What are strict wallet defaults?</h3>
+   <p>Participating wallets recommend using k1 and P-521 together by default. Users can opt out. This is a voluntary wallet policy and its effectiveness depends on adoption.</p>
+  </section>
+  <section>
+   <h3>How should I use it?</h3>
+   <p>Start with the suggested assumptions, then change anything you disagree with.</p>
+   <p>Try “Waystone wallets 7 months later” and “Strict defaults 12 months later” to see how the results can change.</p>
+   <p>Lower exposure is better within the selected scenario. BTC at risk does not mean BTC stolen.</p>
+   <p>These are illustrative scenarios. The simulator does not predict whether or when k1 will fail, and assumes P-521 and SHRINCS remain secure.</p>
+  </section>
+  <p class="x-how-method"><a id="x-how-methods" href="#s-methods">Open the methodology and sources section</a></p>
+ </div>
+</dialog>
 <div id="x-badlink" role="alert" hidden><p id="x-badtext"></p><button id="x-dismiss">Dismiss</button></div>

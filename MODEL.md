@@ -1,6 +1,6 @@
 # How the Bitcoin Migration Simulator works
 
-**Engine v3.2.5 · Interface 4.0-rc.8 · 25 December 2026**
+**Engine v3.2.5 · Interface 4.0.0 · 25 December 2026**
 
 [Using the simulator](README.md) · [Comparisons with published data](COMPARISONS.md) · [Change history](CHANGELOG.md)
 

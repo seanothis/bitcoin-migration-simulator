@@ -1,7 +1,7 @@
 // The simulator's one page: assumptions, results and the analytical sections. It holds no model and no settings of its own:
 // every figure is sim() and KIND from the reviewed v3.2.5 engine, on the one settings object the reviewed code holds (window.SIMUI).
 (() => {
-const INTERFACE = '4.0-rc.8';
+const INTERFACE = '4.0.0';
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], home = $('home');
 const ORDER = ['W', 'H', 'HX', 'D', 'DX'], KINDS = ['slow', 'fast'];
 const LABEL = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone + strict defaults', D: 'DoubleStone / flag', DX: 'DoubleStone / flag + strict defaults' };
@@ -630,9 +630,9 @@ function postText(s, link) {
   for (const x of tries) { const t = make(...x); if (fits(t)) return t; }
   return make('Least BTC at risk?', short, '', KINDS.map((k, i) => `${HEAD[k][0]} — ${res[i].startsWith('too close') ? 'too close to call' : res[i]}${rough.has(k) ? ' (rough)' : ''}`));
 }
-// An address other people can use: the configured public one, or a hosted page's own. A file on this computer, or an
-// embedded page, has none: its address is never shown or copied, only the settings code.
-const shareBase = () => publicURL() || (/^https?:$/.test(location.protocol) && !window.claude ? location.href.split('#')[0] : '');
+// Only the configured public website can receive a full link. Unconfigured copies
+// expose only the settings code, never the current host or local path.
+const shareBase = () => publicURL();
 // The one place a shared link is built
 const shareURL = () => shareBase() + '#' + SIMUI.share();
 const OFFLINE_HELP = 'Share this code with someone who has their own copy of the simulator. They can add it to the end of their simulator’s address and press Enter.';
@@ -675,6 +675,15 @@ function postX() {
   const l = buildLink(); if (!l.pub || !l.url) return refreshShare();
   window.open(composer(l.url), '_blank', 'noopener,noreferrer');
 }
+const howDialog = $('x-how-dialog'), howButton = $('x-how');
+howButton.addEventListener('click', () => howDialog.showModal());
+$('x-how-close').addEventListener('click', () => howDialog.close());
+howDialog.addEventListener('click', e => { if (e.target === howDialog) howDialog.close(); });
+howDialog.addEventListener('close', () => howButton.focus({ preventScroll: true }));
+$('x-how-methods').addEventListener('click', () => {
+  howDialog.close();
+  $('s-methods').open = true;
+});
 function share(open) {
   shareBox.hidden = !open; shareBtn.setAttribute('aria-expanded', open);
   if (!open) return;

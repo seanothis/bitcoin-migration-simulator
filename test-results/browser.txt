@@ -14,7 +14,7 @@ One settled edit, acceptance 90 to 89, sections closed
   pass  A closed section is only marked stale
   pass  Reopening shows the latest settings
 Each action straight after its own fresh edit
-  pass  Settings code copies and reopens with the edit  [#s323-accept-81]
+  pass  Canonical link copies and reopens with the edit  [https://bitcoinmigration.org/#s323-accept-81]
   pass  CSV equals v3.2.5 for the edited settings
   pass  JSON equals v3.2.5: every existing field and warning  [[]]
   pass  Copied summary equals v3.2.5, plus the five-option block
@@ -23,6 +23,14 @@ Each action straight after its own fresh edit
   pass  Downloads gives simulator/checks.js byte for byte
   pass  Downloads gives MODEL.md byte for byte
   pass  Downloads gives simulator/data/inputs.json byte for byte
+How it works, footer links and public credits
+  pass  How it works contains every requested topic
+  pass  Escape closes the dialog, restores focus and changes no settings, results, scroll or calculations
+  pass  The visible Close button closes and restores focus
+  pass  Clicking outside closes the dialog
+  pass  The explainer links to the open methodology and sources section
+  pass  Credits use exactly the approved aliases and links with 24px spacing
+  pass  Methodology contains the exact GitHub source link
 1. Input precision
   pass  2.8% stays distinct after blur, opening a section and reload  [['2.8', '2.8', '2.8'] s323-hold-14]
   pass  2.8%: Waystone against strict Hashstone 50,135 BTC  [Not settled]
@@ -45,7 +53,7 @@ Each action straight after its own fresh edit
   pass  hold-31: copied text says the same
   pass  hold-31: the JSON warning is preserved
   pass  Share text leaves settled leaders unmarked for hold-31
-  pass  Share text flags an unsettled overall comparison and posting stays disabled
+  pass  Share text flags an unsettled comparison and the configured composer is available
   pass  vis-20: the overall warning remains
 5. Fast-break help
   pass  Exact wording
@@ -57,28 +65,26 @@ Each action straight after its own fresh edit
   pass  Added beside the six, loads defStart=12
   pass  Month 48 fast break: Waystone 62,362 BTC below strict Hashstone
   pass  Restore and link reload return the preset
-  pass  Interface version is 4.0-rc.8
+  pass  Interface version is 4.0.0
 8. Reset
   pass  The starting point for Reset differs in figures and leaders
   pass  Reset restores the starting settings and scenario  [s323]
   pass  Reset restores the displayed figures and leaders
   pass  The previous scenario fragment is cleared
   pass  Undo Reset restores the settings and figures
-9. Offline sharing
-  pass  Share shows and copies only the code #s323-defStart-12  [#s323-defStart-12]
+9. Canonical public sharing and safe unconfigured fallback
+  pass  Unconfigured build copies only the code #s323-defStart-12  [#s323-defStart-12]
   pass  Appending it to a fresh page restores the settings and results
-  pass  Share shows and copies only the code #s323-hold-14p01  [#s323-hold-14p01]
+  pass  Unconfigured build copies only the code #s323-hold-14p01  [#s323-hold-14p01]
   pass  Appending it to a fresh page restores the settings and results
-  pass  Share shows and copies only the code #s323-bL-5p1020408163265  [#s323-bL-5p1020408163265305-bM-5p1020408163265305-bS-5p10204]
+  pass  Unconfigured build copies only the code #s323-bL-5p1020408163265  [#s323-bL-5p1020408163265305-bM-5p1020408163265305-bS-5p10204]
   pass  Appending it to a fresh page restores the settings and results
   pass  A refused copy says so and leaves the code selected
-  pass  A hosted page still copies its full link
-  pass  A valid configured public address is used
-  pass  The build keeps the public address empty
-  pass  Hosted preview, no public address: the preview link  [https://hosted.test/sim/#s323-hold-14p01]
-  pass  Hosted preview with a public address uses it  [https://public.test/sim/#s323-hold-14p01]
-  pass  Offline with a public address uses it, with no local path  [https://public.test/sim/#s323-hold-14p01]
-  pass  and a refused copy leaves the public link selected
+  pass  Unconfigured hosted build uses a settings code, not its preview address
+  pass  Production page advertises one canonical public link
+  pass  Opening Share does not post or open a window
+  pass  X opens a prepared canonical-link draft only after clicking
+  pass  Refused public-link copy selects the canonical URL
 10. Failure assumption
   pass  The introduction states it, and names the proposals in bold
   pass  The strict-default requirement is in that setting's information
@@ -133,7 +139,7 @@ Desktop: results stay in view with More assumptions open
   pass  1366x768: closed again, the layout is as before
   pass  900x700: cards in view down the whole panel, sections never covered  [[True, 0, 0, 26]]
   pass  900x700: closed again, the layout is as before
-  pass  1366x480: too short, so the page scrolls normally  [[False, 0, 27, 29]]
+  pass  1366x480: too short, so the page scrolls normally  [[False, 0, 28, 29]]
   pass  1366x480: closed again, the layout is as before
 14. Settings without a control
   pass  Disclosed by name and value  [Also changed: block space 3%, shared allocation.]
@@ -167,20 +173,31 @@ Desktop: results stay in view with More assumptions open
   pass  vis-90: practical tie, no margin or second line  [[['Too close to call (within 50,000 BTC)', ''], ['Too close to call (within 50,000 BTC)', '']]]
   pass  T-6: all equal, unchanged
   pass  The second line adds no work to a settled edit  [20]
-  pass  The revised introduction
+  pass  The approved DoubleStone and Stonecover introduction
 One desktop and one phone view
   pass  1366x768: the full preference fits the field
   pass  1366x768: the new status lines fit on one line  [[]]
   pass  1366x768: every section open, no sideways scroll
-  pass  1366x768: the Share panel fits and its buttons are reachable
+  pass  1366x768: the Share panel fits, its controls are reachable, and the private-preview warning stays hidden
   pass  1366x768: results on screen, no sideways scroll
   pass  390x660: the full preference fits the field
   pass  390x660: the new status lines fit on one line  [[]]
   pass  390x660: every section open, no sideways scroll
-  pass  390x660: the Share panel fits and its buttons are reachable
+  pass  390x660: the Share panel fits, its controls are reachable, and the private-preview warning stays hidden
   pass  390x660: results on screen, no sideways scroll
-  pass  The introduction is no taller than before  [{'390x660': 210.8125, '360x760': 181, '1366x768': 141.75}]
+16. Header, explainer and credits at release viewports
+  pass  1366x768: the two header buttons stay on one row without widening or pushing the introduction  [{'sameRow': True, 'fit': True, 'unchanged': True, 'noOverlap': True, 'gap': '24px', 'wrap': 'wrap'}]
+  pass  1366x768: the accessible explainer fits the viewport and scrolls internally  [{'modal': True, 'fit': True, 'noOverflow': True, 'bodyScrollable': True}]
+  pass  1366x768: Close works
+  pass  390x660: the two header buttons stay on one row without widening or pushing the introduction  [{'sameRow': True, 'fit': True, 'unchanged': True, 'noOverlap': True, 'gap': '24px', 'wrap': 'wrap'}]
+  pass  390x660: the accessible explainer fits the viewport and scrolls internally  [{'modal': True, 'fit': True, 'noOverflow': True, 'bodyScrollable': True}]
+  pass  390x660: Close works
+  pass  320x640: the two header buttons stay on one row without widening or pushing the introduction  [{'sameRow': True, 'fit': True, 'unchanged': True, 'noOverlap': True, 'gap': '24px', 'wrap': 'wrap'}]
+  pass  320x640: the accessible explainer fits the viewport and scrolls internally  [{'modal': True, 'fit': True, 'noOverflow': True, 'bodyScrollable': True}]
+  pass  320x640: Close works
+  pass  320px credits stack naturally without overflow  [{'stacked': True, 'wrap': 'wrap', 'gap': '24px', 'overflow': False}]
   pass  No script errors and no network requests  [[]]
-      elapsed 91 s
+      elapsed 94 s
+Screenshots: test-results/screenshots
 
-162 of 162 passed
+176 of 176 passed

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="public-url" content="">
+<meta name="public-url" content="https://bitcoinmigration.org/">
 <title>Bitcoin Migration Simulator | Waystone, Hashstone and DoubleStone</title>
 <meta name="description" content="Explore how much bitcoin each proposed upgrade would leave at risk, under assumptions you choose. Not a forecast.">
 <style>
@@ -102,15 +102,32 @@ body[data-mode=home]{font-size:14px;line-height:1.45}
 /* ---------- mode selector and Share, on every view ---------- */
 .x-top{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px max(16px,calc((100% - 1320px)/2 + 28px));position:relative;font-size:14px}
 .x-modes{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden;background:var(--bg)}
-.x-modes button,.x-share,.x-sharebox button{border:0;background:none;color:var(--ink);cursor:pointer;min-height:36px;padding:0 14px;font:inherit}
+.x-modes button,.x-how,.x-share,.x-sharebox button{border:0;background:none;color:var(--ink);cursor:pointer;min-height:36px;padding:0 14px;font:inherit}
 .x-modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.x-share,.x-sharebox button{border:1px solid var(--rule);border-radius:9px;font-weight:600}
+.x-how,.x-share,.x-sharebox button{border:1px solid var(--rule);border-radius:9px;font-weight:600}
 .x-sharebox button:disabled{opacity:.55;cursor:default}
 .x-sharebox{position:absolute;top:100%;right:max(16px,calc((100% - 1320px)/2 + 28px));z-index:30;width:min(380px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:12px;box-shadow:0 12px 32px rgb(0 0 0/.18)}
 .x-sharebox label{font-weight:600}.x-sharebox input{display:block;width:100%;margin:6px 0;height:40px;padding:0 8px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);font:12.5px ui-monospace,Menlo,monospace}
 .x-sharebox p{font-size:12.5px;color:var(--soft);min-height:18px;margin:0 0 6px}.x-sharebox div{display:flex;flex-wrap:wrap;gap:8px}#x-nolink{min-height:0;margin:8px 0 0}#x-private{margin:0}
 @media(min-width:1200px){body[data-mode=home] .x-top{position:absolute;right:0;top:0;z-index:20;padding-top:10px}body[data-mode=home] .x-sharebox{right:max(16px,calc((100vw - 1320px)/2 + 28px))}}
-@media(max-width:860px){.x-top{padding:6px 12px 0}.x-modes button,.x-share,.x-sharebox button{min-height:44px}}
+@media(max-width:860px){.x-top{padding:6px 12px 0}.x-modes button,.x-how,.x-share,.x-sharebox button{min-height:44px}}
+.x-how-dialog{width:min(700px,calc(100vw - 32px));max-height:min(86vh,820px);margin:auto;padding:0;border:1px solid var(--rule);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 18px 55px rgb(0 0 0/.28)}
+.x-how-dialog::backdrop{background:rgb(16 18 22/.58)}
+.x-how-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px 12px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.x-how-head h2{font:600 22px/1.2 Inter,system-ui,sans-serif}
+.x-how-close{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.x-how-body{max-height:calc(min(86vh,820px) - 68px);overflow:auto;padding:16px 24px 24px;font:14px/1.55 Inter,system-ui,sans-serif}
+.x-how-body section+section{margin-top:18px}
+.x-how-body h3{margin:0 0 6px;font-size:16px;line-height:1.3}
+.x-how-body h4{margin:10px 0 3px;font-size:14px}
+.x-how-body p{margin:0 0 8px;color:var(--soft)}
+.x-how-body a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.x-how-body .x-how-method{margin-top:18px}
+@media(max-width:600px){
+ .x-how-dialog{position:fixed;inset:auto 0 0;width:100vw;max-width:none;max-height:90dvh;margin:0;border-radius:16px 16px 0 0}
+ .x-how-head{padding:12px 16px 10px}
+ .x-how-body{max-height:calc(90dvh - 60px);padding:12px 16px 24px}
+}
 html{scrollbar-gutter:stable}
 [data-view=analysis] #x-warn{font-size:14px;border-left:3px solid var(--hash);padding:8px 12px;margin:14px max(5vw,16px) 0}#x-warn p+p{margin-top:6px}
 .x-try{display:block;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;background:none;border-radius:8px;min-height:44px;padding:4px 12px;cursor:pointer;margin:4px 0;text-align:left}
@@ -224,6 +241,8 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-ex{margin-top:10px}#home .s-try{display:block;border:1.5px solid var(--blue);border-radius:8px;color:var(--blue);background:var(--card);font-weight:600;min-height:40px;padding:4px 12px;margin-top:4px;text-align:left;max-width:100%;overflow-wrap:anywhere}
 #home .s-scroll{overflow-x:auto}#home .s-body table{border-collapse:collapse;width:100%;max-width:640px}#home .s-body :where(th,td){text-align:right;padding:4px 0 4px 8px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink);vertical-align:bottom}#home .s-body :where(th:first-child,td:first-child){text-align:left;padding-left:0}
 #home .s-foot{grid-column:2;grid-row:3;font-size:12px;color:var(--soft);padding:12px 0 28px}#home .s-foot p+p{margin-top:4px}
+#home .s-foot .s-credits{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:8px}
+#home .s-foot .s-credits a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
 #home .s-sums,#home .s-adjust,#home .s-showing{display:none}
 #home dialog{display:none}
 @media(min-width:861px) and (max-height:820px){
@@ -329,21 +348,60 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 <a class="x-skip" href="#main">Skip to the simulator</a>
 <div id="x-toast" role="status" aria-live="polite"></div>
 <header class="x-top">
+ <button class="x-how" id="x-how" type="button" aria-haspopup="dialog" aria-controls="x-how-dialog">How it works</button>
  <button class="x-share" id="x-share" aria-expanded="false" aria-controls="x-sharebox">Share</button>
  <div class="x-sharebox" id="x-sharebox" hidden role="dialog" aria-label="Share these settings">
   <label for="x-url">Link to these settings</label><input id="x-url" readonly>
-  <p id="x-private">Private preview link. It works only for people with access to this project.</p>
+  <p id="x-private">Public links use the configured simulator address; otherwise Share copies only the settings code.</p>
   <p id="x-shared" role="status"></p>
   <div><button id="x-copyurl">Copy scenario link</button><button id="x-post" disabled aria-describedby="x-nolink">Share on X</button><button id="x-closeshare">Close</button></div>
   <p id="x-nolink">Share on X is available when a public link is configured.</p>
  </div>
 </header>
+<dialog class="x-how-dialog" id="x-how-dialog" aria-labelledby="x-how-title">
+ <div class="x-how-head">
+  <h2 id="x-how-title">How it works</h2>
+  <button class="x-how-close" id="x-how-close" type="button">Close</button>
+ </div>
+ <div class="x-how-body">
+  <section>
+   <h3>What is being compared?</h3>
+   <p>Bitcoin currently relies on a type of cryptographic key called k1. Several proposed upgrades would allow people to move their bitcoin to addresses with additional protection.</p>
+   <p>The proposals differ over whether k1 alone should still be allowed to authorise spending from new addresses.</p>
+  </section>
+  <section>
+   <h3>What does the simulator do?</h3>
+   <p>It follows the same pool of bitcoin under each proposal, month by month, using assumptions about wallet readiness, migration speed, user preferences and available backups.</p>
+   <p>It then compares how much bitcoin would remain at risk if k1 failed on the selected date.</p>
+  </section>
+  <section>
+   <h3>What do the two results mean?</h3>
+   <h4>Slow break</h4>
+   <p>Counts bitcoin that can be spent using k1 alone and whose public key is already exposed.</p>
+   <h4>Fast break</h4>
+   <p>Also counts bitcoin whose public key is hidden but whose owner would have no safe way to spend it if k1 failed.</p>
+   <p>The fast-break calculation gives both types of exposure equal weight. Each bitcoin is counted once.</p>
+  </section>
+  <section>
+   <h3>What are strict wallet defaults?</h3>
+   <p>Participating wallets recommend using k1 and P-521 together by default. Users can opt out. This is a voluntary wallet policy and its effectiveness depends on adoption.</p>
+  </section>
+  <section>
+   <h3>How should I use it?</h3>
+   <p>Start with the suggested assumptions, then change anything you disagree with.</p>
+   <p>Try “Waystone wallets 7 months later” and “Strict defaults 12 months later” to see how the results can change.</p>
+   <p>Lower exposure is better within the selected scenario. BTC at risk does not mean BTC stolen.</p>
+   <p>These are illustrative scenarios. The simulator does not predict whether or when k1 will fail, and assumes P-521 and SHRINCS remain secure.</p>
+  </section>
+  <p class="x-how-method"><a id="x-how-methods" href="#s-methods">Open the methodology and sources section</a></p>
+ </div>
+</dialog>
 <div id="x-badlink" role="alert" hidden><p id="x-badtext"></p><button id="x-dismiss">Dismiss</button></div>
 <main id="main">
 <div data-view="home" id="home">
 <header class="s-wrap s-intro">
  <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
- <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed, though strict wallet defaults could reduce that. <b>DoubleStone</b>, similar to Stonecover, offers both as separate address types. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
+ <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed, though strict wallet defaults could reduce that. <b>DoubleStone</b> models two address types, as proposed in Stonecover, where one permits standalone k1 and the other excludes it. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
  <p class="s-defs">k1 is Bitcoin’s secp256k1 curve. We assume only k1 fails and that P-521 and SHRINCS remain secure.</p>
 </header>
 <div class="s-wrap s-grid">
@@ -405,6 +463,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
    <p>Most settings are assumptions about what people and wallets will do, and nobody knows how likely they are. The simulator does not quantify privacy, fungibility, political, confiscation-resistance or wider systemic considerations. The page flags changes between monthly and 16-step results. Finer steps can still change a close call.</p>
    <p>The model has no separate address flag. It uses DoubleStone as a proxy, which does not show that their engineering, privacy or political effects would match.</p>
    <p>Code: MIT licence. Coin-size data from Bitview and public-key shares from Written in Bitcoin: CC BY 4.0. Inter and Spectral fonts: SIL Open Font License.</p>
+    <p><a href="https://github.com/seanothis/bitcoin-migration-simulator" rel="noopener noreferrer">View source code on GitHub</a></p>
    <details class="s-detail" id="s-fullmethod"><summary>Full method, limits, sources and licences</summary><div class="s-method"><section class="band"><div class="in"><p class="soft sm">Nic Carter's <a href="https://bitcoinmigration.pages.dev/">How long does Bitcoin have to migrate?</a> estimates how much time there may be. This page asks a different question: which design leaves less bitcoin at risk in that time, under assumptions you choose.</p></div></section><section id="x-limits" class="band"><div class="in">
 <h2>What's built in, and what isn't</h2>
 <div class="tri">
@@ -498,7 +557,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 </div>
 </div></section><section class="band alt"><div class="in">
 <h2>Documentation and source</h2>
-<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0-rc.8.</p>
+<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0.0.</p>
 <p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
 <button class="x-link" data-x-read="x-modeldoc" aria-expanded="false" aria-controls="x-doc">Read how the model works (MODEL.md)</button>
 <button class="x-link" data-x-read="x-inputs" aria-expanded="false" aria-controls="x-doc">Read the inputs and their sources (inputs.json)</button></p>
@@ -735,7 +794,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
  </section>
  <footer class="s-foot">
   <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
-  <p>Model v3.2.5 · interface 4.0 release candidate 8</p>
+   <p>Model v3.2.5 · interface 4.0.0</p>
+   <p class="s-credits"><span>Website produced by <a href="https://x.com/block2future" rel="noopener noreferrer">@block2future</a></span><a href="https://github.com/seanothis/bitcoin-migration-simulator" rel="noopener noreferrer">seanothis on GitHub</a></p>
  </footer>
 </div>
 <dialog id="s-sheet" aria-labelledby="s-sheeth">
@@ -816,7 +876,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 </main>
 <script type="text/plain" id="x-modeldoc"># How the Bitcoin Migration Simulator works
 
-**Engine v3.2.5 · Interface 4.0-rc.8 · 25 December 2026**
+**Engine v3.2.5 · Interface 4.0.0 · 25 December 2026**
 
 [Using the simulator](README.md) · [Comparisons with published data](COMPARISONS.md) · [Change history](CHANGELOG.md)
 
@@ -1928,7 +1988,7 @@ swap('json',()=>{current();let text=json();const extra=window.SIMHOME?.warnings(
 // The simulator's one page: assumptions, results and the analytical sections. It holds no model and no settings of its own:
 // every figure is sim() and KIND from the reviewed v3.2.5 engine, on the one settings object the reviewed code holds (window.SIMUI).
 (() => {
-const INTERFACE = '4.0-rc.8';
+const INTERFACE = '4.0.0';
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], home = $('home');
 const ORDER = ['W', 'H', 'HX', 'D', 'DX'], KINDS = ['slow', 'fast'];
 const LABEL = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone + strict defaults', D: 'DoubleStone / flag', DX: 'DoubleStone / flag + strict defaults' };
@@ -2756,9 +2816,9 @@ function postText(s, link) {
   for (const x of tries) { const t = make(...x); if (fits(t)) return t; }
   return make('Least BTC at risk?', short, '', KINDS.map((k, i) => `${HEAD[k][0]} — ${res[i].startsWith('too close') ? 'too close to call' : res[i]}${rough.has(k) ? ' (rough)' : ''}`));
 }
-// An address other people can use: the configured public one, or a hosted page's own. A file on this computer, or an
-// embedded page, has none: its address is never shown or copied, only the settings code.
-const shareBase = () => publicURL() || (/^https?:$/.test(location.protocol) && !window.claude ? location.href.split('#')[0] : '');
+// Only the configured public website can receive a full link. Unconfigured copies
+// expose only the settings code, never the current host or local path.
+const shareBase = () => publicURL();
 // The one place a shared link is built
 const shareURL = () => shareBase() + '#' + SIMUI.share();
 const OFFLINE_HELP = 'Share this code with someone who has their own copy of the simulator. They can add it to the end of their simulator’s address and press Enter.';
@@ -2801,6 +2861,15 @@ function postX() {
   const l = buildLink(); if (!l.pub || !l.url) return refreshShare();
   window.open(composer(l.url), '_blank', 'noopener,noreferrer');
 }
+const howDialog = $('x-how-dialog'), howButton = $('x-how');
+howButton.addEventListener('click', () => howDialog.showModal());
+$('x-how-close').addEventListener('click', () => howDialog.close());
+howDialog.addEventListener('click', e => { if (e.target === howDialog) howDialog.close(); });
+howDialog.addEventListener('close', () => howButton.focus({ preventScroll: true }));
+$('x-how-methods').addEventListener('click', () => {
+  howDialog.close();
+  $('s-methods').open = true;
+});
 function share(open) {
   shareBox.hidden = !open; shareBtn.setAttribute('aria-expanded', open);
   if (!open) return;

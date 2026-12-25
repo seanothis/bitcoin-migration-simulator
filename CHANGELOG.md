@@ -1,5 +1,14 @@
 # Change log
 
+## 4.0.0 · 25 December 2026
+
+Engine v3.2.5 · Settings code `s323`
+
+- Added an accessible “How it works” dialog, the approved DoubleStone and Stonecover introduction, and the requested source and project credits.
+- Public sharing now uses the canonical `https://bitcoinmigration.org/` address. Builds without a configured public address copy only the settings code; Share on X opens a draft only when clicked.
+- Updated the public release documentation, interface version, screenshots and verification records. The offline simulator remains available.
+- The computational engine, starting assumptions, scenarios, numerical methods, results and settings codes are unchanged.
+
 ## 4.0-rc.8 · 25 December 2026
 
 **Private release candidate** · Engine v3.2.5 · Settings code `s323`

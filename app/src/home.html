@@ -1,7 +1,7 @@
 <div data-view="home" id="home">
 <header class="s-wrap s-intro">
  <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
- <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed, though strict wallet defaults could reduce that. <b>DoubleStone</b>, similar to Stonecover, offers both as separate address types. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
+ <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed, though strict wallet defaults could reduce that. <b>DoubleStone</b> models two address types, as proposed in Stonecover, where one permits standalone k1 and the other excludes it. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
  <p class="s-defs">k1 is Bitcoin’s secp256k1 curve. We assume only k1 fails and that P-521 and SHRINCS remain secure.</p>
 </header>
 <div class="s-wrap s-grid">
@@ -63,6 +63,7 @@
    <p>Most settings are assumptions about what people and wallets will do, and nobody knows how likely they are. The simulator does not quantify privacy, fungibility, political, confiscation-resistance or wider systemic considerations. The page flags changes between monthly and 16-step results. Finer steps can still change a close call.</p>
    <p>The model has no separate address flag. It uses DoubleStone as a proxy, which does not show that their engineering, privacy or political effects would match.</p>
    <p>Code: MIT licence. Coin-size data from Bitview and public-key shares from Written in Bitcoin: CC BY 4.0. Inter and Spectral fonts: SIL Open Font License.</p>
+    <p><a href="https://github.com/seanothis/bitcoin-migration-simulator" rel="noopener noreferrer">View source code on GitHub</a></p>
    <details class="s-detail" id="s-fullmethod"><summary>Full method, limits, sources and licences</summary><div class="s-method">@@METHOD@@</div></details></div></details>
   <details class="s-detail" id="s-downloads"><summary>Downloads</summary><div class="s-body"><p>These use the settings on screen, including any listed above the results.</p>
    <p class="s-row3"><button class="s-btn" data-x-run="csv">Download results (CSV)</button><button class="s-btn" data-x-run="json">Download settings (JSON)</button><button class="s-btn" data-x-run="copy">Copy a summary</button></p>
@@ -71,7 +72,8 @@
  </section>
  <footer class="s-foot">
   <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
-  <p>Model v3.2.5 · interface 4.0 release candidate 8</p>
+   <p>Model v3.2.5 · interface 4.0.0</p>
+   <p class="s-credits"><span>Website produced by <a href="https://x.com/block2future" rel="noopener noreferrer">@block2future</a></span><a href="https://github.com/seanothis/bitcoin-migration-simulator" rel="noopener noreferrer">seanothis on GitHub</a></p>
  </footer>
 </div>
 <dialog id="s-sheet" aria-labelledby="s-sheeth">

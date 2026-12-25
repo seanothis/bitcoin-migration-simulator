@@ -1,6 +1,8 @@
 # Bitcoin Migration Simulator
 
-**4.0-rc.8** · Engine **v3.2.5** · Private release candidate · 25 December 2026
+**4.0.0** · Engine **v3.2.5** · 25 December 2026
+
+[Run the simulator](https://bitcoinmigration.org/)
 
 [Open the standalone file](index.html) · [Model and worked example](MODEL.md) · [Comparisons with published data](COMPARISONS.md) · [Changes](CHANGELOG.md) · [Test record](test-results/REPORT.md)
 
@@ -165,7 +167,7 @@ A practical tie includes gaps of up to 50,000 BTC at the start. This is a report
 
 ## Save or reproduce a scenario
 
-Use **Share** to copy your settings. From a downloaded file, or an embedded page without a shareable address, **Copy settings code** copies only the fragment, for example `#s323-defStart-12` (the delayed-defaults preset). It never includes the file's location. The recipient adds the code to the end of their own simulator's address and presses Enter. A hosted page copies a full link. The release has an empty public URL and posting is disabled.
+On the public site, **Share** copies a canonical `bitcoinmigration.org` link with your settings. **Share on X** opens a prepared draft only after you click it; it never posts automatically. A downloaded or embedded build without a configured public address copies only the settings code, for example `#s323-defStart-12` (the delayed-defaults preset). It never includes a local path or preview address. Add that code to the end of the recipient's simulator address to reopen the scenario.
 
 Under **Downloads**, CSV contains monthly balances for five options from month 0 to 120. JSON carries precise settings and warnings. **Copy a summary** includes the settings code and all five results. Use the code or JSON for exact reproduction. The filenames of model exports still carry the engine version. The [model guide](MODEL.md#reproduction) explains the older `s32` links and the scope of warnings.
 
