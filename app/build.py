@@ -51,7 +51,7 @@ jumps = [(i, n) for i, n, _ in analysis_parts] + [("x-scenarios", "All scenarios
 jumps = [("x-reversals", "Reversal examples")] + jumps[:-1] + [("x-doublestone", "DoubleStone"), jumps[-1]]
 docs = f'''<section class="band alt"><div class="in">
 <h2>Documentation and source</h2>
-<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0-rc.7.</p>
+<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0-rc.8.</p>
 <p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
 <button class="x-link" data-x-read="x-modeldoc" aria-expanded="false" aria-controls="x-doc">Read how the model works (MODEL.md)</button>
 <button class="x-link" data-x-read="x-inputs" aria-expanded="false" aria-controls="x-doc">Read the inputs and their sources (inputs.json)</button></p>

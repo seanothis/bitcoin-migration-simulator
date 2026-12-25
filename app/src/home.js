@@ -1,7 +1,7 @@
 // The simulator's one page: assumptions, results and the analytical sections. It holds no model and no settings of its own:
 // every figure is sim() and KIND from the reviewed v3.2.5 engine, on the one settings object the reviewed code holds (window.SIMUI).
 (() => {
-const INTERFACE = '4.0-rc.7';
+const INTERFACE = '4.0-rc.8';
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], home = $('home');
 const ORDER = ['W', 'H', 'HX', 'D', 'DX'], KINDS = ['slow', 'fast'];
 const LABEL = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone + strict defaults', D: 'DoubleStone / flag', DX: 'DoubleStone / flag + strict defaults' };
@@ -34,9 +34,9 @@ const month = m => `${MON[(11 + m) % 12]} ${2026 + Math.floor((11 + m) / 12)}`;
 const mo = n => `${n} month${n === 1 ? '' : 's'}`;
 const fmt = x => x === 0 ? '0' : x < 5000 ? '<0.01M' : (x / 1e6).toFixed(2) + 'M';
 // A gap to about two figures: 190k, 9.5k, 400, 1.2M. It is rounded only after subtracting.
-const about = x => { if (x < .5) return 'under 1'; const r = +x.toPrecision(2); return r >= 1e6 ? `${+(r / 1e6).toPrecision(2)}M` : r >= 1000 ? `${+(r / 1000).toPrecision(2)}k` : `${Math.round(r)}`; };
+const about = x => { if (x < .5) return 'under 1'; const r = +x.toPrecision(x >= 995000 ? 3 : 2); return r >= 1e6 ? `${+(r / 1e6).toPrecision(3)}M` : r >= 1000 ? `${+(r / 1000).toPrecision(2)}k` : `${Math.round(r)}`; };
 // Never let rounding make a clear gap look like the tie band
-const gapText = (x, tie) => tie && x > tie && +x.toPrecision(2) <= tie ? `just over ${about(tie)} BTC` : `≈ ${about(x)} BTC`;
+const gapText = (x, tie) => tie && x > tie && +x.toPrecision(2) <= tie ? `just over ${about(tie)} BTC` : `≈\u00a0${about(x)} BTC`;
 const amp = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
 const and = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const strict = o => o === 'HX' || o === 'DX';
@@ -66,13 +66,32 @@ function condition(c) {
 }
 // Upgrade names with their wallet-default condition, for sentences: predicted results keep the qualifier
 const phrase = set => { const n = naming(set), cond = condition({ set }); return !cond ? n.title : /^With (strict|or)/.test(cond) ? `${n.title} ${cond[0].toLowerCase()}${cond.slice(1)}` : `${n.title} (${cond})`; };
+/* The headline margin is measured against another proposal, never the same one under a different wallet default */
+const PROPOSAL = { W: 'W', H: 'H', HX: 'H', D: 'D', DX: 'D' };
+// The lowest rows of every proposal that isn't among the leaders, and how far above the lead they are
+function rivalOf(c) {
+  const taken = new Set(c.set.map(o => PROPOSAL[o])), rest = Object.keys(c.v).filter(o => !taken.has(PROPOSAL[o]));
+  if (!rest.length) return null;
+  const at = Math.min(...rest.map(o => c.v[o]));
+  return { set: ORDER.filter(o => rest.includes(o) && c.v[o] - at < CENT), gap: at - c.min };
+}
+function rivalName(set) {
+  const list = [...new Set(set.map(o => PROPOSAL[o]))].map(p => {
+    const plain = set.includes(p), st = set.includes(p + 'X');
+    return { name: WHO[p], st: st && !plain, both: st && plain };
+  });
+  if (list.every(x => x.st)) return `${amp(list.map(x => x.name))} (strict)`;
+  return amp(list.map(x => x.st ? `strict ${x.name}` : x.both ? `${x.name} (with or without strict)` : x.name));
+}
 function conclusion(c) {
   if (c.all) return { eyebrow: 'No difference', title: 'All five are equal', cond: '', at: exposure(c), margin: 'All five options have the same exposure.' };
   const n = naming(c.set), cond = condition(c);
   if (c.tie) return { tie: true, eyebrow: 'Practical tie', title: n.title, cond, at: exposure(c), margin: `Too close to call (within ${(S.tie * 1000).toLocaleString('en')} BTC)` };
   const eyebrow = new Set(c.set.map(o => WHO[o])).size > 1 ? 'Joint lowest' : 'Lowest exposure';
-  if (c.next === null) return { eyebrow, title: n.title, cond, at: exposure(c), margin: 'Every other option is equal to it.' };
-  return { eyebrow, title: n.title, cond, at: exposure(c), margin: `${gapText(c.next - c.min, S.tie * 1000)} less than the next lowest` };
+  const other = rivalOf(c);
+  if (!other) return { eyebrow, title: n.title, cond, at: exposure(c), margin: '' };     // every proposal is among the leaders
+  const gap = gapText(other.gap, S.tie * 1000), who = rivalName(other.set);
+  return { eyebrow, title: n.title, cond, at: exposure(c), margin: `${gap} less at risk than ${who}`, brief: `${gap} less than ${who}` };
 }
 const condClass = x => / with strict|^With strict/.test(x) ? 's-cond strict' : 's-cond';
 
@@ -205,6 +224,18 @@ function warnings(s = S) {
     break: z.break, compared: z.compared, monthly: { lowest: z.monthly.set, tie: z.monthly.tie }, steps_16: { lowest: z.fine.set, tie: z.fine.tie },
     text: `Treat the ${z.break}-break comparison as rough: it depends on the model’s time step. With monthly steps, ${say(z.monthly)}${z.compared === 'all five options' ? '' : ' (without strict defaults)'}. With 16 steps a month, ${say(z.fine)}.`
   }));
+}
+/* When only strict-default rows lead, the same question without them. It waits for the finer-step check and uses its results. */
+function withoutStrict(k) {
+  const c = compare(S, k), r = checked.get(pack(S));
+  if (!r || r.unsettled[k] || c.all || !c.set.every(strict)) return '';
+  const os = ['W', 'H', 'D'], p = compare(S, k, os), say = text => `Without strict defaults, ${text}.`;
+  if (sig(p) !== sig(compare(S, k, os, 16))) return say('the result isn’t settled: it changes with finer time steps');
+  if (p.tie) return say('it’s too close to call');
+  if (p.set.length === 3) return say('Waystone, Hashstone and DoubleStone are equal');
+  const still = p.set.join() === [...new Set(c.set.map(o => PROPOSAL[o]))].join();
+  const verb = p.set.length > 1 ? (still ? 'still lead' : 'lead') : (still ? 'still leads' : 'leads');
+  return say(`${and(p.set.map(o => WHO[o]))} ${verb} by ${gapText(p.next - p.min, S.tie * 1000)}`);
 }
 function standing() {
   const notes = [], H = people(S);
@@ -409,6 +440,7 @@ function mark(said) {
     const short = !state ? '' : rough ? 'Not settled' : r.scope[k].startsWith('Rough') ? 'Rough w/o strict' : 'Side rough';
     home.querySelectorAll(`[data-xflag=${k}]`).forEach(e => { e.innerHTML = e.tagName === 'I' ? (state === null ? 'Checking' : short) : flagHTML(k, state, rough ? 'Not a settled result' : r?.scope[k]); });
     $('s-notes-' + k).textContent = state || '';
+    const alt = withoutStrict(k); home.querySelectorAll(`[data-xalt=${k}]`).forEach(e => e.textContent = alt);
     home.querySelectorAll(`[data-xstate=${k}],.s-card.${k}`).forEach(e => { e.classList.toggle('rough', rough); e.classList.toggle('scoped', scoped); e.classList.toggle('pending', state === null); });
     home.querySelectorAll(`[data-xstate=${k}] .s-eyebrow,.s-card.${k} .s-eyebrow`).forEach(e => e.textContent = rough && !c.all ? (c.tie ? 'Practical tie, not settled' : 'Not settled') : x.eyebrow);
     home.querySelectorAll(`.s-card.${k} .s-row`).forEach(li => { const inSet = c.set.includes(li.dataset.so) && !c.all; li.querySelector('.s-tag').textContent = !inSet ? '' : rough ? 'Rough' : c.tie ? 'Too close' : state === null ? '' : 'Lowest'; });
@@ -434,8 +466,8 @@ function render() {
   cs.forEach((c, i) => {
     const k = KINDS[i], x = xs[i], cls = x.tie ? ' tie' : c.all ? ' equal' : '';
     $('s-c' + k).className = 's-concl' + cls;
-    $('s-c' + k).innerHTML = `<p class="s-eyebrow">${x.eyebrow}</p><p class="s-title${x.title.length > 28 ? ' long' : ''}">${x.title}</p><p class="${condClass(x.cond)}"><span>${x.cond}</span></p><p class="s-at">${x.at}</p><p class="s-margin">${x.margin}</p><p class="s-flag" data-xflag="${k}"></p>`;
-    sums.push(`<div class="s-sum ${k}${cls}" data-xstate="${k}"><h3>${icon(k)}${HEAD[k][0]}</h3><div><p class="s-defn">${HEAD[k][1]}</p><p class="s-eyebrow">${x.eyebrow}</p><p class="s-title${x.title.length > 24 ? ' long' : ''}">${x.title}</p><p class="${condClass(x.cond)}"><span>${x.cond}</span></p><p class="s-at">${x.at}</p><p class="s-m">${x.margin}</p><p class="s-flag" data-xflag="${k}"></p></div></div>`);
+    $('s-c' + k).innerHTML = `<p class="s-eyebrow">${x.eyebrow}</p><p class="s-title${x.title.length > 28 ? ' long' : ''}">${x.title}</p><p class="${condClass(x.cond)}"><span>${x.cond}</span></p><p class="s-at">${x.at}</p><p class="s-margin">${x.margin}</p><p class="s-alt" data-xalt="${k}"></p><p class="s-flag" data-xflag="${k}"></p>`;
+    sums.push(`<div class="s-sum ${k}${cls}" data-xstate="${k}"><h3>${icon(k)}${HEAD[k][0]}</h3><div><p class="s-defn">${HEAD[k][1]}</p><p class="s-eyebrow">${x.eyebrow}</p><p class="s-title${x.title.length > 24 ? ' long' : ''}">${x.title}</p><p class="${condClass(x.cond)}"><span>${x.cond}</span></p><p class="s-at">${x.at}</p><p class="s-m">${x.brief || x.margin}</p><p class="s-alt" data-xalt="${k}"></p><p class="s-flag" data-xflag="${k}"></p></div></div>`);
     for (const li of home.querySelectorAll(`.s-card.${k} .s-row`)) {
       const o = li.dataset.so, inSet = c.set.includes(o) && !c.all;
       li.className = 's-row' + (inSet ? (c.tie ? ' close' : ' lead') : '');
@@ -458,7 +490,8 @@ function later(said) {
   clearTimeout(timer);
   const r = check(); mark(); refreshShare(); refreshHelp();
   sections();
-  $('s-live').textContent = [announce, said, ...KINDS.map(k => r[k])].filter(Boolean).join(' ');   // a reset is announced first
+  const alts = KINDS.map(k => { const t = withoutStrict(k); return t && `${HEAD[k][0]}. ${t}`; });
+  $('s-live').textContent = [announce, said, ...alts, ...KINDS.map(k => r[k])].filter(Boolean).join(' ');   // a reset is announced first
   announce = '';
   document.documentElement.dataset.x = 'done';
 }
@@ -690,6 +723,7 @@ function summary() {
   for (const k of KINDS) {
     const c = compare(S, k), x = conclusion(c);
     out.push(`${HEAD[k][0]}: ${r.unsettled[k] && !c.all ? 'Not settled. ' : ''}${x.eyebrow}: ${x.title}${x.cond ? `, ${x.cond[0].toLowerCase()}${x.cond.slice(1)}` : ''}, ${x.at}. ${x.margin}`);
+    const alt = withoutStrict(k); if (alt) out.push(`  ${alt}`);
     for (const o of ORDER) out.push(`  ${LABEL[o]}: ${fmt(c.v[o])}`);
     if (r[k]) out.push(`  Warning: ${r[k]}`);
   }

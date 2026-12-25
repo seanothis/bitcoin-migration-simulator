@@ -1,7 +1,7 @@
 <div data-view="home" id="home">
 <header class="s-wrap s-intro">
  <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
- <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed. <b>DoubleStone</b>, similar to Stonecover, offers two address types. Only one allows standalone k1. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
+ <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed, though strict wallet defaults could reduce that. <b>DoubleStone</b>, similar to Stonecover, offers both as separate address types. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
  <p class="s-defs">k1 is Bitcoin’s secp256k1 curve. We assume only k1 fails and that P-521 and SHRINCS remain secure.</p>
 </header>
 <div class="s-wrap s-grid">
@@ -71,7 +71,7 @@
  </section>
  <footer class="s-foot">
   <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
-  <p>Model v3.2.5 · interface 4.0 release candidate 7</p>
+  <p>Model v3.2.5 · interface 4.0 release candidate 8</p>
  </footer>
 </div>
 <dialog id="s-sheet" aria-labelledby="s-sheeth">

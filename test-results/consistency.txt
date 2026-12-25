@@ -1,11 +1,11 @@
-Bitcoin Migration Simulator • 4.0-rc.7 / v3.2.5 • release checks
+Bitcoin Migration Simulator • 4.0-rc.8 / v3.2.5 • release checks
 PASS   Three frozen scripts match the reviewed hashes in simulator/ and baseline/v3.2.5/
 PASS   49/49 archived files match the original checksum manifest
 PASS   simulator/, baseline/ and tests/quick-check.cjs have no changes
-PASS   index.html and app/index.html identical: SHA-256 9cd7de1669e82b2ab5188d10b098ca5d07da2829231f7ff9739125e1225d1ea4
+PASS   index.html and app/index.html identical: SHA-256 826006458cb3fd476ddf623666d5930280330ea84c92fdcd730baed854097751
 PASS   Public URL empty
-PASS   100 internal Markdown links name existing files
-PASS   Current documents name interface 4.0-rc.7
+PASS   102 internal Markdown links name existing files
+PASS   Current documents name interface 4.0-rc.8
 PASS   Example script: month-48 fast results as documented; strict Hashstone against Waystone 160,009 less at the start, 218,469 more in the example
 
 Starting settings: BTC at risk   Slow break   Fast break

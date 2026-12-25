@@ -1,5 +1,15 @@
 # Change log
 
+## 4.0-rc.8 · 25 December 2026
+
+**Private release candidate** · Engine v3.2.5 · Settings code `s323`
+
+- The margin under a leading result names the proposal it is measured against, and never compares two wallet policies of the same proposal.
+- When only strict defaults lead, a second line gives the comparison without them, in the cards, phone summaries, announcements and copied summary.
+- Revised introduction. The README walks through two presets with different leaders.
+- Millions in margins are shown to two decimal places.
+- The computational engine, assumptions, lowest-row rules, tie band and settings codes are unchanged.
+
 ## 4.0-rc.7 · 25 December 2026
 
 **Private release candidate** · Engine v3.2.5 · Settings code `s323`

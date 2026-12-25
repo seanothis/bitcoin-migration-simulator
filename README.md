@@ -1,6 +1,6 @@
 # Bitcoin Migration Simulator
 
-**4.0-rc.7** · Engine **v3.2.5** · Private release candidate · 25 December 2026
+**4.0-rc.8** · Engine **v3.2.5** · Private release candidate · 25 December 2026
 
 [Open the standalone file](index.html) · [Model and worked example](MODEL.md) · [Comparisons with published data](COMPARISONS.md) · [Changes](CHANGELOG.md) · [Test record](test-results/REPORT.md)
 
@@ -34,8 +34,10 @@ The simulator follows the same starting BTC through five policy scenarios. You c
 
 1. Download the ZIP, extract it and open the top-level **index.html** in a browser. On GitHub, use **Download raw file** on [index.html](index.html) to get the same standalone page. It runs offline without a server or installation.
 2. Select **Reset**. On a phone, open **Adjust assumptions** first. The starting date is December 2030, month 48 measured from December 2026.
-3. In **Explore scenarios**, choose **Strict defaults 12 months later**. The fast result changes from a joint lead for the strict options to Waystone. All three policies keep the same activation dates. Only the offer of the wallet default moves.
+3. In **Explore scenarios**, try two presets. With **Waystone wallets 7 months later**, strict Hashstone and strict DoubleStone lead both scenarios. With **Strict defaults 12 months later**, Waystone leads both.
 4. Open **What would change the result?** and **How does exposure change over time?** below the cards. The first gives interactive one-assumption reversal examples; the broader sensitivity analysis is in the technical simulator. [Reading the interface](MODEL.md#reading-the-interface) explains both.
+
+The simulator compares exposure under the assumptions you choose. It does not recommend an upgrade.
 
 The page is one interface. [simulator/index.html](simulator/index.html) is the archived v3.2.5 technical interface: the same engine with more controls, 22 named scenarios and further analyses (timing maps, crossovers, costs and block space).
 
@@ -188,7 +190,7 @@ python3 app/build.py
 node tests/quick-check.cjs app/index.html
 ```
 
-The builder writes both RC7 pages. It reads the reference source, [interface files](app/src/), root model guide and licence. [Display and redraw edits](app/src/gates.json) apply to the reference interface in memory. All three engine scripts are embedded unchanged.
+The builder writes both RC8 pages. It reads the reference source, [interface files](app/src/), root model guide and licence. [Display and redraw edits](app/src/gates.json) apply to the reference interface in memory. All three engine scripts are embedded unchanged.
 
 **Focused browser checks** with Playwright for Python and Chromium
 

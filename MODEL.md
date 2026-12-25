@@ -1,6 +1,6 @@
 # How the Bitcoin Migration Simulator works
 
-**Engine v3.2.5 · Interface 4.0-rc.7 · 25 December 2026**
+**Engine v3.2.5 · Interface 4.0-rc.8 · 25 December 2026**
 
 [Using the simulator](README.md) · [Comparisons with published data](COMPARISONS.md) · [Change history](CHANGELOG.md)
 
@@ -29,6 +29,10 @@ The page ranks all five options. Start with **Reset**. It has six main controls 
 **More assumptions** holds eight further controls: wallet availability (`rP`, `rK`), migration behaviour (`paceW`, `temp`), wallet defaults (`covS`, `covO`) and DoubleStone or address flag (`vis`, `actD`). A badge counts how many differ from the start. `rP` and `rK` set underlying availability; the main **Wallet readiness** control adds delay for one design on top. A negative `paceW` means a shorter migration time under Waystone. When standalone-k1 wallets arrive before stronger-key ones, the page says whether early outputs can carry a backup, which depends on `commit`.
 
 **Settings without a control.** A link, a restored browser setting or a preset can carry other values. Every one stays in force and is listed above the results with its value. **Also changed** can alter exposure, **Reporting only** cannot, and **Stored but not in force** is kept for the rule that isn’t selected. Editing a control leaves them alone. Reset clears them.
+
+**The headline margin.** The lowest rows are classified across all five options. The margin under a leader is then measured against the lowest row of a different proposal (Waystone; Hashstone with or without strict defaults; DoubleStone with or without strict defaults), so it never compares two wallet policies of one proposal. It is omitted if every proposal is among the leaders. Practical ties and unsettled results show no margin of this kind.
+
+**Without strict defaults.** When only strict-default rows are lowest, a second line compares Waystone, Hashstone and DoubleStone without strict defaults, using the same tie band. If that comparison differs between monthly and 16-step calculation, the line says it isn’t settled. It is not shown when the headline itself is unsettled or all five options are equal.
 
 **What would change the result?** Interactive examples that change one assumption at a time, for each kind of break: relative wallet readiness, `rP`, `rK`, `paceW`, initial Waystone refusal, strict-default acceptance and usable backup coverage. Each direction is searched from the exact current setting, in steps of one month or one percentage point (linked refusal steps `hold`, fixed refusal steps `holdFix`), and the nearest qualifying value is shown. An example qualifies when the current result is clear and the same at monthly and 16-step resolution, none of the current lowest options stays among the lowest, and the new result agrees at both resolutions. Nothing is shown for a practical tie, five equal options or a numerically unsettled start. Wallet readiness is left out when imported delays don’t fit the control, and backup coverage when ordinary and permanent coverage differ.
 

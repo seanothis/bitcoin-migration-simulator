@@ -1,10 +1,10 @@
-"""Quick check for RC7: one page, closed sections do no work, charts match the engine, hidden settings, Reset and sharing.
+"""Quick check for RC8: one page, closed sections do no work, charts match the engine, hidden settings, Reset and sharing.
     python3 app/tests/quick.py [path to browser] [build to count calls in, for comparison]"""
 import hashlib, json, re, time, tempfile
 from common import *
 
 # Optional screenshots go to a private per-run directory outside the source tree.
-shots = pathlib.Path(tempfile.mkdtemp(prefix="migration-rc7-")) if os.getenv("RC7_SCREENSHOTS") else None
+shots = pathlib.Path(tempfile.mkdtemp(prefix="migration-rc8-")) if os.getenv("RC8_SCREENSHOTS") else None
 def capture(g, name):
     if shots: g.screenshot(path=str(shots / name))
 START = time.time()
@@ -167,7 +167,7 @@ with sync_playwright() as p:
     ok("Month 48 fast break: Waystone 62,362 BTC below strict Hashstone", round(v["HX"] - v["W"]) == 62362)
     typed(g, "accept", 70); g.click("#s-restore"); P.wait(g); h = at("s323-defStart-12")
     ok("Restore and link reload return the preset", code(g) == "s323-defStart-12" and h.input_value("#s-scenario") == "defaultslate" and fast(h) == v)
-    ok("Interface version is 4.0-rc.7", g.evaluate("SIMHOME.version") == "4.0-rc.7")
+    ok("Interface version is 4.0-rc.8", g.evaluate("SIMHOME.version") == "4.0-rc.8")
 
     def tidy_up():                              # finished pages are closed: keeping them all open can crash Chromium
         for c in b.contexts[1:]: c.close()
@@ -341,6 +341,38 @@ with sync_playwright() as p:
     t = words(at("s323-strictUse-20"), "#s-also"); ok("strictUse is reporting only", t == "Reporting only: 20% of stronger-key BTC placed on DoubleStone’s strict address.", t)
     t = words(at("s323-expMode-free"), "#s-also"); ok("A chosen public-key rate shows its value, even at 20%", t == "Also changed: one chosen public-key rate, 20% of keys public.", t)
     bad = at("s323-accept-500"); ok("A rejected value is still reported", bad.locator("#x-badlink").is_visible())
+    tidy_up()
+
+    print("15. Headline margin and the comparison without strict defaults")
+    CARD = "w=>['slow','fast'].map(k=>{const e=document.querySelector(w?'.s-card.'+k+' .s-concl':'.s-sum.'+k);return [e.querySelector(w?'.s-margin':'.s-m').textContent,e.querySelector('.s-alt').textContent]})"
+    norm = lambda t: re.sub(r"\s+", " ", t)
+    def cards(g, wide=True): return [[norm(t) for t in c] for c in g.evaluate(CARD, wide)]
+    # exact figures from the engine: the lead over another proposal, and among W, H and D alone
+    GAPS = """()=>{const S=SIMUI.settings(),P={W:'W',H:'H',HX:'H',D:'D',DX:'D'};return ['slow','fast'].map(k=>{const v=Object.fromEntries(Object.keys(P).map(o=>[o,KIND[k](sim(S,o,S.T)[S.T])]));
+     const min=Math.min(...Object.values(v)),lead=Object.keys(P).filter(o=>v[o]-min<CENT),mine=lead.map(o=>P[o]),plain=['W','H','D'].map(o=>v[o]).sort((a,b)=>a-b);
+     return [Math.round(Math.min(...Object.keys(P).filter(o=>!mine.includes(P[o])).map(o=>v[o]))-min),Math.round(plain.find(y=>y-plain[0]>=CENT)-plain[0])]})}"""
+    PAIR, W_ = "Hashstone & DoubleStone (strict)", "Waystone"
+    CASES = [("s323", [193760, 160009], [(f"≈ 190k BTC less at risk than {PAIR}", ""), (f"≈ 160k BTC less at risk than {W_}", "Without strict defaults, Waystone leads by ≈ 190k BTC.")], [None, 193075]),
+        ("s323-xW-7", [59295, 1433936], [("≈ 59k BTC less at risk than Waystone", "Without strict defaults, Waystone leads by ≈ 190k BTC."), ("≈ 1.43M BTC less at risk than Waystone", "Without strict defaults, Hashstone and DoubleStone still lead by ≈ 1.08M BTC.")], [192294, 1080851]),
+        ("s323-vis-30", [140217, 75144], [("≈ 140k BTC less at risk than DoubleStone (strict)", ""), ("≈ 75k BTC less at risk than Hashstone (strict)", "Without strict defaults, it’s too close to call.")], [None, None])]
+    for c, gaps, text, plain in CASES:
+        g = at(c); e = g.evaluate(GAPS); got = cards(g)
+        ok(f"{c}: exact margins, and exact figures without strict defaults", [r[0] for r in e] == gaps and all(p_ is None or e[i][1] == p_ for i, p_ in enumerate(plain)), str(e))
+        ok(f"{c}: desktop cards name the comparator", got == [list(t) for t in text], str(got))
+        phone = P.open(APP + "#" + c, w=390, h=660, has_touch=True, is_mobile=True)
+        ok(f"{c}: phone summaries say the same, concisely", cards(phone, False) == [[m.replace(" at risk", ""), a_] for m, a_ in text], str(cards(phone, False)))
+        live = norm(words(g, "#s-live")); note = norm(copied(g))
+        ok(f"{c}: announced and copied with the same words", all(m in live and m in note and (not a_ or (a_ in live and a_ in note)) for m, a_ in text), live[:300])
+        ok(f"{c}: no other comparison line", (note.count("Without strict defaults") == sum(bool(a_) for _, a_ in text)))
+    tidy_up()
+    g = at("s323-hold-31"); got = cards(g)
+    ok("hold-31: without strict defaults is reported as not settled, with no winner", "isn’t settled" in got[1][1] and "lead" not in got[1][1] and "isn’t settled" in norm(copied(g)) and not rough(g, "fast"), got[1][1])
+    g = at("s323-vis-20"); ok("vis-20: the headline stays unsettled, with no second line", rough(g, "fast") and cards(g)[1][1] == "")
+    g = at("s323-vis-90"); ok("vis-90: practical tie, no margin or second line", "Practical tie" in words(g, "#s-cfast") and cards(g)[1] == ["Too close to call (within 50,000 BTC)", ""], str(cards(g)))
+    g = at("s323-T-6"); ok("T-6: all equal, unchanged", all("All five are equal" in words(g, i) for i in ("#s-cslow", "#s-cfast")) and [c[1] for c in cards(g)] == ["", ""])
+    g = P.open(APP, w=1366, h=768); g.evaluate(WATCH); edit(g, 89); P.wait(g); g.wait_for_timeout(1000)
+    ok("The second line adds no work to a settled edit", g.evaluate("calls") <= 20, str(g.evaluate("calls")))
+    ok("The revised introduction", "which may leave more BTC exposed, though strict wallet defaults could reduce that." in words(g, ".s-lead") and "offers both as separate address types." in words(g, ".s-lead"))
     tidy_up()
 
     print("One desktop and one phone view")

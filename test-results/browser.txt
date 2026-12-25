@@ -57,7 +57,7 @@ Each action straight after its own fresh edit
   pass  Added beside the six, loads defStart=12
   pass  Month 48 fast break: Waystone 62,362 BTC below strict Hashstone
   pass  Restore and link reload return the preset
-  pass  Interface version is 4.0-rc.7
+  pass  Interface version is 4.0-rc.8
 8. Reset
   pass  The starting point for Reset differs in figures and leaders
   pass  Reset restores the starting settings and scenario  [s323]
@@ -146,6 +146,28 @@ Desktop: results stay in view with More assumptions open
   pass  strictUse is reporting only  [Reporting only: 20% of stronger-key BTC placed on DoubleStone’s strict address.]
   pass  A chosen public-key rate shows its value, even at 20%  [Also changed: one chosen public-key rate, 20% of keys public.]
   pass  A rejected value is still reported
+15. Headline margin and the comparison without strict defaults
+  pass  s323: exact margins, and exact figures without strict defaults  [[[193760, 445349], [160009, 193075]]]
+  pass  s323: desktop cards name the comparator  [[['≈ 190k BTC less at risk than Hashstone & DoubleStone (strict)', ''], ['≈ 160k BTC less at risk than Waystone', 'Without strict defaults, Waystone leads by ≈ 190k BTC.']]]
+  pass  s323: phone summaries say the same, concisely  [[['≈ 190k BTC less than Hashstone & DoubleStone (strict)', ''], ['≈ 160k BTC less than Waystone', 'Without strict defaults, Waystone leads by ≈ 190k BTC.']]]
+  pass  s323: announced and copied with the same words  [Slow break: Lowest exposure, Waystone, 0.48M BTC at risk. ≈ 190k BTC less at risk than Hashstone & DoubleStone (strict) Fast break: Joint lowest, Hashstone & DoubleStone, With strict wallet defaults, 2.23M BTC at risk. ≈ 160k BTC less at risk than Waystone Fast break. Without strict defaults, Waysto]
+  pass  s323: no other comparison line
+  pass  s323-xW-7: exact margins, and exact figures without strict defaults  [[[59295, 192294], [1433936, 1080851]]]
+  pass  s323-xW-7: desktop cards name the comparator  [[['≈ 59k BTC less at risk than Waystone', 'Without strict defaults, Waystone leads by ≈ 190k BTC.'], ['≈ 1.43M BTC less at risk than Waystone', 'Without strict defaults, Hashstone and DoubleStone still lead by ≈ 1.08M BTC.']]]
+  pass  s323-xW-7: phone summaries say the same, concisely  [[['≈ 59k BTC less than Waystone', 'Without strict defaults, Waystone leads by ≈ 190k BTC.'], ['≈ 1.43M BTC less than Waystone', 'Without strict defaults, Hashstone and DoubleStone still lead by ≈ 1.08M BTC.']]]
+  pass  s323-xW-7: announced and copied with the same words  [Slow break: Joint lowest, Hashstone & DoubleStone, With strict wallet defaults, 0.67M BTC at risk. ≈ 59k BTC less at risk than Waystone Fast break: Joint lowest, Hashstone & DoubleStone, With strict wallet defaults, 2.23M BTC at risk. ≈ 1.43M BTC less at risk than Waystone Slow break. Without strict]
+  pass  s323-xW-7: no other comparison line
+  pass  s323-vis-30: exact margins, and exact figures without strict defaults  [[[140217, 316329], [75144, 12006]]]
+  pass  s323-vis-30: desktop cards name the comparator  [[['≈ 140k BTC less at risk than DoubleStone (strict)', ''], ['≈ 75k BTC less at risk than Hashstone (strict)', 'Without strict defaults, it’s too close to call.']]]
+  pass  s323-vis-30: phone summaries say the same, concisely  [[['≈ 140k BTC less than DoubleStone (strict)', ''], ['≈ 75k BTC less than Hashstone (strict)', 'Without strict defaults, it’s too close to call.']]]
+  pass  s323-vis-30: announced and copied with the same words  [Slow break: Lowest exposure, Waystone, 0.48M BTC at risk. ≈ 140k BTC less at risk than DoubleStone (strict) Fast break: Lowest exposure, DoubleStone, With strict wallet defaults, 2.16M BTC at risk. ≈ 75k BTC less at risk than Hashstone (strict) Fast break. Without strict defaults, it’s too close to ]
+  pass  s323-vis-30: no other comparison line
+  pass  hold-31: without strict defaults is reported as not settled, with no winner  [Without strict defaults, the result isn’t settled: it changes with finer time steps.]
+  pass  vis-20: the headline stays unsettled, with no second line
+  pass  vis-90: practical tie, no margin or second line  [[['Too close to call (within 50,000 BTC)', ''], ['Too close to call (within 50,000 BTC)', '']]]
+  pass  T-6: all equal, unchanged
+  pass  The second line adds no work to a settled edit  [20]
+  pass  The revised introduction
 One desktop and one phone view
   pass  1366x768: the full preference fits the field
   pass  1366x768: the new status lines fit on one line  [[]]
@@ -159,6 +181,6 @@ One desktop and one phone view
   pass  390x660: results on screen, no sideways scroll
   pass  The introduction is no taller than before  [{'390x660': 210.8125, '360x760': 181, '1366x768': 141.75}]
   pass  No script errors and no network requests  [[]]
-      elapsed 109 s
+      elapsed 91 s
 
-141 of 141 passed
+162 of 162 passed

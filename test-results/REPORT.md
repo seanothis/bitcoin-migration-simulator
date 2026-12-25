@@ -1,4 +1,4 @@
-# Release checks · Bitcoin Migration Simulator 4.0-rc.7
+# Release checks · Bitcoin Migration Simulator 4.0-rc.8
 
 **25 December 2026 · Private candidate · Engine v3.2.5**
 
@@ -13,14 +13,13 @@ These checks establish reproducibility for the cases checked. The estimates of a
 | Frozen engine and archive | The three scripts match their reviewed hashes. All 49 files listed for `simulator/` match the [original manifest](../baseline/v3.2.5/test-results/SHA256.txt). `simulator/`, `baseline/` and `tests/` are unchanged. | [Consistency checks](consistency.txt) |
 | Built page and engine | 33/33 quick checks passed. | [Numerical log](numerical.txt) |
 | Example script | Month-48 starting and example results unchanged. | [Consistency checks](consistency.txt) |
-| Browser checks | 141/141 passed in a 109-second run: the ten starting reversal examples with Apply and Undo, other scenarios, a practical tie and an unsettled result, linked and fixed refusal, imported wallet and backup settings, both changed-setting corrections, layout, and the retained checks. | [Browser log](browser.txt) |
-| Reversal search | Starts only with the section open. About one second from Reset in this environment, run in short slices. Cancelled when settings change or the section closes. | [Browser log](browser.txt) |
-| Performance | One settled 90% to 89% acceptance edit with sections closed made 20 simulation calls and no section work. | [Browser log](browser.txt) |
-| Desktop visibility | With More assumptions open, both cards stay in view down the panel at 1366 × 768 and 900 × 700. At 1366 × 480 the page scrolls normally. | [Browser log](browser.txt) |
+| Browser checks | 162/162 passed in a 91-second run: headline margins and the comparison without strict defaults against exact engine figures (start, delayed Waystone wallets, 30% visibility), unsettled, tied and all-equal cases, on desktop, phone, announcements and copied text, plus the retained checks. | [Browser log](browser.txt) |
+| Performance | One settled 90% to 89% acceptance edit with sections closed made no more than 20 simulation calls. | [Browser log](browser.txt) |
+| Layout | No sideways scroll at 1366 × 768 or 390 × 660. The retained checks for introduction height and results staying in view pass. | [Browser log](browser.txt) |
 
-**Screenshots** · [Examples, desktop](screenshots/rc7-1366-examples.png) · [Examples, phone](screenshots/rc7-390-examples.png) · [Results in view, desktop](screenshots/rc7-1366-visibility.png)
+**Screenshots** · Desktop: [start](screenshots/rc8-1366-start.png), [delayed Waystone wallets](screenshots/rc8-1366-waylate.png), [unsettled comparison](screenshots/rc8-1366-hold31.png) · Phone: [start](screenshots/rc8-390-start.png), [delayed Waystone wallets](screenshots/rc8-390-waylate.png), [unsettled comparison](screenshots/rc8-390-hold31.png)
 
-The `rc6-*` and `quick-*` images in the same folder are retained from earlier candidates.
+The `rc6-*`, `rc7-*` and `quick-*` images in the same folder are retained from earlier candidates.
 
 ### Earlier RC5 evidence, not rerun
 
@@ -33,7 +32,7 @@ The engine, scenarios and presets have not changed since these were recorded.
 
 ## Reproduction and integrity
 
-The two RC7 pages have SHA-256 `9cd7de1669e82b2ab5188d10b098ca5d07da2829231f7ff9739125e1225d1ea4`.
+The two RC8 pages have SHA-256 `826006458cb3fd476ddf623666d5930280330ea84c92fdcd730baed854097751`.
 
 From the repository root, using a POSIX shell and GNU SHA utilities
 

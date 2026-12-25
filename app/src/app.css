@@ -74,7 +74,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-chead svg{width:24px;height:24px;flex:none}#home .s-chead p{font-size:12.5px;line-height:17px;min-height:34px;margin-top:2px;padding-right:30px}
 #home .s-chead .s-q{position:absolute;right:12px;top:10px}
 /* one reserved block per conclusion, contents top-aligned: the divider and rows below don't move */
-#home .s-concl{display:flex;flex-direction:column;min-height:140px;border-bottom:1px solid var(--line);margin:0 16px;padding:9px 0 4px}
+#home .s-concl{display:flex;flex-direction:column;min-height:168px;border-bottom:1px solid var(--line);margin:0 16px;padding:9px 0 4px}
 #home .s-eyebrow{font-size:11px;line-height:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--green)}
 #home .tie .s-eyebrow,#home .rough .s-eyebrow{color:var(--amber)}#home .equal .s-eyebrow,#home .pending .s-eyebrow{color:var(--soft)}
 #home .s-title{font-size:23px;font-weight:700;line-height:1.2;text-wrap:balance}#home .s-title.long{font-size:18px}
@@ -82,6 +82,8 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-cond.strict span{color:var(--card);background:var(--green);border-radius:4px;padding:1px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}#home .tie .s-cond.strict span,#home .rough .s-cond.strict span{background:var(--amber)}
 #home .s-at{font-size:16px;font-weight:600}
 #home .s-margin{font-size:12.5px;color:var(--soft)}
+#home .s-alt{font-size:12px;line-height:17px;color:var(--soft);border-top:1px solid var(--line);margin-top:5px;padding-top:4px}#home .s-alt:empty{display:none}
+#home .s-sum .s-alt{font-size:11px;line-height:14px}
 #home .s-flag{display:flex;align-items:center;gap:6px;min-height:22px;margin-top:auto;font-size:12px;font-weight:700}
 #home .rough .s-flag span,#home .s-concl.rough .s-flag span,#home .scoped .s-flag span{border-left:3px solid var(--amberB);padding-left:6px}#home .pending .s-flag{font-weight:400;color:var(--soft)}
 #home .s-rows{list-style:none;padding:3px 16px 8px;align-self:start}
