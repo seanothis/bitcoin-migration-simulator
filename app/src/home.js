@@ -1,7 +1,7 @@
 // The simulator's one page: assumptions, results and the analytical sections. It holds no model and no settings of its own:
 // every figure is sim() and KIND from the reviewed v3.2.5 engine, on the one settings object the reviewed code holds (window.SIMUI).
 (() => {
-const INTERFACE = '4.0.0';
+const INTERFACE = '4.0.1';
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], home = $('home');
 const ORDER = ['W', 'H', 'HX', 'D', 'DX'], KINDS = ['slow', 'fast'];
 const LABEL = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone + strict defaults', D: 'DoubleStone / flag', DX: 'DoubleStone / flag + strict defaults' };
@@ -146,12 +146,12 @@ function changed(s, k, v) {
 /* ---------- scenarios: complete configurations of existing inputs ---------- */
 const PRESETS = [
   ['start', 'Starting assumptions', 'The simulator’s starting point.', {}],
-  ['waylate', 'Waystone wallets 7 months later', 'Waystone’s wallets take 7 extra months. Everything else is at the start.', { xW: 7 }],
-  ['hashlate', 'Hashstone wallets 7 months later', 'Hashstone’s wallets (and DoubleStone’s) take 7 extra months.', { xH: 7 }],
+  ['waylate', 'Waystone wallets ready 7 months later', 'Assume Waystone wallet support starts seven months later. The subsequent migration speed is unchanged.', { xW: 7 }],
+  ['hashlate', 'Hashstone wallets ready 7 months later', 'Assume Hashstone and DoubleStone wallet support starts seven months later. Migration speed is unchanged.', { xH: 7 }],
   ['defaults', 'Strict defaults accepted by 35%', 'Fewer owners keep a strict default when offered: 35% instead of 90%.', { accept: 35 }],
-  ['defaultslate', 'Strict defaults 12 months later', 'Wallets start offering strict defaults 12 months later. Everything else is at the start.', { defStart: 12 }],
-  ['backups', 'Backup coverage 50%', 'Half of k1-only BTC with a hidden key has a usable backup, instead of 90%.', { backup: 50, backupPerm: 50 }],
-  ['labels', 'DoubleStone labels persuade 30%', 'Public labels persuade 30% of eligible remaining BTC to choose stronger keys. No extra delay.', { vis: 30 }]
+  ['defaultslate', 'Strict defaults 12 months later', 'Wallets start offering strict defaults 12 months later. All other starting assumptions remain unchanged.', { defStart: 12 }],
+  ['backups', 'Backup coverage 50%', 'Half of bare k1 BTC with a hidden key has a usable backup, instead of 90%.', { backup: 50, backupPerm: 50 }],
+  ['labels', 'DoubleStone labels persuade 30%', 'Public labels lead 30% of would-be bare k1 users, by BTC, to choose stronger keys. No extra delay.', { vis: 30 }]
 ];
 // Everything that can change a result counts, including the refusal rule. Fee rate and milestone target only change cost and
 // milestone reports, and the share belonging to the rule that isn't in force has no effect.
@@ -168,7 +168,7 @@ const moreChanges = s => ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'a
    reporting only changes what is said about them, idle is stored but not in force. */
 function alsoChanged(s) {
   const out = { exposure: [], reporting: [], idle: [] }, d = k => s[k] !== START[k], add = (to, k, text) => { if (d(k)) out[to].push(text); };
-  if (!(s.bL === s.bM && s.bM === s.bS)) out.exposure.push(`standalone preference by BTC size: large ${s.bL}%, medium ${s.bM}%, small ${s.bS}%`);
+  if (!(s.bL === s.bM && s.bM === s.bS)) out.exposure.push(`bare k1 preference by BTC size: large ${s.bL}%, medium ${s.bM}%, small ${s.bS}%`);
   if (s.backup !== s.backupPerm) out.exposure.push(`backup coverage: ordinary ${s.backup}%, permanent holdouts ${s.backupPerm}%`);
   if (!simple(s)) out.exposure.push(`wallet delays: Waystone ${delayWords(s.xW).toLowerCase()}, Hashstone ${delayWords(s.xH).toLowerCase()}`);
   if (!linked(s)) out.exposure.push(`fixed holdouts: ${s.holdFix}% of all modelled BTC`);
@@ -180,19 +180,19 @@ function alsoChanged(s) {
   add('exposure', 'actW', `Waystone activation ${delayWords(s.actW).toLowerCase()}`);
   add('exposure', 'actH', `Hashstone activation ${delayWords(s.actH).toLowerCase()}`);
   add('exposure', 'interim', `${s.interim}% take the first wallet`);
-  add('exposure', 'half', `half of willing BTC moves within ${s.half} months`);
+  add('exposure', 'half', `half of the BTC that will move does so within ${s.half} months`);
   add('exposure', 'block', `block space ${s.block}%`);
   add('exposure', 'order', s.order === 'shared' ? 'shared allocation' : 'largest coins first');
   add('exposure', 'vb', `${s.vb} vB per first move`);
   add('exposure', 'stay', `${s.stay}% never move`);
   add('exposure', 'come', `half of refusers reconsider within ${mo(s.come)}`);
-  add('exposure', 'later', `${s.later}% a year of bare-k1 users upgrade later`);
-  add('exposure', 'single', `${s.single}% of eligible BTC in single-signer wallets`);
+  add('exposure', 'later', `${s.later}% a year of bare k1 users upgrade later`);
+  add('exposure', 'single', `single-signer wallets: ${s.single}% of BTC for wallet defaults`);
   add('reporting', 'strictUse', `${s.strictUse}% of stronger-key BTC placed on DoubleStone’s strict address`);
   add('exposure', 'expMode', s.expMode === 'size' ? 'public keys measured by coin size' : s.expMode === 'free' ? 'one chosen public-key rate' : 'census public-key rate');
   if (s.expMode === 'free') out.exposure.push(`${s.exp}% of keys public`);    // in force even at its stored starting value
   else add('idle', 'exp', `${s.exp}% of keys public`);
-  add('exposure', 'bareX', `bare-k1 keys public at ${s.bareX} times the old-address rate`);
+  add('exposure', 'bareX', `bare k1 keys public at ${s.bareX} times the old-address rate`);
   add('exposure', 'rot', `${s.rot}% a year hide a public key`);
   add('exposure', 'dorm', `${s.dorm}M BTC never moves`);
   add('exposure', 'minBand', `only coins of ${BANDS[s.minBand][0] / SAT} BTC or more counted at risk`);
@@ -239,7 +239,7 @@ function withoutStrict(k) {
 }
 function standing() {
   const notes = [], H = people(S);
-  if (!H.ok) notes.push(`This isn’t a possible scenario. Only ${+(100 * H.max).toFixed(6)}% of modelled BTC prefers k1-only, below the fixed refusal of ${S.holdFix}%. The figures use the largest holdout group that is possible.`);
+  if (!H.ok) notes.push(`This isn’t a possible scenario. Only ${+(100 * H.max).toFixed(6)}% of modelled BTC prefers bare k1, below the fixed refusal of ${S.holdFix}%. The figures use the largest holdout group that is possible.`);
   if (relabelled(S)) notes.push('DoubleStone’s figures for these settings can differ from versions 3.2 to 3.2.2. In those, owners persuaded by the label took the first wallet to arrive. Here they act like owners who prefer stronger keys. The Waystone and Hashstone figures are the same in all of them.');
   if (S.minBand) notes.push(`At-risk figures count only coins of ${BANDS[S.minBand][0] / SAT} BTC or more.`);
   return notes;
@@ -250,39 +250,38 @@ const outcomeText = c => c.tie ? `${phrase(c.set)} would be ahead, too close to 
 const undoHTML = '<div class="s-ex"><p>Change applied.</p><button class="s-try" data-xundo>Undo</button></div>';
 
 /* ---------- controls ---------- */
-// When standalone-k1 wallets come first: whether the outputs made before stronger-key wallets arrive can carry a backup
+// When bare k1 wallets come first: whether the outputs made before stronger-key wallets arrive can carry a backup
 function earlyText(s) {
   const d = dates(s, 'H'); if (d.bare >= d.strong) return '';
-  return d.commit > d.bare ? `Standalone-k1 wallets arrive first (${month(d.bare)}). Early outputs can’t yet include a backup; backup paths can be added from ${month(d.commit)}.`
-    : `Standalone-k1 wallets arrive first (${month(d.bare)}). Early outputs can already include a backup.`;
+  return d.commit > d.bare ? `Bare k1 wallets arrive first (${month(d.bare)}). Early outputs can’t yet include a backup; backup paths can be added from ${month(d.commit)}.`
+    : `Bare k1 wallets arrive first (${month(d.bare)}). Early outputs can already include a backup.`;
 }
 const CTL = {
   T: ['When k1 breaks', 1, 120, 0], wallet: ['Wallet readiness', -12, 12, 0],
-  bar: ['Standalone k1 preference', 0, 100, 1], refuse: ['Initial Waystone refusal', 0, 100, 1],
+  bar: ['Bare k1 preference', 0, 100, 1], refuse: ['Initial Waystone refusal', 0, 100, 1],
   accept: ['Strict default acceptance', 0, 100, 1], backup: ['Usable backup coverage', 0, 100, 1],
   vis: ['DoubleStone: extra uptake from visibility', 0, 100, 1], actD: ['DoubleStone: activation delay', -24, 24, 0],
-  rP: ['Stronger-key wallets ready after activation', 0, 30, 0], rK: ['Standalone-k1 wallets ready after activation', 0, 30, 0],
+  rP: ['Stronger-key wallets ready after activation', 0, 30, 0], rK: ['Bare k1 wallets ready after activation', 0, 30, 0],
   paceW: ['Relative migration time under Waystone', -50, 100, 1],
   temp: ['Refusers who later reconsider', 0, 100, 1], covS: ['Wallet coverage: single-signer', 0, 100, 1], covO: ['Wallet coverage: other wallets', 0, 100, 1]
 };
 const MAIN = ['T', 'wallet', 'bar', 'refuse', 'accept', 'backup'], MORE = ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'actD'];
 function help(k) {
-  const V = (pool(S).V / 1e6).toFixed(2);
   return {
-    T: 'The assumed event date applies to both cards. Nobody knows if or when k1 will break. Timing matters because owners need time to move.',
-    wallet: `When each design’s wallets are ready, which is separate from when it activates. This adds a design-specific delay to one side only, on top of the underlying wallet availability set under More assumptions; DoubleStone follows Hashstone’s wallet timing. ${readyText(S)}.${!simple(S) ? ` Now: ${addedText(S)}.` : ''}`,
-    bar: `Share of willing BTC whose owners would choose k1 alone if offered, before strict defaults. “Willing” means BTC whose owners will ever move.${S.bL === S.bM && S.bM === S.bS ? '' : ` Now mixed by coin size: ${S.bL}%, ${S.bM}%, ${S.bS}%. Moving this sets all three.`}`,
-    refuse: `Share of the full ${V}M modelled BTC whose owners at first decline every Waystone-compatible policy. ${linked(S) ? `The rule in force is linked: refusal is ${+S.hold.toFixed(2)}% of the BTC preferring k1, so it moves with preference. It can’t exceed preference (now ${+prefShare(S).toFixed(2)}%).` : `The rule in force is a fixed share: it stays put when preference changes. It can’t exceed preference (now ${+prefShare(S).toFixed(2)}%) or the model’s limit of 60%.`} ${S.temp}% reconsider over time, half of them within ${S.come} months. The rest refuse permanently.`,
-    accept: `Strict wallet defaults require k1 + P-521, with standalone k1 available by explicit opt-in. Eligible BTC is what wallets offer a strict default and whose owners can be persuaded (holdouts can’t). This is the share of it keeping the default. Wallet coverage is separate, now ${+(100 * coverage(S)).toFixed(1)}%, so ${+(100 * winOver(S)).toFixed(1)}% of persuadable BTC switches.${defaultsWait(S) ? ` By the chosen date, strict defaults are not yet offered (${defaultsWait(S).who}, from ${defaultsWait(S).from}). The rate applies only once they are.` : ''}`,
-    backup: `Share of k1-only BTC with a second, stronger way to spend that the owner can really use: the key stays hidden until then, and the owner has what’s needed to use it. It helps in a fast break, not a slow one. ${S.backup === S.backupPerm ? 'It applies to ordinary holders and permanent holdouts alike.' : `They differ now: ${S.backup}% for ordinary holders, ${S.backupPerm}% for permanent holdouts. Moving this sets both.`} The 90% start is illustrative and unverified.${backupsWait(S) ? ` By the chosen date, backups cannot yet be used (${backupsWait(S).who}, from ${backupsWait(S).from}). The rate applies only once they can.` : ''}`,
-    rP: 'Months after activation before wallets can create, sign and recover with P-521 or another stronger key, for every option. The main Wallet readiness control adds further delay for one design.',
-    rK: `Months after activation before wallets offer standalone-k1 addresses, for Hashstone and DoubleStone. ${earlyText(S) || 'Stronger-key wallets are ready no later than these.'}`,
-    paceW: 'How long willing owners take to migrate under Waystone, compared with the other options. Positive values mean longer migration times. Negative values mean shorter ones: −6% is 6% less time. Type any value from −50% to 100%.',
-    vis: 'Share of eligible remaining BTC persuaded by the public label to choose stronger keys. An assumption; nobody has measured it.',
-    actD: 'DoubleStone’s planned activation compared with Hashstone’s. Dates can’t fall before today.',
-    temp: 'The share of initial refusers who eventually accept Waystone’s key types. The rest refuse permanently.',
-    covS: 'Share of single-signer wallet BTC whose wallet offers k1 + P-521 as the default.',
-    covO: 'The same for multisig and custom scripts.',
+    T: 'The hypothetical date when k1 becomes insecure. An earlier date gives wallets and owners less time to migrate. Nobody knows whether or when this will happen.',
+    wallet: 'When wallets for each proposal can create addresses, sign transactions and recover funds.\n\nEither proposal could take longer to support. The starting assumption is equal readiness.\n\nThis setting changes when wallets become available. Activation and subsequent migration speed are separate assumptions.',
+    bar: 'The share of BTC whose owners would choose bare k1 if allowed, before wallet defaults influence their decision.\n\nBare k1 means standalone k1. Spending with k1 signatures alone is possible, even if a separate backup also exists.\n\nThis excludes BTC whose owners would never migrate under any proposal.',
+    refuse: 'The share of all modelled BTC whose owners initially refuse to migrate under Waystone because they want to retain bare k1.\n\nThis cannot exceed the amount of BTC whose owners prefer bare k1.\n\nRefusal changes automatically with bare k1 preference unless you choose Set separately. Some owners may reconsider later.',
+    accept: 'With strict defaults, wallets select k1 and P-521 together unless the user opts out.\n\nThis setting determines how much BTC keeps that default when offered, among owners who prefer bare k1 but are open to stronger keys.\n\nWallet coverage determines how often the default is offered.',
+    backup: 'The share of qualifying bare k1 BTC with a separate, stronger way to spend that has been set up and that the owner can actually use.\n\nThe owner needs the necessary keys, hardware and recovery procedures. A seed phrase alone is insufficient.\n\nThis helps in a fast break while the k1 public key remains hidden. It cannot remove the exposure of an already revealed key.',
+    rP: 'How many months after activation wallets need to support creating addresses, signing transactions and recovering funds using stronger keys. This applies across proposals.',
+    rK: 'How many months after activation wallets need to support bare k1 under Hashstone and DoubleStone. Waystone excludes this option.',
+    paceW: 'How quickly owners migrate under Waystone once compatible wallets are available. Positive values mean migration takes longer. Negative values mean it takes less time.',
+    temp: 'The share of initial Waystone refusers who eventually accept an alternative to bare k1. The remainder continue to refuse permanently.',
+    covS: 'Of the BTC in single-signer wallets, the share whose wallet offers k1 and P-521 together as the default.',
+    covO: 'Of the BTC in multisignature and other wallet arrangements, the share whose wallet offers k1 and P-521 together as the default.',
+    vis: 'The share of owners, weighted by BTC, who would otherwise prefer bare k1 but choose stronger keys because the distinction is publicly visible. Permanent refusers are unaffected.',
+    actD: 'How much earlier or later DoubleStone activates compared with Hashstone. This is separate from wallet readiness.',
     'def-slow': 'Slow break: counts BTC that k1 alone can spend where the key is already public, so there is time to attack it before its owner acts.',
     'def-fast': 'Adds BTC whose k1 key is already public to BTC whose key is hidden but whose owner has no safe way to spend. Both count equally. Each BTC counts once. Exposure does not mean theft.'
   }[k] ?? (k.startsWith('warn-') ? $('s-notes-' + k.slice(5)).textContent : '');
@@ -341,7 +340,7 @@ function controls() {
     if (k === 'bar') {
       const shown = String(inputPercent(k, v, mixedBar));
       $('s-c-bar').classList.toggle('exact-rate', shown.length > 5);
-      n.title = mixedBar ? 'Weighted average across coin sizes' : shown + '% of willing BTC';
+      n.title = mixedBar ? 'Weighted average across coin sizes' : shown + '% of the BTC whose owners will ever move';
     }
     r.setAttribute('aria-valuetext', k === 'T' ? month(v) : k === 'wallet' ? (locked ? 'custom delays' : walletWords(wv)) : k === 'actD' ? delayWords(v) : k === 'rP' || k === 'rK' ? `${mo(v)} after activation` : inputPercent(k, v, mixedBar) + '%');
   }
@@ -353,18 +352,18 @@ function controls() {
   // One short line each, always present, so nothing moves. Anything longer goes into the control's info box.
   const status = {
     T: avail ? avail.short : 'Same date for both cards.',
-    wallet: locked ? 'Custom delays.' : otherDates(S) ? 'Other settings move dates too.' : 'Readiness, not activation.',
-    bar: mixedBar ? 'Mixed by coin size; moving sets all.' : !linked(S) && prefMin(S) > 0 && S.bM <= prefMin(S) + 1e-6 ? 'Held up by the fixed refusal.' : 'Share of willing BTC, before defaults.',
-    refuse: linked(S) ? (canSeparate(S) ? `Linked: ${+S.hold.toFixed(4)}% of preference.` : 'Linked. Over 60%: can’t separate.') : over ? `Fixed. Preference allows ${+pref.toFixed(2)}%.` : 'Fixed share of all modelled BTC.',
-    accept: `${+(100 * winOver(S)).toFixed(1)}% of persuadable BTC switches.`,
-    backup: mixedBackup ? `Ordinary ${S.backup}%, permanent ${S.backupPerm}%.` : 'Ordinary and permanent holders.'
+    wallet: locked ? 'Custom delays.' : otherDates(S) ? 'Other settings move dates too.' : 'When wallet software is available.',
+    bar: mixedBar ? 'Mixed by coin size; moving sets all.' : !linked(S) && prefMin(S) > 0 && S.bM <= prefMin(S) + 1e-6 ? 'Held up by the fixed refusal.' : 'Before wallet defaults.',
+    refuse: linked(S) ? (canSeparate(S) ? `Linked at ${+S.hold.toFixed(4)}% of bare k1 preference.` : 'Linked. Over 60%: can’t separate.') : over ? `Fixed. Preference allows ${+pref.toFixed(2)}%.` : 'Fixed share of all modelled BTC.',
+    accept: `Wallets offer it for ${+(100 * coverage(S)).toFixed(1)}% of this group’s BTC.`,
+    backup: mixedBackup ? `Ordinary ${S.backup}%, permanent ${S.backupPerm}%.` : 'A separate, stronger way to spend.'
   };
-  const dw = defaultsWait(S), bw = backupsWait(S), rates = mixedBackup ? `${S.backup}% and ${S.backupPerm}%` : `${S.backup}%`;
-  if (dw) status.accept = dw.all ? `Not offered until ${dw.from}; then ${+(100 * winOver(S)).toFixed(1)}% switch.` : `Not yet offered: ${dw.who}. Assumed rate kept.`;
-  if (bw) status.backup = bw.all ? `Not usable until ${bw.from}. Assumed: ${rates}.` : `Not usable yet: ${bw.who}. Assumed: ${rates}.`;
+  const dw = defaultsWait(S), bw = backupsWait(S);
+  if (dw) status.accept = dw.all ? `Strict defaults unavailable until ${dw.from}.` : `Strict defaults not yet available: ${dw.who}.`;
+  if (bw) status.backup = (bw.all ? `Backups unavailable until ${bw.from}.` : `Backups not yet available: ${bw.who}.`) + (mixedBackup ? ` ${status.backup}` : '');
   if (note && note.at !== pack(S)) note = null;
   if (note) status[note.k] = note.text;
-  $('s-s-rK').textContent = earlyText(S).replace(/^Standalone-k1 wallets arrive first \([^)]*\)\. /, '').replace(/; backup paths.*$/, '.');
+  $('s-s-rK').textContent = earlyText(S).replace(/^Bare k1 wallets arrive first \([^)]*\)\. /, '').replace(/; backup paths.*$/, '.');
   for (const k of MAIN) { const e = $('s-s-' + k); e.textContent = status[k]; e.classList.toggle('s-noted', note?.k === k); }
   const now = values();
   if (lastValues) for (const k in now) if (now[k] !== lastValues.v[k] && lastValues.flash) { const e = $('s-c-' + k); e.classList.remove('s-flash'); void e.offsetWidth; e.classList.add('s-flash'); }
@@ -460,7 +459,7 @@ function render() {
   const cs = KINDS.map(k => compare(S, k)), scale = stepFor(cs);
   $('s-when').textContent = month(S.T);
   const sn = $('s-scale');
-  sn.textContent = `Bars 0–${scale / 1e6}M BTC`;
+  sn.textContent = `Both cards use a 0–${scale / 1e6}M BTC scale`;
   if (scale !== lastScale) { sn.classList.remove('s-flash'); void sn.offsetWidth; sn.classList.add('s-flash'); lastScale = scale; }
   const xs = cs.map(conclusion), sums = [];
   cs.forEach((c, i) => {
@@ -676,14 +675,27 @@ function postX() {
   window.open(composer(l.url), '_blank', 'noopener,noreferrer');
 }
 const howDialog = $('x-how-dialog'), howButton = $('x-how');
-howButton.addEventListener('click', () => howDialog.showModal());
+// The dialog has two views. Nothing here touches the address, so the settings in it are kept.
+const howBody = howDialog.querySelector('.x-how-body');
+let howScroll = 0, toMethods = false;
+function overview(on) {
+  if (on) howScroll = howBody.scrollTop;
+  $('x-how-main').hidden = on; $('x-overview').hidden = !on; $('x-ov-back').hidden = !on;
+  howBody.scrollTop = on ? 0 : howScroll;
+}
+howButton.addEventListener('click', () => { overview(false); howDialog.showModal(); howBody.scrollTop = 0; });
+$('x-ov-open').addEventListener('click', () => { overview(true); $('x-ov-title').focus({ preventScroll: true }); });
+$('x-ov-back').addEventListener('click', () => { overview(false); $('x-ov-open').focus({ preventScroll: true }); });
 $('x-how-close').addEventListener('click', () => howDialog.close());
 howDialog.addEventListener('click', e => { if (e.target === howDialog) howDialog.close(); });
-howDialog.addEventListener('close', () => howButton.focus({ preventScroll: true }));
+howDialog.addEventListener('close', () => { if (toMethods) toMethods = false; else howButton.focus({ preventScroll: true }); });
 $('x-how-methods').addEventListener('click', () => {
-  howDialog.close();
-  $('s-methods').open = true;
+  toMethods = true; howDialog.close();
+  const section = $('s-methods'); section.open = true; $('s-backhow').hidden = false;
+  section.querySelector('summary').focus({ preventScroll: true }); section.scrollIntoView({ block: 'start' });
 });
+$('s-methods').addEventListener('toggle', e => { if (!e.target.open) $('s-backhow').hidden = true; });
+$('s-backhow').querySelector('button').addEventListener('click', () => { overview(false); howDialog.showModal(); $('x-how-methods').focus(); });
 function share(open) {
   shareBox.hidden = !open; shareBtn.setAttribute('aria-expanded', open);
   if (!open) return;

@@ -2,7 +2,7 @@
 
 [Simulator guide](README.md) · [Model and assumptions](MODEL.md) · [Reproduction appendix](#reproduction-appendix)
 
-**Interface 4.0.0 · Engine v3.2.5 · 25 December 2026**
+**Interface 4.0.1 · Engine v3.2.5 · 26 December 2026**
 
 ChatGPT prepared this analysis for the simulator project. Citing a study implies no endorsement by its authors. This work does not constitute independent third-party validation. Behavioural inputs remain hypothetical.
 

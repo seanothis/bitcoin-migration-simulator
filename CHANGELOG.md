@@ -1,5 +1,18 @@
 # Change log
 
+## 4.0.1 · 26 December 2026
+
+Engine v3.2.5 · Settings code `s323`
+
+- Uses “bare k1” (standalone k1) as the single term, defined in the introduction, its information box and How it works.
+- Plainer introduction, control hints and status lines. Information boxes now give fixed definitions; changing figures stay under the controls.
+- Longer How it works: bitcoin included, the three timings, where the starting assumptions come from, and a 100 BTC example.
+- The two wallet-delay presets are now “Waystone wallets ready 7 months later” and “Hashstone wallets ready 7 months later”.
+- How it works now opens a mathematical overview, taken from MODEL.md when the page is built, with links to the source code and to Methodology and sources. Opening them keeps the settings in the address.
+- The bar scale is labelled “Both cards use a 0–3M BTC scale” (or the current limit), on phones as well.
+- README.md and MODEL.md are reorganised around the overview. `tests/check-overview.cjs` separately calculates the overview scenarios.
+- The computational engine, assumptions, starting values, preset configurations, results, controls and settings codes are unchanged.
+
 ## 4.0.0 · 25 December 2026
 
 Engine v3.2.5 · Settings code `s323`

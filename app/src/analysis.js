@@ -15,10 +15,10 @@ function reversalControls(s) {
   return [
     simple(s) && plain('wallet', 'wallet', 'Wallet readiness', -12, 12, () => ''),
     plain('rP', 'rP', 'Stronger-key wallets ready', 0, 30, (a, b) => `${a} → ${b} months after activation`),
-    plain('rK', 'rK', 'Standalone-k1 wallets ready', 0, 30, (a, b) => `${a} → ${b} months after activation`),
+    plain('rK', 'rK', 'Bare k1 wallets ready', 0, 30, (a, b) => `${a} → ${b} months after activation`),
     plain('paceW', 'paceW', 'Migration time under Waystone', -50, 100, (a, b) => `${paceWords(a)} → ${paceWords(b)}`),
     { id: 'refuse', key: linkedRule ? 'hold' : 'holdFix', cur: linkedRule ? s.hold : s.holdFix, lo: 0, hi: linkedRule ? 100 : Math.min(60, prefShare(s)),
-      text: v => linkedRule ? `Initial Waystone refusal: ${ofPool(refusing(s))} → ${ofPool(refusing({ ...s, hold: v }))} of modelled BTC (${exact(s.hold)} → ${exact(v)} of those preferring standalone k1)`
+      text: v => linkedRule ? `Initial Waystone refusal: ${ofPool(refusing(s))} → ${ofPool(refusing({ ...s, hold: v }))} of modelled BTC (${exact(s.hold)} → ${exact(v)} of those preferring bare k1)`
         : `Initial Waystone refusal: ${exact(s.holdFix)} → ${exact(v)} of modelled BTC (fixed share)` },
     plain('accept', 'accept', 'Strict default acceptance', 0, 100, (a, b) => `${exact(a)} → ${exact(b)}`),
     s.backup === s.backupPerm && plain('backup', 'backup', 'Usable backup coverage', 0, 100, (a, b) => `${exact(a)} → ${exact(b)}`)
@@ -150,7 +150,7 @@ function drawTime() {
     's-chart-diff': { groups: distinct(diff), lo: pad(Math.min(-floor, ...all)), hi: pad(Math.max(floor, ...all)), band, signed: true, title: `Difference from Waystone in BTC at risk, ${kind} break`,
       tick: v => v === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v) >= 1e6 ? +(Math.abs(v) / 1e6).toFixed(2) + 'M' : +(Math.abs(v) / 1e3).toFixed(1) + 'k'}`, value: v => `${signed(v)} BTC` },
     's-chart-moved': { ...share(r => r.movB), title: 'Share of modelled BTC moved to new addresses' },
-    's-chart-strong': { ...share(r => r.strongB), title: 'Share of modelled BTC with no standalone-k1 spending path' }
+    's-chart-strong': { ...share(r => r.strongB), title: 'Share of modelled BTC with no bare k1 spending path' }
   };
   if (inspect === null || inspectT !== S.T) inspect = inspectT = S.T;
   $('s-band-note').textContent = band ? `Shaded: practical tie band, ±${whole(band)} BTC. The line at 0 is exact equality.` : 'The line at 0 is exact equality. No practical tie band is set.';

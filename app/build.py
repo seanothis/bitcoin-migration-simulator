@@ -3,7 +3,7 @@
 Reads the reviewed release in simulator/ and never writes there. The engine, saved-state code, checks and fonts go in unchanged.
 The reviewed interface code goes in with app/src/bridge.js appended inside its closing brace and the edits in app/src/gates.json.
 The method and sources text is the reviewed page's own, cut out of simulator/shell.html."""
-import base64, json, pathlib, re
+import base64, html, json, pathlib, re
 
 app = pathlib.Path(__file__).parent; sim = app.parent / "simulator"
 rd = lambda p: p.read_text(encoding="utf-8")
@@ -18,6 +18,47 @@ b64 = lambda f: base64.b64encode((sim / "fonts" / f).read_bytes()).decode()
 fonts = (f"@font-face{{font-family:Inter;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,{b64('inter.woff2')}) format('woff2')}}\n"
          f"@font-face{{font-family:Spectral;font-weight:500;font-display:swap;src:url(data:font/woff2;base64,{b64('spectral.woff2')}) format('woff2')}}")
 notes = "".join(f'<pre class="note">{esc(rd((app.parent if f == "LICENSE" else sim) / f)).strip()}</pre>' for f in ("LICENSE", "fonts/OFL-Inter.txt", "fonts/OFL-Spectral.txt"))
+
+# The How it works overview is cut from MODEL.md, the one copy of that text, and turned into HTML here.
+def overview(doc):
+    start, end = "\n## Mathematical overview\n", "\n## About the detailed sections\n"
+    assert doc.count(start) == 1 and doc.count(end) == 1 and doc.index(start) < doc.index(end), "overview boundaries"
+    text = doc[doc.index(start) + 1:doc.index(end)]
+    assert "](" not in text, "the overview renderer has no links"
+    def inline(t):
+        parts = html.escape(t, quote=False).split("`")
+        assert len(parts) % 2 == 1, t
+        return "".join(f"<code>{x}</code>" if i % 2 else re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", x) for i, x in enumerate(parts))
+    out, lines, i = [], text.split("\n"), 0
+    def run(pattern):
+        nonlocal i
+        got = []
+        while i < len(lines) and re.match(pattern, lines[i]):
+            got.append(lines[i]); i += 1
+        return got
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+        elif line.startswith("## "):
+            out.append(f'<h3 id="x-ov-title" tabindex="-1">{inline(line[3:])}</h3>'); i += 1
+        elif line.startswith("### "):
+            out.append(f"<h4>{inline(line[4:])}</h4>"); i += 1
+        elif line.startswith("```"):
+            stop = next(j for j in range(i + 1, len(lines)) if lines[j].startswith("```"))
+            code = html.escape("\n".join(lines[i + 1:stop]), quote=False)
+            out.append(f"<pre><code>{code}</code></pre>"); i = stop + 1
+        elif line.startswith("|"):
+            rows = [[inline(c.strip()) for c in r.strip("|").split("|")] for r in run(r"\|")]
+            tr = lambda r, tag: "<tr>" + "".join(f"<{tag}>{c}</{tag}>" for c in r) + "</tr>"
+            out.append(f'<div class="x-ov-table"><table><thead>{tr(rows[0], "th")}</thead><tbody>{"".join(tr(r, "td") for r in rows[2:])}</tbody></table></div>')
+        elif re.match(r"(- |\d+\. )", line):
+            tag, pattern = ("ul", r"- ") if line.startswith("- ") else ("ol", r"\d+\. ")
+            out.append(f"<{tag}>" + "".join(f"<li>{inline(re.sub('^' + pattern, '', x))}</li>" for x in run(pattern)) + f"</{tag}>")
+        else:
+            assert not line.startswith(("#", ">", " ")), line
+            out.append(f"<p>{inline(line)}</p>"); i += 1
+    return "".join(out)
 
 # ---- cut the reviewed page into its parts ----
 head, body = shell.split("<body>")
@@ -51,7 +92,7 @@ jumps = [(i, n) for i, n, _ in analysis_parts] + [("x-scenarios", "All scenarios
 jumps = [("x-reversals", "Reversal examples")] + jumps[:-1] + [("x-doublestone", "DoubleStone"), jumps[-1]]
 docs = f'''<section class="band alt"><div class="in">
 <h2>Documentation and source</h2>
-<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0.0.</p>
+<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0.1.</p>
 <p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
 <button class="x-link" data-x-read="x-modeldoc" aria-expanded="false" aria-controls="x-doc">Read how the model works (MODEL.md)</button>
 <button class="x-link" data-x-read="x-inputs" aria-expanded="false" aria-controls="x-doc">Read the inputs and their sources (inputs.json)</button></p>
@@ -93,12 +134,13 @@ scripts = (kept + '<script id="model">\n' + rd(sim / "model.js") + '</script>\n<
            '</script>\n<script id="home-ui">\n' + once(rd(app / "src" / "home.js"), "/*@@ANALYSIS@@*/", rd(app / "src" / "analysis.js")) + "</script>")
 
 analysis_html = re.sub(r"<style>.*?</style>", "", analysis + freeze, flags=re.S)
-method_html = re.sub(r"<style>.*?</style>", "", method, flags=re.S)
+# One term on this page: the reviewed text's hyphenated form is written as "bare k1". The reviewed files are untouched.
+method_html = re.sub(r"<style>.*?</style>", "", method, flags=re.S).replace("bare-k1", "bare k1").replace("Bare-k1", "Bare k1")
 home = once(once(rd(app / "src" / "home.html"), "@@METHOD@@", method_html), "@@SAVES@@", saves)
 # The reviewed interface code needs its own elements to run, export and open links. They're loaded but never shown:
 # the page has no way to reach them, and while they're hidden the code computes nothing for them.
 page = (head + "\n" + page_styles + "\n<style>\n" + new_css + "</style>\n</head>\n<body>\n"
-        '<a class="x-skip" href="#main">Skip to the simulator</a>\n<div id="x-toast" role="status" aria-live="polite"></div>\n' + rd(app / "src" / "secondary.html") +
+        '<a class="x-skip" href="#main">Skip to the simulator</a>\n<div id="x-toast" role="status" aria-live="polite"></div>\n' + once(rd(app / "src" / "secondary.html"), "@@OVERVIEW@@", overview(rd(app.parent / "MODEL.md"))) +
         '<main id="main">\n' + home +
         f'<div id="x-engine" data-view="analysis" hidden inert>{bar}{analysis_html}</div>\n'
         "</main>\n" + scripts + "\n</body>\n</html>\n")

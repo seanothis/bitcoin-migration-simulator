@@ -1,18 +1,21 @@
 # Bitcoin Migration Simulator
 
-**4.0.0** · Engine **v3.2.5** · 25 December 2026
+**4.0.1** · Engine **v3.2.5** · 26 December 2026
 
-[Run the simulator](https://bitcoinmigration.org/)
+[Run the simulator](https://bitcoinmigration.org/) · [Mathematical overview](MODEL.md#mathematical-overview) · [Engine source](simulator/model.js)
 
-[Open the standalone file](index.html) · [Model and worked example](MODEL.md) · [Comparisons with published data](COMPARISONS.md) · [Changes](CHANGELOG.md) · [Test record](test-results/REPORT.md)
+[Standalone file](index.html) · [Comparisons with published data](COMPARISONS.md) · [Changes](CHANGELOG.md) · [Test record](test-results/REPORT.md)
 
-How much bitcoin might remain exposed if owners move faster under one set of upgrade rules, but more of them keep a spending path that relies on secp256k1 alone?
+**Which upgrade rules leave less bitcoin at risk?** Allowing k1 alone on new addresses may encourage more owners to move while keeping that spending path open. Excluding it closes that path on new addresses but may leave some owners on old ones.
 
-The simulator follows the same starting BTC through five policy scenarios. You choose the hypothetical failure date, wallet availability, adoption and recovery assumptions. It calculates balances under those assumptions. It assigns no probability to an event or to the behaviour of owners.
+## A five-minute introduction
+
+1. Read the [mathematical overview](MODEL.md#mathematical-overview). It explains what the two cards count, how to calculate each score and why the results can differ.
+2. Try two separate changes in the [simulator](https://bitcoinmigration.org/). Choose Reset and reduce usable backup coverage from 90% to 60%. Waystone takes the lead in the fast break. Slow exposure stays unchanged. Reset again and choose **Waystone wallets ready 7 months later**. Strict Hashstone and strict DoubleStone now lead both cards.
+
+Allow longer to follow the [worked example](MODEL.md#worked-example), [trace the equations to code and tests](MODEL.md#equations-code-and-tests), [run the short checks](#check-it-yourself) or assess the assumptions and evidence.
 
 ## Where to look
-
-**New here?** Read the [worked example](MODEL.md#worked-example) before the computational source.
 
 | Path | What it is |
 |---|---|
@@ -21,6 +24,7 @@ The simulator follows the same starting BTC through five policy scenarios. You c
 | [simulator/state.js](simulator/state.js) | Settings and saved scenarios |
 | [simulator/checks.js](simulator/checks.js) | Consistency checks |
 | [MODEL.md](MODEL.md) | Methodology and mathematical [worked example](MODEL.md#worked-example) |
+| [tests/check-overview.cjs](tests/check-overview.cjs) | Separate calculation for the overview scenarios and an unequal-input case |
 | [COMPARISONS.md](COMPARISONS.md) | Comparisons with published data |
 
 **Repository layout**
@@ -36,7 +40,7 @@ The simulator follows the same starting BTC through five policy scenarios. You c
 
 1. Download the ZIP, extract it and open the top-level **index.html** in a browser. On GitHub, use **Download raw file** on [index.html](index.html) to get the same standalone page. It runs offline without a server or installation.
 2. Select **Reset**. On a phone, open **Adjust assumptions** first. The starting date is December 2030, month 48 measured from December 2026.
-3. In **Explore scenarios**, try two presets. With **Waystone wallets 7 months later**, strict Hashstone and strict DoubleStone lead both scenarios. With **Strict defaults 12 months later**, Waystone leads both.
+3. In **Explore scenarios**, try two presets. With **Waystone wallets ready 7 months later**, strict Hashstone and strict DoubleStone lead both scenarios. With **Strict defaults 12 months later**, Waystone leads both.
 4. Open **What would change the result?** and **How does exposure change over time?** below the cards. The first gives interactive one-assumption reversal examples; the broader sensitivity analysis is in the technical simulator. [Reading the interface](MODEL.md#reading-the-interface) explains both.
 
 The simulator compares exposure under the assumptions you choose. It does not recommend an upgrade.
@@ -45,70 +49,50 @@ The page is one interface. [simulator/index.html](simulator/index.html) is the a
 
 ## Check it yourself
 
-Node.js 20 or later is enough, with no third-party packages. From the repository root:
+Use Node.js 20 or later from the repository root. No third-party packages are needed.
 
 ```sh
 node tests/quick-check.cjs index.html
+node tests/check-overview.cjs simulator/model.js
 node examples/try-your-own.cjs
 ```
 
-The first command verifies the three frozen script hashes and 30 selected results, warnings and link behaviours. It does not establish empirical validity or prove the entire model is mathematically correct.
+| Command | What it checks |
+|---|---|
+| [Quick check](tests/quick-check.cjs) | Checks the three embedded script hashes and 30 selected results, warnings and link behaviours. |
+| [Overview check](tests/check-overview.cjs) | Calculates balances from the written rules by summing over possible move dates. Checks monthly balances and both score functions in [the overview examples and one case with unequal inputs](MODEL.md#check-the-overview). Omit the file argument to print the separate calculation alone. |
+| [Your own scenario](examples/try-your-own.cjs) | Edit `mine` to try different inputs. As supplied it changes ordinary and permanent holdout backup coverage together. |
 
-The second lets you change assumptions and run your own scenarios directly against the frozen engine: edit `mine` in [examples/try-your-own.cjs](examples/try-your-own.cjs). As supplied, it reduces ordinary and permanent holdout backup coverage from 90% to 60%. At month 48, strict Hashstone then goes from 160,009 BTC less fast exposure than Waystone to 218,469 BTC more. This illustrates sensitivity to assumptions.
+These checks cover specific arithmetic and release integrity. Behavioural assumptions, user interface behaviour and the credibility of each policy require separate evidence.
 
-Optionally, give this prompt to an AI assistant along with the repository:
+### Ask an AI to review the model
 
 ```text
-Please undertake an independent critical review of this Bitcoin
-Migration Simulator.
+Review the Bitcoin Migration Simulator critically. State the version,
+files you read and commands you actually ran. Treat the k1 failure
+date as an external input. Do not assess attack feasibility.
 
-Read the root README.md, MODEL.md and COMPARISONS.md, together
-with simulator/model.js.
+Start with the root MODEL.md and its mathematical overview. Before
+reading the implementation, derive the first migration month and
+write down which inputs you needed. Then inspect simulator/model.js,
+app/src/home.js and tests/check-overview.cjs. Trace the
+slow and fast scores from the balances to the two cards. Cite source
+lines for any discrepancy, missing rule or undocumented assumption.
 
-Start with the worked example in MODEL.md. The documents inside
-simulator/ describe the archived implementation.
+If you can run Node.js, run the three commands under “Check it yourself”. Explain
+what each checks and where the second calculation shares assumptions
+with the engine. Try one additional case outside its scope, such as
+restricted block space, and say how you established the expected result.
 
-Do not assume the author's conclusions are correct.
+Summarise how the model works in five sentences. Identify which
+assumptions change the outcome, any bias in the framing, the strongest
+objection for each proposal and the evidence worth gathering from
+wallet makers. Explain what the flag proxy omits. Use COMPARISONS.md
+to distinguish measured inputs from assumed behaviour.
 
-If you have code execution, run:
-
-node tests/quick-check.cjs index.html
-node examples/try-your-own.cjs
-
-Then independently test at least three additional scenarios
-using the existing computational engine.
-
-Please answer:
-
-1. How does the simulator work? Explain it in five sentences.
-
-2. Which three assumptions most influence which proposal
-produces the lowest modelled exposure?
-
-3. Do the starting assumptions, definitions of risk or
-presentation implicitly favour any proposal?
-
-4. What is the strongest criticism a technically informed
-supporter of Waystone, Hashstone and DoubleStone could
-each make?
-
-5. Under what alternative assumptions does the preferred
-outcome change?
-
-6. What important considerations are excluded, and could
-they materially change the interpretation?
-
-7. Which assumptions would most benefit from evidence from
-wallet developers, custodians or other implementers?
-
-Distinguish mathematical correctness, software implementation,
-empirical evidence and value judgements.
-
-Treat cryptographic failure events as externally specified
-scenarios. Do not assess attack feasibility.
-
-State which files you actually read, which calculations you
-performed and which conclusions you could not verify.
+Separate calculation errors, implementation gaps, uncertain inputs
+and value judgements. State what remains unverified. If execution is
+unavailable, identify the review as static.
 ```
 
 ## The proposals behind the model
@@ -133,7 +117,7 @@ These are evolving proposals, represented here through simplified policy scenari
 
 The starting pool is about 18.091 million BTC. Values round independently. The reference distribution excludes outputs below 0.001 BTC and assumes 2.02 million BTC never move. These totals describe the modelled pool. [Input data and source dates](simulator/data/inputs.json) are fixed in the release.
 
-Waystone rules out a standalone k1 path on the new outputs. Hashstone allows one. Strict defaults are a voluntary wallet policy. DoubleStone represents visible policy choices and is also used as a proxy for an address flag. At the start the visibility effect and extra activation delay are both zero, so each DoubleStone variant equals its Hashstone counterpart. DoubleStone is a stylised modelling scenario illustrating aspects of Stonecover and a consensus-enforced address flag. It does not establish technical, political or privacy equivalence.
+Bare k1 (standalone k1) means you can spend with k1 signatures alone, even if a separate backup path also exists. Waystone rules it out on new outputs. Hashstone allows it. Strict defaults are a voluntary wallet policy. DoubleStone illustrates aspects of Stonecover and serves as a proxy for a consensus-enforced address flag. The model cannot compare their technical, political or privacy effects. At Reset the label effect and activation difference are both zero, so each DoubleStone row matches the corresponding Hashstone policy.
 
 **Why the result changes.** At the start, strict Hashstone has about 194,000 BTC more public exposure than Waystone and about 354,000 BTC less impaired spending. If a reader gives impaired spending roughly 55% of the weight of public exposure, those two effects balance. The built-in fast result weights them equally. See the [worked example](MODEL.md#worked-example) and [external comparisons](COMPARISONS.md).
 
@@ -150,8 +134,8 @@ Each preset restores the starting exposure assumptions with the change below. Th
 | Preset | Change | Lowest fast exposure |
 |---|---|---|
 | Starting assumptions | No change | Strict Hashstone and strict DoubleStone |
-| Waystone wallets 7 months later | `xW=7` | Strict Hashstone and strict DoubleStone |
-| Hashstone wallets 7 months later | `xH=7`, also delays DoubleStone wallets | Waystone |
+| Waystone wallets ready 7 months later | `xW=7` | Strict Hashstone and strict DoubleStone |
+| Hashstone wallets ready 7 months later | `xH=7`, also delays DoubleStone wallets | Waystone |
 | Strict defaults accepted by 35% | `accept=35` | Waystone |
 | Strict defaults 12 months later | `defStart=12` | Waystone by 62,362 BTC |
 | Backup coverage 50% | `backup=50`, `backupPerm=50` | Waystone |
@@ -159,7 +143,7 @@ Each preset restores the starting exposure assumptions with the change below. Th
 
 **Try changing one assumption at a time.** These three comparisons all refer to the month-48 fast result for Waystone versus strict Hashstone.
 
-- **Refusal.** The linked setting starts at 25% of the BTC that prefers standalone k1. At 20% preference that is 5% of the full pool, which is what the page shows. The monthly equality point is about 16.62% linked, or 3.325% of the pool.
+- **Refusal.** The linked setting starts at 25% of the BTC that prefers bare k1. At 20% preference that is 5% of the full pool, which is what the page shows. The monthly equality point is about 16.62% linked, or 3.325% of the pool.
 - **Usable backups.** Equality is about 77.32% when using the page’s backup control. It is 40.99% if only permanent holdouts change and ordinary coverage remains at 90%. The thresholds describe different questions.
 - **Congestion.** Give migration 3% of block space. Large outputs first favours strict Hashstone by 64,489 BTC. Proportional allocation favours Waystone by 375,974 BTC.
 
@@ -173,17 +157,18 @@ Under **Downloads**, CSV contains monthly balances for five options from month 0
 
 ## Build and check
 
-Run commands from the extracted repository root. The standalone page needs none of these development tools. The routine checks are the three below. The other scripts in [app/tests](app/tests/) and the suite in [simulator/tests](simulator/tests/) are optional extended or historical regression tests, and are not part of a routine release check. The older interface scripts in `app/tests` were written for earlier release candidates and expect the removed Advanced view.
+Run commands from the extracted repository root. The standalone page needs none of these development tools. The routine checks are grouped below. The other scripts in [app/tests](app/tests/) and the suite in [simulator/tests](simulator/tests/) are optional extended or historical regression tests, and are not part of a routine release check. The older interface scripts in `app/tests` were written for earlier release candidates and expect the removed Advanced view.
 
 **Fast numerical check** with Node.js 20 or later, without third-party packages
 
 ```sh
 node tests/quick-check.cjs index.html
 node tests/quick-check.cjs simulator/
+node tests/check-overview.cjs simulator/model.js
 (cd simulator && sha256sum -c test-results/SHA256.txt)
 ```
 
-Each quick check covers the three reviewed script hashes and 30 selected results, warnings and link behaviours. The script stops before executing any engine code on a hash mismatch. Use it with trusted project builds. It does not inspect the whole interface or validate the assumptions.
+Each run of `quick-check.cjs` covers the three reviewed script hashes and 30 selected results, warnings and link behaviours. The script stops before executing any engine code on a hash mismatch. Use it with trusted project builds. It does not inspect the whole interface or validate the assumptions.
 
 **Rebuild** with Python 3.12 and the standard library
 
@@ -192,7 +177,7 @@ python3 app/build.py
 node tests/quick-check.cjs app/index.html
 ```
 
-The builder writes both RC8 pages. It reads the reference source, [interface files](app/src/), root model guide and licence. [Display and redraw edits](app/src/gates.json) apply to the reference interface in memory. All three engine scripts are embedded unchanged.
+The builder writes the root page and `app/index.html`. It reads the reference source, [interface files](app/src/), root model guide and licence. [Display and redraw edits](app/src/gates.json) apply to the reference interface in memory. All three engine scripts are embedded unchanged.
 
 **Focused browser checks** with Playwright for Python and Chromium
 

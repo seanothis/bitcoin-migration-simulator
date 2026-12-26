@@ -1,8 +1,8 @@
 <div data-view="home" id="home">
 <header class="s-wrap s-intro">
  <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
- <p class="s-lead"><b>Waystone</b> excludes standalone k1 from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed, though strict wallet defaults could reduce that. <b>DoubleStone</b> models two address types, as proposed in Stonecover, where one permits standalone k1 and the other excludes it. A consensus-enforced <b>address flag</b> could make the same distinction.</p>
- <p class="s-defs">k1 is Bitcoin’s secp256k1 curve. We assume only k1 fails and that P-521 and SHRINCS remain secure.</p>
+ <p class="s-lead"><b>Bare k1</b> (standalone k1) means you can spend with k1 signatures alone. <b>Waystone</b> excludes it from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed. Strict wallet defaults could help. <b>DoubleStone</b> models two address types, as proposed in Stonecover. One allows bare k1 and the other excludes it. A consensus-enforced <b>address flag</b> could do the same.</p>
+ <p class="s-defs">We assume only k1 (secp256k1) fails. P-521 and SHRINCS remain secure.</p>
 </header>
 <div class="s-wrap s-grid">
   <div class="s-first">
@@ -17,7 +17,8 @@
     </div>
    </div>
    <div class="s-ph"><h2>Your assumptions</h2><span><button type="button" class="s-undo" id="s-undo">Undo reset</button><button type="button" class="s-reset" id="s-reset"><span aria-hidden="true">↺</span> Reset</button></span></div>
-   <div id="s-controls"></div>
+    <p class="s-hint">Owner preferences and decisions are weighted by BTC.</p>
+    <div id="s-controls"></div>
    <button class="s-more" id="s-more" aria-expanded="false" aria-controls="s-adv"><span>More assumptions <em id="s-hidden" hidden>Changed</em></span><span id="s-sign" aria-hidden="true">+</span></button>
    <div class="s-adv" id="s-adv" hidden></div>
   </section>
@@ -48,16 +49,17 @@
    <p>By the date k1 is assumed to break.</p>
    <div class="s-chart" id="s-chart-diff"></div><ul class="s-read" id="s-chart-diff-read" aria-live="polite"></ul>
    <p class="s-note2" id="s-band-note"></p>
-   <p class="s-intro2">Bitcoin can move to new addresses without eliminating reliance on standalone k1. These charts show how quickly each happens.</p>
+   <p class="s-intro2">Bitcoin can move to new addresses without eliminating reliance on bare k1. These charts show how quickly each happens.</p>
    <div class="s-pair">
     <div><h3>BTC moved to new addresses</h3><p>Share of the modelled pool.</p><div class="s-chart" id="s-chart-moved"></div><ul class="s-read" id="s-chart-moved-read"></ul></div>
-    <div><h3>BTC no longer relying on standalone k1</h3><p>Share with no standalone-k1 path. A backup doesn’t remove that path.</p><div class="s-chart" id="s-chart-strong"></div><ul class="s-read" id="s-chart-strong-read"></ul></div>
+    <div><h3>BTC no longer relying on bare k1</h3><p>Share with no bare k1 path. A backup doesn’t remove that path.</p><div class="s-chart" id="s-chart-strong"></div><ul class="s-read" id="s-chart-strong-read"></ul></div>
    </div>
    <p class="s-note2">The solid vertical line is the selected break date.</p>
    <h3>Detailed exposure</h3>
    <div id="s-exposure" class="s-tablewrap"></div><p class="s-note2" id="s-exposure-note"></p>
    <h3>Where the fast-break total sits</h3><div id="s-breakdown" class="s-tablewrap"></div></div></details>
   <details class="s-detail" id="s-methods"><summary>Methodology and sources</summary><div class="s-body">
+   <p id="s-backhow" hidden><button type="button" class="s-btn">← Back to How it works</button></p>
    <p>Figures come from the reviewed v3.2.5 model, unchanged. “At risk” is not the same as stolen, and this is not a forecast. Comparisons use unrounded values; distinct results within the tie band (50,000 BTC at the start) are too close to call.</p>
    <p>Only k1 is assumed to fail. P-521 and SHRINCS are assumed to remain secure. Coin sizes and exposed public keys are measured from the blockchain. Dates, wallets and behaviour are assumed.</p>
    <p>Most settings are assumptions about what people and wallets will do, and nobody knows how likely they are. The simulator does not quantify privacy, fungibility, political, confiscation-resistance or wider systemic considerations. The page flags changes between monthly and 16-step results. Finer steps can still change a close call.</p>
@@ -72,7 +74,7 @@
  </section>
  <footer class="s-foot">
   <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
-   <p>Model v3.2.5 · interface 4.0.0</p>
+   <p>Model v3.2.5 · interface 4.0.1</p>
    <p class="s-credits"><span>Website produced by <a href="https://x.com/block2future" rel="noopener noreferrer">@block2future</a></span><a href="https://github.com/seanothis/bitcoin-migration-simulator" rel="noopener noreferrer">seanothis on GitHub</a></p>
  </footer>
 </div>

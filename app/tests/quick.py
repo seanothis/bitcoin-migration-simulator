@@ -1,4 +1,4 @@
-"""Quick check for 4.0.0: page behavior, sharing, explainer, credits and responsive layout.
+"""Quick check for 4.0.1: page behavior, sharing, explainer, credits and responsive layout.
     python3 app/tests/quick.py [path to browser] [build to count calls in, for comparison]"""
 import hashlib, json, re, time, tempfile
 import atexit
@@ -7,11 +7,11 @@ from common import *
 # Optional screenshots go to a temporary folder, or to the current release record when requested.
 PUBLIC_URL = "https://bitcoinmigration.org/"
 shots = (ROOT / "test-results" / "screenshots" if os.getenv("RELEASE_SCREENSHOTS")
-         else pathlib.Path(tempfile.mkdtemp(prefix="migration-4.0.0-")) if os.getenv("RC8_SCREENSHOTS") else None)
+         else pathlib.Path(tempfile.mkdtemp(prefix="migration-4.0.1-")) if os.getenv("RC8_SCREENSHOTS") else None)
 if shots and os.getenv("RELEASE_SCREENSHOTS"): shots.mkdir(parents=True, exist_ok=True)
 def capture(g, name):
     if shots:
-        if os.getenv("RELEASE_SCREENSHOTS") and name.startswith("quick-"): name = "v4.0.0-" + name[6:]
+        if os.getenv("RELEASE_SCREENSHOTS") and name.startswith("quick-"): name = "v4.0.1-" + name[6:]
         g.screenshot(path=str(shots / name))
 START = time.time()
 OTHER = sys.argv[2] if len(sys.argv) > 2 else None
@@ -116,7 +116,7 @@ with sync_playwright() as p:
     g.evaluate("calls=0;redraws=0"); g.click("#x-how")
     text = re.sub(r"\s+", " ", g.locator("#x-how-dialog").inner_text())
     required = ("What is being compared?", "What does the simulator do?", "What do the two results mean?", "Slow break", "Fast break",
-                "What are strict wallet defaults?", "How should I use it?", "Waystone wallets 7 months later", "Strict defaults 12 months later",
+                "What are strict wallet defaults?", "How should I use it?", "Waystone wallets ready 7 months later", "Hashstone wallets ready 7 months later", "Strict defaults 12 months later",
                 "BTC at risk does not mean BTC stolen.", "P-521 and SHRINCS remain secure.")
     ok("How it works contains every requested topic", g.locator("#x-how-dialog").is_visible() and all(s in text for s in required))
     g.keyboard.press("Escape")
@@ -203,8 +203,8 @@ with sync_playwright() as p:
 
     print("6. Assumptions against availability")
     ok("Nothing is added where both are already available", "Not " not in words(g, "#s-s-accept") + words(g, "#s-s-backup"))
-    g = at("s323-T-24-defStart-12"); t = words(g, "#s-s-accept"); ok("Defaults from month 30: not yet offered, rate still shown", t == "Not offered until June 2029; then 58.5% switch." and field(g, "accept") == "90", t)
-    g = at("s323-T-24-use-12"); t = words(g, "#s-s-backup"); ok("Backups from month 30: not yet usable, rate still shown", t == "Not usable until June 2029. Assumed: 90%." and field(g, "backup") == "90", t)
+    g = at("s323-T-24-defStart-12"); t = words(g, "#s-s-accept"); ok("Defaults from month 30: not yet offered, rate still shown", t == "Strict defaults unavailable until June 2029." and field(g, "accept") == "90", t)
+    g = at("s323-T-24-use-12"); t = words(g, "#s-s-backup"); ok("Backups from month 30: not yet usable, rate still shown", t == "Backups unavailable until June 2029." and field(g, "backup") == "90", t)
 
     print("7. New preset")
     g = P.open(APP, w=1366, h=768); names = g.evaluate("SIMHOME.presets.map(p=>p[1])")
@@ -213,7 +213,7 @@ with sync_playwright() as p:
     ok("Month 48 fast break: Waystone 62,362 BTC below strict Hashstone", round(v["HX"] - v["W"]) == 62362)
     typed(g, "accept", 70); g.click("#s-restore"); P.wait(g); h = at("s323-defStart-12")
     ok("Restore and link reload return the preset", code(g) == "s323-defStart-12" and h.input_value("#s-scenario") == "defaultslate" and fast(h) == v)
-    ok("Interface version is 4.0.0", g.evaluate("SIMHOME.version") == "4.0.0")
+    ok("Interface version is 4.0.1", g.evaluate("SIMHOME.version") == "4.0.1")
 
     def tidy_up():                              # finished pages are closed: keeping them all open can crash Chromium
         for c in b.contexts[1:]: c.close()
@@ -269,9 +269,9 @@ with sync_playwright() as p:
 
     print("10. Failure assumption")
     g = P.open(APP, w=1366, h=768)
-    ok("The introduction states it, and names the proposals in bold", words(g, ".s-defs") == "k1 is Bitcoin’s secp256k1 curve. We assume only k1 fails and that P-521 and SHRINCS remain secure." and g.locator(".s-lead b").all_inner_texts() == ["Waystone", "Hashstone", "DoubleStone", "address flag"])
+    ok("The introduction states it, and names the proposals in bold", words(g, ".s-defs") == "We assume only k1 (secp256k1) fails. P-521 and SHRINCS remain secure." and g.locator(".s-lead b").all_inner_texts() == ["Bare k1", "Waystone", "Hashstone", "DoubleStone", "address flag"])
     g.click("[data-xhelp=accept]")
-    ok("The strict-default requirement is in that setting's information", words(g, "#s-poptext").startswith("Strict wallet defaults require k1 + P-521, with standalone k1 available by explicit opt-in. Eligible BTC"))
+    ok("The strict-default requirement is in that setting's information", words(g, "#s-poptext").startswith("With strict defaults, wallets select k1 and P-521 together unless the user opts out."))
     tidy_up()
 
     print("11. Month 48 fast break, one change from Reset")
@@ -328,7 +328,7 @@ with sync_playwright() as p:
                 ("fast", "paceW", {"paceW": -6}), ("fast", "refuse", {"hold": 13}), ("fast", "accept", {"accept": 35}), ("fast", "backup", {"backup": 73, "backupPerm": 73})]
     ok("Ten starting examples, and no others", [(r[0], r[1]) for r in rows] == [(k, c) for k, c, _ in EXPECTED], str([(r[0], r[2]) for r in rows]))
     ok("Outcomes: strict pair lowest in the slow break, Waystone in the fast", all(r[4] == ("HX,DX" if r[0] == "slow" else "W") for r in rows))
-    ok("Refusal names both denominators", any(r[3] == "Initial Waystone refusal: 5% → 2.6% of modelled BTC (25% → 13% of those preferring standalone k1)" for r in rows), str([r[3] for r in rows if r[1] == "refuse"]))
+    ok("Refusal names both denominators", any(r[3] == "Initial Waystone refusal: 5% → 2.6% of modelled BTC (25% → 13% of those preferring bare k1)" for r in rows), str([r[3] for r in rows if r[1] == "refuse"]))
     ok("The introduction", "Each example gives the same conclusion at both numerical time steps. Other changes may also reverse the result." in words(g, "#s-revs") and not g.locator("#s-sens-kind, .s-srow").count())
     for row, (_, c, want) in zip(rows, EXPECTED):
         good, got_ = apply_undo(g, row, want); ok(f"{row[0]} {c}: applies exactly, changes the leader, undoes", good, str(got_))
@@ -413,8 +413,7 @@ with sync_playwright() as p:
     g = at("s323-T-6"); ok("T-6: all equal, unchanged", all("All five are equal" in words(g, i) for i in ("#s-cslow", "#s-cfast")) and [c[1] for c in cards(g)] == ["", ""])
     g = P.open(APP, w=1366, h=768); g.evaluate(WATCH); edit(g, 89); P.wait(g); g.wait_for_timeout(1000)
     ok("The second line adds no work to a settled edit", g.evaluate("calls") <= 20, str(g.evaluate("calls")))
-    ok("The approved DoubleStone and Stonecover introduction",
-       "DoubleStone models two address types, as proposed in Stonecover, where one permits standalone k1 and the other excludes it." in words(g, ".s-lead"))
+    ok("The approved 4.0.1 introduction", words(g, ".s-lead") == "Bare k1 (standalone k1) means you can spend with k1 signatures alone. Waystone excludes it from new addresses, which may slow migration. Hashstone allows it, which may leave more BTC exposed. Strict wallet defaults could help. DoubleStone models two address types, as proposed in Stonecover. One allows bare k1 and the other excludes it. A consensus-enforced address flag could do the same.", words(g, ".s-lead"))
     tidy_up()
 
     print("One desktop and one phone view")
@@ -472,6 +471,122 @@ with sync_playwright() as p:
             ok("320px credits stack naturally without overflow",
                credits_box == {"stacked": True, "wrap": "wrap", "gap": "24px", "overflow": False}, str(credits_box))
         g.context.close()
+    print("17. 4.0.1 wording: information boxes, terminology, status lines, scenarios")
+    OLD = re.compile(r"standalone[- ]k1 (preference|wallets|path)|k1-only|bare-k1|willing BTC|persuadable|eligible BTC|Everything else is at the start", re.I)
+    KEYS_ = ["T", "wallet", "bar", "refuse", "accept", "backup", "rP", "rK", "paceW", "temp", "covS", "covO", "vis", "actD"]
+    FIRST = {"T": "The hypothetical date when k1 becomes insecure.", "wallet": "When wallets for each proposal can create addresses", "bar": "The share of BTC whose owners would choose bare k1 if allowed",
+             "refuse": "The share of all modelled BTC whose owners initially refuse", "accept": "With strict defaults", "backup": "The share of qualifying bare k1 BTC", "rP": "How many months after activation",
+             "rK": "How many months after activation", "paceW": "How quickly owners migrate under Waystone", "temp": "The share of initial Waystone refusers", "covS": "Of the BTC in single-signer wallets",
+             "covO": "Of the BTC in multisignature", "vis": "The share of owners, weighted by BTC", "actD": "How much earlier or later DoubleStone"}
+    def boxes(g):
+        g.click("#s-more"); got = {}
+        for k in KEYS_:
+            g.click(f"#s-c-{k} .s-q"); got[k] = g.locator("#s-poptext").text_content(); g.click("#s-popclose")
+        return got
+    g = P.open(APP, w=1366, h=768); plain = boxes(g)
+    other = boxes(at("s323-T-24-defStart-12-use-12-covS-20-accept-35-hold-13-bL-10-xW-3"))
+    ok("All 14 information boxes show their definition", all(plain[k].startswith(v) for k, v in FIRST.items()), str([k for k, v in FIRST.items() if not plain[k].startswith(v)]))
+    ok("The boxes are static: identical under different settings, dates and availability", plain == other, str([k for k in KEYS_ if plain[k] != other[k]]))
+    ok("Bare k1 is defined in the introduction, its information box and the explainer", "Bare k1 (standalone k1)" in words(g, ".s-lead") and "Bare k1 means standalone k1." in plain["bar"] and "Bare k1 means standalone k1." in words(g, "#x-how-dialog"))
+    ok("The assumptions line says BTC weighting", "Owner preferences and decisions are weighted by BTC." in words(g, "#s-panel"))
+    for i in ("s-revs", "s-time"): section(g, i)
+    g.evaluate("document.querySelectorAll('#home details').forEach(d=>d.open=true)")
+    current = g.evaluate("()=>{const c=document.getElementById('home').cloneNode(true);c.querySelectorAll('#s-fullmethod details').forEach(d=>{if(d.textContent.includes('now says N/A instead of month 0'))d.remove()});return c.textContent}")   # past release notes are history
+    visible = current + words(g, "#x-how-main") + " ".join(plain.values()) + g.evaluate("[...document.querySelectorAll('#home [aria-label],#home [title],#home option')].map(e=>(e.getAttribute('aria-label')||'')+' '+e.title+' '+(e.tagName==='OPTION'?e.textContent:'')).join(' ')") + words(g, "#s-live")
+    found = [m.group(0) for m in OLD.finditer(visible)]
+    ok("No replaced terminology in the page, labels, charts, methods or explainer", not found, str(found[:8]))
+    status = lambda g, k: words(g, "#s-s-" + k)
+    g = P.open(APP, w=1366, h=768)
+    ok("Starting status lines", [status(g, k) for k in ("wallet", "bar", "refuse", "accept", "backup")] == ["When wallet software is available.", "Before wallet defaults.", "Linked at 25% of bare k1 preference.", "Wallets offer it for 65% of this group’s BTC.", "A separate, stronger way to spend."])
+    ok("58.5% is not on the main interface", "58.5" not in words(g, "#s-panel") + words(g, ".s-results"))
+    g = at("s323-hold-13-covS-20"); ok("Linked rate and combined coverage follow the settings", status(g, "refuse") == "Linked at 13% of bare k1 preference." and status(g, "accept") == "Wallets offer it for 35% of this group’s BTC.", status(g, "refuse") + status(g, "accept"))
+    g.click("#s-separate"); P.wait(g); ok("Set separately gives the fixed description", status(g, "refuse") == "Fixed share of all modelled BTC." and cfg(g)["holdMode"] == "fixed")
+    g = at("s323-T-6"); ok("Nothing available: both date warnings", status(g, "accept").startswith("Strict defaults unavailable until ") and status(g, "backup").startswith("Backups unavailable until "), status(g, "accept") + status(g, "backup"))
+    g = at("s323-T-24-xW-7"); ok("Where only some proposals are affected they are named", "not yet available: Waystone" in status(g, "backup"), status(g, "accept") + " | " + status(g, "backup"))
+    g = at("s323-T-24-use-12-backupPerm-50"); ok("Differing backup coverage is kept beside the date warning", status(g, "backup") == "Backups unavailable until June 2029. Ordinary 90%, permanent 50%.", status(g, "backup"))
+    g = at("s323-rK-4"); ok("Early bare k1 wallet note", words(g, "#s-s-rK") == "Early outputs can’t yet include a backup.")
+    for ident, name, want, desc in (("waylate", "Waystone wallets ready 7 months later", "s323-xW-7", "Assume Waystone wallet support starts seven months later. The subsequent migration speed is unchanged."),
+                                    ("hashlate", "Hashstone wallets ready 7 months later", "s323-xH-7", "Assume Hashstone and DoubleStone wallet support starts seven months later. Migration speed is unchanged.")):
+        g = P.open(APP, w=1366, h=768); g.select_option("#s-scenario", ident); P.wait(g); g.wait_for_timeout(300); P.wait(g); h = at(want)
+        ok(f"{name}: same settings code, name and description", code(g) == want and g.locator("#s-scenario option:checked").text_content() == name == h.locator("#s-scenario option:checked").text_content() and words(g, "#s-desc") == desc, code(g))
+    tidy_up()
+    for w, h_ in ((1366, 768), (390, 660), (320, 640)):
+        extra_ = {} if w > 860 else {"has_touch": True, "is_mobile": True}
+        CLIP_ = """()=>[...document.querySelectorAll('#s-panel .s-lab label,#s-panel .s-status,#s-panel .s-scentext p,#s-panel .s-link,#s-panel .s-hint')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect(),p=e.closest('#s-panel').getBoundingClientRect(),s=e.closest('.s-scentext'),c=e.closest('.s-ctl'),n=c&&c.querySelector('.s-val');
+          const a=n&&e.tagName==='LABEL'?n.getBoundingClientRect():null;return r.left<p.left-1||r.right>p.right+1||(e.tagName!=='LABEL'&&e.scrollWidth>e.clientWidth+1&&e.clientWidth>0)||(s&&r.bottom>s.getBoundingClientRect().bottom+1)||(a&&r.right>a.left+1&&r.top<a.bottom&&r.bottom>a.top)}).map(e=>e.textContent)"""
+        bad_ = []
+        for c in ("s323", "s323-xW-7", "s323-xH-7", "s323-defStart-12", "s323-vis-30", "s323-T-24-use-12-backupPerm-50"):
+            x = at(c, w, h_, **extra_)
+            if w <= 860: x.click("#s-adjust"); x.wait_for_timeout(200)
+            x.click("#s-more"); bad_ += x.evaluate(CLIP_)
+            if not x.evaluate("document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('#s-sheetbody')].every(e=>e.scrollWidth<=e.clientWidth+1)"): bad_.append("sideways " + c)
+            x.context.close()
+        ok(f"{w}x{h_}: labels, hints and scenario descriptions are not clipped or overlapping", not bad_, str(bad_[:6]))
+        x = P.open(APP, w=w, h=h_, **extra_); x.click("#x-how")
+        r = x.evaluate("()=>{const b=document.querySelector('.x-how-body');const long=b.scrollHeight>b.clientHeight;b.scrollTop=b.scrollHeight;return [long,b.scrollTop>0,b.scrollWidth<=b.clientWidth+1]}")
+        x.click("#x-how-close"); ok(f"{w}x{h_}: the explainer opens, scrolls to the end and closes", all(r) and not x.locator("#x-how-dialog").is_visible(), str(r))
+        x.context.close()
+    print("18. Mathematical overview, bar scale, links and overview scenarios")
+    doc = (ROOT / "MODEL.md").read_text(encoding="utf-8")
+    part = doc.split("\n## Mathematical overview\n")[1].split("\n## About the detailed sections\n")[0]
+    plainly = lambda t: re.sub(r"[\s*`#|]+|(?m:^- |^\d+\. )|:?-{3,}:?", "", t)
+    for w, h_ in ((1366, 768), (390, 660), (320, 640)):
+        extra_ = {} if w > 860 else {"has_touch": True, "is_mobile": True}
+        g = P.open(APP, w=w, h=h_, **extra_); g.evaluate(WATCH); g.context.set_offline(True)
+        before = g.evaluate("JSON.stringify([location.hash,SIMUI.settings(),[...document.querySelectorAll('.s-row')].map(e=>e.dataset.v)])")
+        g.click("#x-how"); g.focus("#x-ov-open"); g.keyboard.press("Enter")
+        r = g.evaluate("""()=>{const o=document.getElementById('x-overview'),b=document.querySelector('.x-how-body'),h=document.getElementById('x-ov-title');
+          return {start:o.firstElementChild===h&&h.textContent==='Mathematical overview'&&b.scrollTop===0&&h.getBoundingClientRect().top>=b.getBoundingClientRect().top,
+            focus:document.activeElement===h,tables:o.querySelectorAll('table').length,formula:o.querySelector('pre').textContent,end:!o.textContent.includes('About the detailed sections'),
+            flat:b.scrollWidth<=b.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth&&[...o.querySelectorAll('table,pre')].every(e=>e.scrollWidth<=e.parentElement.clientWidth+1),text:o.textContent}}""")
+        capture(g, f"quick-{w}-overview.png")
+        ok(f"{w}x{h_}: the overview opens offline at its heading with focus there", r["start"] and r["focus"], str(r["start"]) + str(r["focus"]))
+        ok(f"{w}x{h_}: both tables and the P and U equations, ending before the detailed sections", r["tables"] == 2 and "P = e × (old + bare)" in r["formula"] and "U = (1 − e) × (old + 0.10 × bare)" in r["formula"] and r["end"])
+        ok(f"{w}x{h_}: the overview needs no sideways scrolling", r["flat"])
+        if w == 1366: ok("The overview is MODEL.md's text between the two headings, nothing lost or added", plainly(r["text"]) == plainly("Mathematical overview" + part.replace("```text", "")))
+        g.focus("#x-ov-back"); g.keyboard.press("Enter")
+        ok(f"{w}x{h_}: keyboard return to How it works, settings and results unchanged, no calculations",
+           g.evaluate("document.activeElement.id==='x-ov-open' && !document.getElementById('x-how-main').hidden && calls===0") and
+           g.evaluate("JSON.stringify([location.hash,SIMUI.settings(),[...document.querySelectorAll('.s-row')].map(e=>e.dataset.v)])") == before)
+        ok(f"{w}x{h_}: the scale label is visible and readable", g.locator("#s-scale").is_visible() and words(g, "#s-scale") == "Both cards use a 0–3M BTC scale" and g.evaluate("parseFloat(getComputedStyle(document.getElementById('s-scale')).fontSize)>=11"))
+        g.context.close()
+    g = P.open((ROOT / "index.html").as_uri() + "#s323-defStart-12", w=1366, h=768); g.evaluate(WATCH)
+    snap = lambda g: g.evaluate("JSON.stringify([location.href,SIMUI.share(),SIMUI.settings(),[...document.querySelectorAll('.s-row')].map(e=>[e.dataset.so,e.dataset.v])])")
+    before = snap(g)
+    g.click("#x-how"); g.click("#x-ov-open"); g.click("#x-ov-back"); g.click("#x-ov-open"); g.click("#x-how-close")
+    g.click("#x-how")
+    ok("Reopening How it works starts on its first view", g.locator("#x-how-main").is_visible() and g.locator("#x-overview").is_hidden())
+    source = g.locator('#x-how-dialog a[href*="github.com"]')
+    ok("Source link: the tagged engine, new tab", source.get_attribute("href") == "https://github.com/seanothis/bitcoin-migration-simulator/blob/v4.0.0/simulator/model.js" and source.get_attribute("target") == "_blank" and source.get_attribute("rel") == "noopener noreferrer"
+       and g.locator("#x-how-dialog").get_by_text("Methodology and sources").count() == 1)
+    g.click("#x-how-methods"); g.wait_for_timeout(400)
+    ok("Methodology opens with focus on it, not thrown back to the header", g.evaluate("document.getElementById('s-methods').open && document.activeElement===document.querySelector('#s-methods>summary') && document.querySelector('#s-methods>summary').getBoundingClientRect().top<innerHeight"))
+    g.evaluate("document.getElementById('s-fullmethod').open=true"); g.click('[data-x-read="x-modeldoc"]')
+    g.click("#s-backhow button")
+    ok("Methodology returns to How it works", g.locator("#x-how-dialog").is_visible() and g.evaluate("document.activeElement.id==='x-how-methods'"))
+    g.click("#x-how-close"); g.click("#s-methods>summary"); P.wait(g)
+    ok("#s323-defStart-12: exact fragment, settings and results kept through overview and methodology", snap(g) == before and before.count("#s323-defStart-12") == 1 and g.evaluate("SIMUI.settings().defStart") == 12)
+    ok("No calculations for any of it", g.evaluate("calls") == 0, str(g.evaluate("calls")))
+    g.reload(); P.wait(g); ok("The link reloads to the same settings and results", snap(g) == before)
+    g.context.close()
+    widths = lambda g, k: g.evaluate("k=>[...document.querySelectorAll('.s-card.'+k+' .s-fill')].map(e=>parseFloat(e.style.width))", k)
+    values = lambda g, k: g.evaluate("k=>Object.fromEntries([...document.querySelectorAll('.s-card.'+k+' .s-row')].map(e=>[e.dataset.so,+e.dataset.v]))", k)
+    lead = lambda g, k: g.evaluate("k=>[...document.querySelectorAll('.s-card.'+k+' .s-row.lead')].map(e=>e.dataset.so).sort()", k)
+    scale = lambda g: words(g, "#s-scale")
+    g = P.open(APP, w=1366, h=768); g.click("#s-reset") if g.locator("#s-reset").is_enabled() else None
+    slow, wide = values(g, "slow"), widths(g, "slow")
+    ok("Reset at month 48 uses 0–3M", g.evaluate("SIMUI.settings().T") == 48 and "0–3M" in scale(g), scale(g))
+    typed(g, "backup", 60)
+    ok("Backup coverage 60%: 0–6M, identical slow amounts in bars half as wide, Waystone leads both",
+       "0–6M" in scale(g) and values(g, "slow") == slow and all(abs(a - 2 * b) < 1e-3 for a, b in zip(wide, widths(g, "slow"))) and lead(g, "slow") == lead(g, "fast") == ["W"], scale(g) + str(lead(g, "fast")))
+    g.click("#s-reset"); P.wait(g); ok("Reset restores 0–3M", "0–3M" in scale(g) and widths(g, "slow") == wide)
+    ok("Month 6 uses 0–24M", "0–24M" in scale(at("s323-T-6")))
+    g = P.open(APP, w=1366, h=768); g.select_option("#s-scenario", "waylate"); P.wait(g); g.wait_for_timeout(300); P.wait(g)
+    ok("Waystone wallets 7 months later: strict Hashstone and strict DoubleStone lowest on both cards", lead(g, "slow") == lead(g, "fast") == ["DX", "HX"], str((lead(g, "slow"), lead(g, "fast"))))
+    gaps = []
+    for c in ("s323-vis-30", "s323-vis-30-actD-1"):
+        v = values(at(c), "fast"); gaps.append(round(v["DX"] - v["HX"]))
+    ok("Visibility 30%: strict DoubleStone minus strict Hashstone, fast, without and with a month's delay", gaps == [-75144, 67165], str(gaps))
     ok("No script errors and no network requests", not P.errors and not P.network, str((P.errors + P.network)[:3]))
     b.close()
 print(f"      elapsed {time.time() - START:.0f} s")

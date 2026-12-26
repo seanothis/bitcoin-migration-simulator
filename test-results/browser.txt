@@ -59,13 +59,13 @@ How it works, footer links and public credits
   pass  Exact wording
 6. Assumptions against availability
   pass  Nothing is added where both are already available
-  pass  Defaults from month 30: not yet offered, rate still shown  [Not offered until June 2029; then 58.5% switch.]
-  pass  Backups from month 30: not yet usable, rate still shown  [Not usable until June 2029. Assumed: 90%.]
+  pass  Defaults from month 30: not yet offered, rate still shown  [Strict defaults unavailable until June 2029.]
+  pass  Backups from month 30: not yet usable, rate still shown  [Backups unavailable until June 2029.]
 7. New preset
   pass  Added beside the six, loads defStart=12
   pass  Month 48 fast break: Waystone 62,362 BTC below strict Hashstone
   pass  Restore and link reload return the preset
-  pass  Interface version is 4.0.0
+  pass  Interface version is 4.0.1
 8. Reset
   pass  The starting point for Reset differs in figures and leaders
   pass  Reset restores the starting settings and scenario  [s323]
@@ -111,7 +111,7 @@ How it works, footer links and public credits
 13. Reversal examples
   pass  Ten starting examples, and no others  [[('slow', 'wallet:7'), ('slow', 'paceW:31'), ('fast', 'wallet:-2'), ('fast', 'rP:8'), ('fast', 'rK:4'), ('fast', 'rK:18'), ('fast', 'paceW:-6'), ('fast', 'hold:13'), ('fast', 'accept:35'), ('fast', 'backup:73')]]
   pass  Outcomes: strict pair lowest in the slow break, Waystone in the fast
-  pass  Refusal names both denominators  [['Initial Waystone refusal: 5% → 2.6% of modelled BTC (25% → 13% of those preferring standalone k1)']]
+  pass  Refusal names both denominators  [['Initial Waystone refusal: 5% → 2.6% of modelled BTC (25% → 13% of those preferring bare k1)']]
   pass  The introduction
   pass  slow wallet: applies exactly, changes the leader, undoes  [{'xW': 7}]
   pass  slow paceW: applies exactly, changes the leader, undoes  [{'paceW': 31}]
@@ -135,18 +135,18 @@ How it works, footer links and public credits
   pass  Closing mid-search cancels it
   pass  Reopening searches the current settings
 Desktop: results stay in view with More assumptions open
-  pass  1366x768: cards in view down the whole panel, sections never covered  [[True, 0, 0, 22]]
+  pass  1366x768: cards in view down the whole panel, sections never covered  [[True, 0, 0, 23]]
   pass  1366x768: closed again, the layout is as before
-  pass  900x700: cards in view down the whole panel, sections never covered  [[True, 0, 0, 26]]
+  pass  900x700: cards in view down the whole panel, sections never covered  [[True, 0, 0, 28]]
   pass  900x700: closed again, the layout is as before
-  pass  1366x480: too short, so the page scrolls normally  [[False, 0, 28, 29]]
+  pass  1366x480: too short, so the page scrolls normally  [[False, 0, 29, 30]]
   pass  1366x480: closed again, the layout is as before
 14. Settings without a control
   pass  Disclosed by name and value  [Also changed: block space 3%, shared allocation.]
   pass  Editing a control keeps them
   pass  Reset restores them and hides the line
   pass  Reporting-only settings are named as such  [Reporting only: fee 10 sat/vB, milestone target 80%.]
-  pass  Mixed preferences, separate backups and long delays  [Also changed: standalone preference by BTC size: large 10%, medium 30%, small 60%, backup coverage: ordinary 90%, permanent holdouts 0%, wallet delays: Waystone 18 months later, Hashstone no delay.]
+  pass  Mixed preferences, separate backups and long delays  [Also changed: bare k1 preference by BTC size: large 10%, medium 30%, small 60%, backup coverage: ordinary 90%, permanent holdouts 0%, wallet delays: Waystone 18 months later, Hashstone no delay.]
   pass  A fixed holdout share  [Also changed: fixed holdouts: 8% of all modelled BTC.]
   pass  An older link still opens with its settings
   pass  strictUse is reporting only  [Reporting only: 20% of stronger-key BTC placed on DoubleStone’s strict address.]
@@ -173,7 +173,7 @@ Desktop: results stay in view with More assumptions open
   pass  vis-90: practical tie, no margin or second line  [[['Too close to call (within 50,000 BTC)', ''], ['Too close to call (within 50,000 BTC)', '']]]
   pass  T-6: all equal, unchanged
   pass  The second line adds no work to a settled edit  [20]
-  pass  The approved DoubleStone and Stonecover introduction
+  pass  The approved 4.0.1 introduction  [Bare k1 (standalone k1) means you can spend with k1 signatures alone. Waystone excludes it from new addresses, which may slow migration. Hashstone allows it, which may leave more BTC exposed. Strict wallet defaults could help. DoubleStone models two address types, as proposed in Stonecover. One allows bare k1 and the other excludes it. A consensus-enforced address flag could do the same.]
 One desktop and one phone view
   pass  1366x768: the full preference fits the field
   pass  1366x768: the new status lines fit on one line  [[]]
@@ -196,8 +196,60 @@ One desktop and one phone view
   pass  320x640: the accessible explainer fits the viewport and scrolls internally  [{'modal': True, 'fit': True, 'noOverflow': True, 'bodyScrollable': True}]
   pass  320x640: Close works
   pass  320px credits stack naturally without overflow  [{'stacked': True, 'wrap': 'wrap', 'gap': '24px', 'overflow': False}]
+17. 4.0.1 wording: information boxes, terminology, status lines, scenarios
+  pass  All 14 information boxes show their definition  [[]]
+  pass  The boxes are static: identical under different settings, dates and availability  [[]]
+  pass  Bare k1 is defined in the introduction, its information box and the explainer
+  pass  The assumptions line says BTC weighting
+  pass  No replaced terminology in the page, labels, charts, methods or explainer  [[]]
+  pass  Starting status lines
+  pass  58.5% is not on the main interface
+  pass  Linked rate and combined coverage follow the settings  [Linked at 13% of bare k1 preference.Wallets offer it for 35% of this group’s BTC.]
+  pass  Set separately gives the fixed description
+  pass  Nothing available: both date warnings  [Strict defaults unavailable until June 2028.Backups unavailable until June 2028.]
+  pass  Where only some proposals are affected they are named  [Wallets offer it for 65% of this group’s BTC. | Backups not yet available: Waystone.]
+  pass  Differing backup coverage is kept beside the date warning  [Backups unavailable until June 2029. Ordinary 90%, permanent 50%.]
+  pass  Early bare k1 wallet note
+  pass  Waystone wallets ready 7 months later: same settings code, name and description  [s323-xW-7]
+  pass  Hashstone wallets ready 7 months later: same settings code, name and description  [s323-xH-7]
+  pass  1366x768: labels, hints and scenario descriptions are not clipped or overlapping  [[]]
+  pass  1366x768: the explainer opens, scrolls to the end and closes  [[True, True, True]]
+  pass  390x660: labels, hints and scenario descriptions are not clipped or overlapping  [[]]
+  pass  390x660: the explainer opens, scrolls to the end and closes  [[True, True, True]]
+  pass  320x640: labels, hints and scenario descriptions are not clipped or overlapping  [[]]
+  pass  320x640: the explainer opens, scrolls to the end and closes  [[True, True, True]]
+18. Mathematical overview, bar scale, links and overview scenarios
+  pass  1366x768: the overview opens offline at its heading with focus there  [TrueTrue]
+  pass  1366x768: both tables and the P and U equations, ending before the detailed sections
+  pass  1366x768: the overview needs no sideways scrolling
+  pass  The overview is MODEL.md's text between the two headings, nothing lost or added
+  pass  1366x768: keyboard return to How it works, settings and results unchanged, no calculations
+  pass  1366x768: the scale label is visible and readable
+  pass  390x660: the overview opens offline at its heading with focus there  [TrueTrue]
+  pass  390x660: both tables and the P and U equations, ending before the detailed sections
+  pass  390x660: the overview needs no sideways scrolling
+  pass  390x660: keyboard return to How it works, settings and results unchanged, no calculations
+  pass  390x660: the scale label is visible and readable
+  pass  320x640: the overview opens offline at its heading with focus there  [TrueTrue]
+  pass  320x640: both tables and the P and U equations, ending before the detailed sections
+  pass  320x640: the overview needs no sideways scrolling
+  pass  320x640: keyboard return to How it works, settings and results unchanged, no calculations
+  pass  320x640: the scale label is visible and readable
+  pass  Reopening How it works starts on its first view
+  pass  Source link: the tagged engine, new tab
+  pass  Methodology opens with focus on it, not thrown back to the header
+  pass  Methodology returns to How it works
+  pass  #s323-defStart-12: exact fragment, settings and results kept through overview and methodology
+  pass  No calculations for any of it  [0]
+  pass  The link reloads to the same settings and results
+  pass  Reset at month 48 uses 0–3M  [Both cards use a 0–3M BTC scale]
+  pass  Backup coverage 60%: 0–6M, identical slow amounts in bars half as wide, Waystone leads both  [Both cards use a 0–6M BTC scale['W']]
+  pass  Reset restores 0–3M
+  pass  Month 6 uses 0–24M
+  pass  Waystone wallets 7 months later: strict Hashstone and strict DoubleStone lowest on both cards  [(['DX', 'HX'], ['DX', 'HX'])]
+  pass  Visibility 30%: strict DoubleStone minus strict Hashstone, fast, without and with a month's delay  [[-75144, 67165]]
   pass  No script errors and no network requests  [[]]
-      elapsed 94 s
+      elapsed 202 s
 Screenshots: test-results/screenshots
 
-176 of 176 passed
+226 of 226 passed

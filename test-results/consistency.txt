@@ -1,14 +1,15 @@
-Bitcoin Migration Simulator • 4.0.0 / engine v3.2.5 • release checks
+Bitcoin Migration Simulator • 4.0.1 / engine v3.2.5 • release checks
 PASS   Three frozen scripts match the reviewed hashes in simulator/ and baseline/v3.2.5/
 PASS   49/49 archived files match the original checksum manifest
 PASS   simulator/, baseline/ and tests/quick-check.cjs are unchanged
-PASS   index.html, app/index.html and dist/index.html reproduce byte-for-byte: SHA-256 d692eba66f574c2367687c9c8423f1b9c07ad3f4c49efd3472c9bb3a350b1347
+PASS   index.html, app/index.html and dist/index.html reproduce byte-for-byte: SHA-256 e3d18b6d5cc8a2ce43b3beccd009377e5333b5554aecbce6c472c5b250046336
 PASS   Configured public URL: https://bitcoinmigration.org/
-PASS   100 tracked local Markdown links checked; none are broken
-PASS   Current release documents name interface 4.0.0
+PASS   182 tracked local Markdown links checked; none are broken
+PASS   Current release documents name interface 4.0.1
 PASS   Example script reproduces the documented month-48 starting and custom-setting results
 PASS   Quick engine checks: 33/33
-PASS   Browser checks: 176/176
+PASS   Overview check: 539 headline snapshots and, separately, 245 uneven-input snapshots
+PASS   Browser checks: 226/226
 
 Starting settings: BTC at risk   Slow break   Fast break
 Waystone                            475,502    2,393,763
