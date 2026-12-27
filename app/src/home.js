@@ -1,7 +1,7 @@
 // The simulator's one page: assumptions, results and the analytical sections. It holds no model and no settings of its own:
 // every figure is sim() and KIND from the reviewed v3.2.5 engine, on the one settings object the reviewed code holds (window.SIMUI).
 (() => {
-const INTERFACE = '4.0.1';
+const INTERFACE = '4.1.0';
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], home = $('home');
 const ORDER = ['W', 'H', 'HX', 'D', 'DX'], KINDS = ['slow', 'fast'];
 const LABEL = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone + strict defaults', D: 'DoubleStone / flag', DX: 'DoubleStone / flag + strict defaults' };
@@ -192,7 +192,6 @@ function alsoChanged(s) {
   add('exposure', 'expMode', s.expMode === 'size' ? 'public keys measured by coin size' : s.expMode === 'free' ? 'one chosen public-key rate' : 'census public-key rate');
   if (s.expMode === 'free') out.exposure.push(`${s.exp}% of keys public`);    // in force even at its stored starting value
   else add('idle', 'exp', `${s.exp}% of keys public`);
-  add('exposure', 'bareX', `bare k1 keys public at ${s.bareX} times the old-address rate`);
   add('exposure', 'rot', `${s.rot}% a year hide a public key`);
   add('exposure', 'dorm', `${s.dorm}M BTC never moves`);
   add('exposure', 'minBand', `only coins of ${BANDS[s.minBand][0] / SAT} BTC or more counted at risk`);
@@ -259,17 +258,18 @@ function earlyText(s) {
 const CTL = {
   T: ['When k1 breaks', 1, 120, 0], wallet: ['Wallet readiness', -12, 12, 0],
   bar: ['Bare k1 preference', 0, 100, 1], refuse: ['Initial Waystone refusal', 0, 100, 1],
-  accept: ['Strict default acceptance', 0, 100, 1], backup: ['Usable backup coverage', 0, 100, 1],
+  accept: ['Strict default acceptance', 0, 100, 1], bareX: ['Exposed keys on new bare k1 addresses', 0, 3, 0], backup: ['Usable backup coverage', 0, 100, 1],
   vis: ['DoubleStone: extra uptake from visibility', 0, 100, 1], actD: ['DoubleStone: activation delay', -24, 24, 0],
   rP: ['Stronger-key wallets ready after activation', 0, 30, 0], rK: ['Bare k1 wallets ready after activation', 0, 30, 0],
   paceW: ['Relative migration time under Waystone', -50, 100, 1],
   temp: ['Refusers who later reconsider', 0, 100, 1], covS: ['Wallet coverage: single-signer', 0, 100, 1], covO: ['Wallet coverage: other wallets', 0, 100, 1]
 };
-const MAIN = ['T', 'wallet', 'bar', 'refuse', 'accept', 'backup'], MORE = ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'actD'];
+const MAIN = ['T', 'wallet', 'bar', 'refuse', 'accept', 'bareX', 'backup'], MORE = ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'actD'];
 function help(k) {
   return {
     T: 'The hypothetical date when k1 becomes insecure. An earlier date gives wallets and owners less time to migrate. Nobody knows whether or when this will happen.',
-    wallet: 'When wallets for each proposal can create addresses, sign transactions and recover funds.\n\nEither proposal could take longer to support. The starting assumption is equal readiness.\n\nThis setting changes when wallets become available. Activation and subsequent migration speed are separate assumptions.',
+    wallet: 'When wallets can create addresses, sign and recover funds. At the starting settings, delaying an upgrade by a month has the same effect on BTC at risk as delaying all its wallets by a month. This slider changes wallet readiness. It leaves the activation date and subsequent migration speed unchanged.',
+    bareX: 'Share of BTC moving to new bare k1 addresses whose k1 public key is already known, for example through reuse or disclosure. This rate has not been measured for the proposed P2MR address type. Lower values favour Hashstone and DoubleStone relative to Waystone. Higher values favour Waystone. Both results can change.',
     bar: 'The share of BTC whose owners would choose bare k1 if allowed, before wallet defaults influence their decision.\n\nBare k1 means standalone k1. Spending with k1 signatures alone is possible, even if a separate backup also exists.\n\nThis excludes BTC whose owners would never migrate under any proposal.',
     refuse: 'The share of all modelled BTC whose owners initially refuse to migrate under Waystone because they want to retain bare k1.\n\nThis cannot exceed the amount of BTC whose owners prefer bare k1.\n\nRefusal changes automatically with bare k1 preference unless you choose Set separately. Some owners may reconsider later.',
     accept: 'With strict defaults, wallets select k1 and P-521 together unless the user opts out.\n\nThis setting determines how much BTC keeps that default when offered, among owners who prefer bare k1 but are open to stronger keys.\n\nWallet coverage determines how often the default is offered.',
@@ -287,7 +287,23 @@ function help(k) {
   }[k] ?? (k.startsWith('warn-') ? $('s-notes-' + k.slice(5)).textContent : '');
 }
 const infoButton = (k, name) => `<button type="button" class="s-q" data-xhelp="${k}" aria-expanded="false" aria-haspopup="dialog" aria-label="About ${name}">i</button>`;
+/* ---------- exposed keys on new bare k1 addresses: the model's bareX, a multiplier of the old-address rate ---------- */
+// The slider's 31 stops are whole tenths of the multiplier. A value from a link that lies between stops is kept as it is.
+const onStop = x => Math.abs(x * 10 - Math.round(x * 10)) < 1e-9;
+function stopFor(raw, cur) {                       // moving off a between-stops value goes to the next stop that way
+  const at = cur * 10;
+  return (onStop(cur) ? Math.round(raw) : raw > at ? Math.max(Math.round(raw), Math.ceil(at)) : Math.min(Math.round(raw), Math.floor(at))) / 10;
+}
+function exposureRead(s) {
+  const rate = pool(s).rate, x = 100 * Math.min(1, rate * s.bareX), times = `×${+s.bareX.toFixed(4)}`;
+  if (s.expMode === 'size') return { text: times, note: 'Varies by coin size. Moving scales every size.', spoken: `Varies by coin size. Multiplier ${s.bareX} times each size group’s old-address rate` };
+  const note = rate === 0 ? `Old-address rate is 0%. Multiplier ${times}.` : rate * s.bareX > 1 ? `Capped at 100%. Multiplier ${times}.`
+    : !onStop(s.bareX) ? `Custom multiplier ${times}, between slider stops.` : '';
+  return { text: `${Math.abs(x - Math.round(x)) < 1e-9 ? '' : '≈'}${Math.round(x)}%`, note, spoken: `${x.toFixed(2)}% of keys public, ${s.bareX} times the old-address rate` };
+}
 function ctl(k) {
+  if (k === 'bareX') { const label = CTL[k][0]; return `<div class="s-ctl" id="s-c-${k}"><div class="s-top"><span class="s-lab"><label for="s-r-${k}">${label}</label>${infoButton(k, label)}</span><span class="s-val"><output id="s-n-${k}" for="s-r-${k}"></output></span></div>
+  <input type="range" id="s-r-${k}" data-xs="${k}" min="0" max="30" step="1" aria-describedby="s-s-${k}"><p class="s-hint s-status" id="s-s-${k}" hidden></p></div>`; }
   const [label, lo, hi, pct] = CTL[k];
   const box = pct ? `<input type="number" id="s-n-${k}" data-xs="${k}" min="${lo}" max="${hi}" step="any" aria-label="${label}, percent"><span aria-hidden="true">%</span>`
     : `<select id="s-n-${k}" data-xs="${k}" aria-label="${label}, value"></select>`;
@@ -297,7 +313,8 @@ function ctl(k) {
 $('s-controls').innerHTML = MAIN.map(ctl).join('');
 $('s-adv').innerHTML = [['Wallet availability', ['rP', 'rK'], 'Underlying availability. The main Wallet readiness control adds design-specific delay.'], ['Migration behaviour', ['paceW', 'temp']], ['Wallet defaults', ['covS', 'covO']], ['DoubleStone / address flag', ['vis', 'actD']]]
   .map(([title, keys, hint]) => `<h3>${title}</h3>${hint ? `<p class="s-hint">${hint}</p>` : ''}${keys.map(ctl).join('')}`).join('')
-  + '<p class="s-hint s-advfoot">Any other setting carried by a link is kept and listed above the results.</p>';
+  + '<p class="s-hint s-advfoot">Any other setting carried by a link is kept and listed above the results.</p>'
+  + '<button type="button" class="s-link" id="s-early-go" aria-controls="s-early">Explore early migration →</button>';
 $('s-scenario').innerHTML = PRESETS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('') + '<option value="custom" disabled>Custom settings</option>';
 function options(k, list) { const e = $('s-n-' + k), key = list.join(); if (e.dataset.key !== key) { e.dataset.key = key; e.innerHTML = list.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); } }
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -305,7 +322,7 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 // one digit, can make a manually reproduced setting impossible. Only a
 // weighted summary of *different* rates should be rounded.
 const inputPercent = (k, v, mixed) => k === 'bar' && !mixed ? v : +v.toFixed(4);
-const values = () => ({ T: S.T, wallet: `${S.xW}/${S.xH}`, refuse: +refusing(S).toFixed(3), bar: `${S.bL}/${S.bM}/${S.bS}`, accept: S.accept, backup: `${S.backup}/${S.backupPerm}`, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW });
+const values = () => ({ bareX: S.bareX, T: S.T, wallet: `${S.xW}/${S.xH}`, refuse: +refusing(S).toFixed(3), bar: `${S.bL}/${S.bM}/${S.bS}`, accept: S.accept, backup: `${S.backup}/${S.backupPerm}`, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW });
 // Which wallets the chosen date is too early for, from the model's own dates for each option
 function availability(s) {
   const first = o => dates(s, o).first, names = { W: 'Waystone', H: 'Hashstone', D: 'DoubleStone' }, late = ['W', 'H', 'D'].filter(o => s.T < first(o));
@@ -330,13 +347,19 @@ function controls() {
   options('actD', range(-24, 24).map(v => [v, delayWords(v)]));
   for (const k of ['rP', 'rK']) options(k, range(0, 30).map(v => [v, `${mo(v)} after`]));
   const pref = prefShare(S), ref = refusing(S), mixedBar = !(S.bL === S.bM && S.bM === S.bS), mixedBackup = S.backup !== S.backupPerm, over = !linked(S) && S.holdFix > pref + 1e-9;
-  const vals = { T: S.T, wallet: locked ? 0 : wv, refuse: ref, bar: mixedBar ? willingPref(S) : S.bM, accept: S.accept, backup: S.backup, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW };
+  const vals = { bareX: S.bareX, T: S.T, wallet: locked ? 0 : wv, refuse: ref, bar: mixedBar ? willingPref(S) : S.bM, accept: S.accept, backup: S.backup, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW };
   $('s-r-refuse').max = $('s-n-refuse').max = linked(S) ? 100 : 60;
   for (const k in CTL) {
     const r = $('s-r-' + k), n = $('s-n-' + k), v = vals[k];
     r.step = Number.isInteger(k === 'refuse' ? v * 2 : v) ? (k === 'refuse' ? .5 : 1) : 'any';    // a value from a link is never snapped
     r.value = v;
     if (n !== document.activeElement || n.tagName === 'SELECT') n.value = k === 'wallet' && locked ? 'x' : CTL[k][3] ? inputPercent(k, v, mixedBar) : v;
+    if (k === 'bareX') {
+      const e = exposureRead(S);
+      r.step = onStop(v) ? 1 : 'any'; r.value = onStop(v) ? Math.round(v * 10) : v * 10;
+      n.textContent = e.text; n.title = e.spoken; r.setAttribute('aria-valuetext', e.spoken);
+      continue;
+    }
     if (k === 'bar') {
       const shown = String(inputPercent(k, v, mixedBar));
       $('s-c-bar').classList.toggle('exact-rate', shown.length > 5);
@@ -351,6 +374,7 @@ function controls() {
   const avail = availability(S);
   // One short line each, always present, so nothing moves. Anything longer goes into the control's info box.
   const status = {
+    bareX: exposureRead(S).note,
     T: avail ? avail.short : 'Same date for both cards.',
     wallet: locked ? 'Custom delays.' : otherDates(S) ? 'Other settings move dates too.' : 'When wallet software is available.',
     bar: mixedBar ? 'Mixed by coin size; moving sets all.' : !linked(S) && prefMin(S) > 0 && S.bM <= prefMin(S) + 1e-6 ? 'Held up by the fixed refusal.' : 'Before wallet defaults.',
@@ -364,7 +388,7 @@ function controls() {
   if (note && note.at !== pack(S)) note = null;
   if (note) status[note.k] = note.text;
   $('s-s-rK').textContent = earlyText(S).replace(/^Bare k1 wallets arrive first \([^)]*\)\. /, '').replace(/; backup paths.*$/, '.');
-  for (const k of MAIN) { const e = $('s-s-' + k); e.textContent = status[k]; e.classList.toggle('s-noted', note?.k === k); }
+  for (const k of MAIN) { const e = $('s-s-' + k); e.textContent = status[k]; e.classList.toggle('s-noted', note?.k === k); if (k === 'bareX') e.hidden = !status[k]; }
   const now = values();
   if (lastValues) for (const k in now) if (now[k] !== lastValues.v[k] && lastValues.flash) { const e = $('s-c-' + k); e.classList.remove('s-flash'); void e.offsetWidth; e.classList.add('s-flash'); }
   lastValues = { v: now, flash: false };
@@ -448,7 +472,7 @@ function mark(said) {
   if (popKey && popKey.startsWith('warn-') && !$('s-notes-' + popKey.slice(5)).textContent) closeHelp();
 }
 function render() {
-  S = SIMUI.settings();
+  S = SIMUI.settings(); earlyNotice();
   // Undo only lasts while nothing else has changed, wherever the change was made. The fee is kept either way.
   if (undo && undo.after && pack({ ...S, fee: START.fee }) !== undo.after) undo = null;
   if (cleared && cleared.after !== SIMUI.share()) dropUndo();
@@ -597,6 +621,8 @@ sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 phone.addEventListener('change', closeSheet);
 
 /*@@ANALYSIS@@*/
+
+/*@@EARLY@@*/
 
 /* ---------- sharing. Works even where the address bar or clipboard can't be written ---------- */
 const shareBox = $('x-sharebox'), shareBtn = $('x-share');
@@ -754,7 +780,7 @@ function summary() {
 
 /* ---------- events. The reviewed code's own click handler runs first ---------- */
 addEventListener('hashchange', () => { if (location.hash.length > 1) badLink(linkProblems(location.hash)); if (SIMUI.share() === location.hash.slice(1) && pack(SIMUI.settings()) === pack(S)) return; fresh(); picked = null; render(); });
-home.addEventListener('input', e => { const k = e.target.dataset.xs; if (k && e.target.type === 'range') input(k, +e.target.value); });
+home.addEventListener('input', e => { const k = e.target.dataset.xs; if (k && e.target.type === 'range') input(k, k === 'bareX' ? stopFor(+e.target.value, SIMUI.settings().bareX) : +e.target.value); });
 home.addEventListener('change', e => {
   if (e.target.id === 's-scenario') { const id = e.target.value; fresh(); lastValues = { v: values(), flash: true }; picked = id; if (id === 'labels') more(true); apply(s => presetState(id, s)); return; }
   const k = e.target.dataset.xs; if (!k || e.target.type === 'range') return;

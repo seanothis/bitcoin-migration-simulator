@@ -254,6 +254,19 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-foot .s-credits a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
 #home .s-sums,#home .s-adjust,#home .s-showing{display:none}
 #home dialog{display:none}
+#home #s-c-bareX output{min-width:52px;text-align:right}
+#home #s-early-go{display:block;min-height:40px;margin-top:6px;font-size:13px}
+#home .s-body h3{margin-top:12px;font:700 14px Inter,sans-serif}#home .s-body h3.s-refh{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#home .s-body table.s-ref{margin-top:8px}#home .s-ref caption{text-align:left;font-weight:700;font-size:12.5px;padding-bottom:2px}#home .s-body table.s-ref :where(th,td){vertical-align:middle;padding-top:6px;padding-bottom:6px}
+#home .s-ref a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+#home #s-early>summary{scroll-margin-top:8px}#home #s-early{scroll-margin-top:8px}
+#home .s-e-set{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;max-width:640px;margin-top:10px;padding:14px;background:var(--panel);border-radius:12px}#home .s-e-set>*{min-width:0}
+#home .s-e-pair{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}#home .s-e-pair output{font-size:19px;font-weight:700;white-space:nowrap}
+#home .s-e-selects{display:grid;gap:10px;align-content:start}#home .s-e-selects label{display:block;font-weight:600}#home .s-e-selects select{display:block;width:100%;min-height:38px;margin-top:3px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+#home #s-e-table td{white-space:nowrap}#home #s-e-table th small{display:block;font-weight:400;font-size:11.5px}
+#home .s-e-how{margin-top:12px}#home .s-e-how summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:600}
+@media(max-width:860px){#home .s-e-set{grid-template-columns:1fr;gap:12px;padding:12px}#home #s-early-go{min-height:44px}#home .s-ref a{display:inline-block;padding:4px 0}}
+@media(max-width:360px){#home .s-body table.s-ref :where(th,td){font-size:11.5px;padding-left:4px}#home #s-e-table :where(th,td){font-size:11px}#home #s-e-table :where(th:first-child){padding-left:0}}
 @media(min-width:861px) and (max-height:820px){
  #home .s-intro{padding-top:6px;padding-bottom:24px}#home h1{font-size:26px}#home .s-lead{margin-top:6px;font-size:14px;line-height:1.5}#home .s-defs{font-size:12.5px;margin-top:3px}
  #home .s-rt{font-size:20px}#home .s-chead{padding:6px 14px}#home .s-chead h3{font-size:17px}#home .s-concl{padding-top:6px;margin:0 14px}#home .s-title{font-size:21px}
@@ -401,6 +414,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
    <p>Wallet readiness is when compatible wallets become available.</p>
    <p>Migration speed is how quickly owners subsequently move their bitcoin.</p>
    <p>The simulator lets you explore the consequences of different timings. The delay scenarios are illustrative and do not predict which proposal would arrive first.</p>
+   <p>The simulator compares outcomes under specified activation dates. It does not estimate the probability of reaching consensus, activation delays or an upgrade failing to activate. The “Early migration without a soft fork” section below the results includes a scenario where no upgrade activates by December 2030.</p>
   </section>
   <section>
    <h3>What do the two results mean?</h3>
@@ -493,9 +507,54 @@ U = (1 − e) × (old + 0.10 × bare)</code></pre><div class="x-ov-table"><table
   </div>
  <section class="s-below" aria-label="More detail">
   <details class="s-detail" id="s-revs"><summary>What would change the result?</summary><div class="s-body">
+   <h3>From your current settings</h3>
    <p>These examples show how changing one assumption at a time can change which option has the least BTC at risk. Each example gives the same conclusion at both numerical time steps. Other changes may also reverse the result.</p>
    <div class="s-revs"><div class="s-rev slow"><h3>Slow break</h3><div id="s-rev-slow" tabindex="-1" aria-live="polite"></div></div><div class="s-rev fast"><h3>Fast break</h3><div id="s-rev-fast" tabindex="-1" aria-live="polite"></div></div></div>
-   <p class="s-note2" id="s-rev-omit"></p></div></details>
+   <p class="s-note2" id="s-rev-omit"></p>
+   <div id="s-ref-exposure"><h3 class="s-refh">How much does public-key exposure matter?</h3>
+   <p>At the starting settings, lower exposure can put Hashstone with strict defaults ahead on both cards. Higher exposure can put Waystone ahead on both.</p>
+   <p class="s-note2">Fixed reference, not your current settings: December 2030, everything else at Reset. Waystone against Hashstone with strict wallet defaults, which DoubleStone with strict defaults matches. Each entry is the option with less BTC at risk. A practical tie is a gap of at most 50,000 BTC. At 0%, the options without strict defaults also share the lowest slow-break result.</p>
+   <table class="s-ref"><thead><tr><th scope="col">Exposure</th><th scope="col">Slow break</th><th scope="col">Fast break</th></tr></thead><tbody><tr><th scope="row">0–4%</th><td>Strict Hashstone</td><td>Strict Hashstone</td></tr><tr><th scope="row">5–10%</th><td>Too close to call</td><td>Strict Hashstone</td></tr><tr><th scope="row">11–27%</th><td>Waystone</td><td>Strict Hashstone</td></tr><tr><th scope="row">28–34%</th><td>Waystone</td><td>Too close to call</td></tr><tr><th scope="row">35% and above</th><td>Waystone</td><td>Waystone</td></tr></tbody></table>
+   <p class="s-note2">The table uses exact whole percentages. Slider labels are rounded, so a stop near a boundary can differ.</p></div>
+   <div id="s-ref-wallet"><h3 class="s-refh">How much does one month matter?</h3>
+   <p>If wallets arrive in June 2028, six months of migration have elapsed by December 2028. By December 2030, 30 months have elapsed. The same delay can matter much more early on.</p>
+   <p class="s-note2">Fixed reference: everything else at Reset. Waystone against Hashstone with strict wallet defaults, which strict DoubleStone matches. “By” is the difference in BTC at risk, in favour of the option named. Monthly steps, 50,000 BTC tie band.</p>
+   <table class="s-ref"><caption>December 2028</caption><thead><tr><th scope="col">Wallet arrival</th><th scope="col">Slow break</th><th scope="col">Fast break</th></tr></thead><tbody><tr><th scope="row"><a href="#s323-T-24" target="_blank" rel="noopener">Together<span class="s-sr"> (December 2028, opens in a new tab)</span></a></th><td>Waystone by 83k</td><td>Strict Hashstone by 109k</td></tr><tr><th scope="row"><a href="#s323-T-24-xW-1" target="_blank" rel="noopener">Waystone 1 month later<span class="s-sr"> (December 2028, opens in a new tab)</span></a></th><td>Strict Hashstone by 90k</td><td>Strict Hashstone by 982k</td></tr><tr><th scope="row"><a href="#s323-T-24-xH-1" target="_blank" rel="noopener">Hashstone 1 month later<span class="s-sr"> (December 2028, opens in a new tab)</span></a></th><td>Waystone by 245k</td><td>Waystone by 776k</td></tr></tbody></table>
+   <table class="s-ref"><caption>December 2030</caption><thead><tr><th scope="col">Wallet arrival</th><th scope="col">Slow break</th><th scope="col">Fast break</th></tr></thead><tbody><tr><th scope="row"><a href="#s323" target="_blank" rel="noopener">Together<span class="s-sr"> (December 2030, opens in a new tab)</span></a></th><td>Waystone by 194k</td><td>Strict Hashstone by 160k</td></tr><tr><th scope="row"><a href="#s323-xW-1" target="_blank" rel="noopener">Waystone 1 month later<span class="s-sr"> (December 2030, opens in a new tab)</span></a></th><td>Waystone by 165k</td><td>Strict Hashstone by 304k</td></tr><tr><th scope="row"><a href="#s323-xH-1" target="_blank" rel="noopener">Hashstone 1 month later<span class="s-sr"> (December 2030, opens in a new tab)</span></a></th><td>Waystone by 221k</td><td>Too close to call</td></tr></tbody></table>
+   <p class="s-note2">Each link opens a new tab with the starting settings plus that date and wallet delay. This page keeps yours.</p></div></div></details>
+  <details class="s-detail" id="s-early"><summary>Early migration without a soft fork</summary><div class="s-body">
+   <p>What if some bitcoin could be protected under today’s rules? Practical Quantum Safe Bitcoin (PQSB) is one experimental example.</p>
+   <p>These settings change only the results in this section. The two main results above stay the same. The initial 5% is illustrative.</p>
+   <p class="s-note" id="s-e-notice" role="status" hidden>The main settings differ from Reset. This example still uses the starting assumptions apart from the three settings below.</p>
+   <div class="s-e-set" role="group" aria-label="Early migration assumptions">
+    <div>
+     <div class="s-e-pair"><label for="s-e-q">Protected by June 2028</label><output id="s-e-rate" for="s-e-q"></output></div>
+     <input type="range" id="s-e-q" min="0" max="100" step="0.1" value="5" autocomplete="off" aria-describedby="s-e-amount">
+     <div class="s-row3"><button type="button" class="s-btn" id="s-e-none">None</button><button type="button" class="s-btn" id="s-e-five">5%</button><button type="button" class="s-btn" id="s-e-fivem">5 million BTC</button></div>
+     <p id="s-e-amount"></p>
+    </div>
+    <div class="s-e-selects">
+     <label>Upgrade delay<select id="s-e-delay" autocomplete="off"><option value="1">1 month</option><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></label>
+     <label>Time for half the remaining willing and able BTC to move<select id="s-e-pace" autocomplete="off"><option value="9" selected>9 months</option><option value="18">18 months</option><option value="36">36 months</option></select></label>
+     <button type="button" class="s-btn" id="s-e-reset">Reset example</button>
+    </div>
+   </div>
+   <p class="s-note2" id="s-e-dates"></p>
+   <h3 id="s-e-h">BTC at risk in a fast break in December 2030</h3>
+   <p id="s-e-story" aria-live="polite" aria-atomic="true"></p>
+   <p class="s-note2" id="s-e-cond">Both Hashstone rows use strict wallet defaults. Each row compares the same schedule with and without early protection.</p>
+   <table class="s-ref" id="s-e-table" aria-labelledby="s-e-h" aria-describedby="s-e-cond s-e-units"><thead><tr><th scope="col">Schedule</th><th scope="col">No early moves</th><th scope="col" id="s-e-with"></th><th scope="col">Reduction</th></tr></thead><tbody id="s-e-rows"></tbody></table>
+   <p class="s-note2" id="s-e-units">Figures are rounded separately. M means million BTC and k means thousand BTC.</p>
+   <p id="s-e-cost"></p>
+   <p class="s-note2">Every group has the same share protected early, so risk falls by the same percentage for both proposals. The gap can shrink to a tie. Uniform coverage alone cannot reverse their order.</p>
+   <div class="s-e-contrast"><h3>Could early moves offset the delay?</h3><p id="s-e-threshold"></p><p id="s-e-result"></p></div>
+   <details class="s-e-how"><summary>How this calculation works</summary>
+    <p>On-time activation is December 2027 and wallets arrive six months later, in June 2028. A delay moves both. Moving under existing rules lets holders act without waiting. The example counts protection achieved by June 2028 even if some of those moves happen after activation.</p>
+    <p>A fast break makes it unsafe even to reveal a k1 key to spend. The score counts BTC with exposed keys plus hidden-key BTC without a safe way to spend. It does not predict theft. The score without early moves is multiplied by the fraction left unprotected. With no upgrade by December 2030 it starts as the whole modelled pool.</p>
+    <p>It assumes every group takes part equally, protection and recovery stay usable through December 2030, there is ample block space, everyone else behaves as at Reset, and there are no transaction or implementation costs. Proportional scaling does not carry over to limited block space or to uneven uptake.</p>
+    <p>To match an on-time upgrade without early protection, the delayed schedule needs a share equal to one minus the on-time score divided by the delayed score, both without early moves. This is mathematical equality, without the main tie band.</p>
+    <p>These figures describe hypothetical coverage. They do not assess the security, availability or likely use of any method.</p>
+   </details></div></details>
   <details class="s-detail" id="s-time"><summary>How does exposure change over time?</summary><div class="s-body">
    <div class="s-selects">
     <label>Break <select id="s-time-kind"><option value="fast">Fast break</option><option value="slow">Slow break</option></select></label>
@@ -615,7 +674,7 @@ U = (1 − e) × (old + 0.10 × bare)</code></pre><div class="x-ov-table"><table
 </div>
 </div></section><section class="band alt"><div class="in">
 <h2>Documentation and source</h2>
-<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0.1.</p>
+<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.1.0.</p>
 <p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
 <button class="x-link" data-x-read="x-modeldoc" aria-expanded="false" aria-controls="x-doc">Read how the model works (MODEL.md)</button>
 <button class="x-link" data-x-read="x-inputs" aria-expanded="false" aria-controls="x-doc">Read the inputs and their sources (inputs.json)</button></p>
@@ -852,7 +911,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
  </section>
  <footer class="s-foot">
   <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
-   <p>Model v3.2.5 · interface 4.0.1</p>
+   <p>Model v3.2.5 · interface 4.1.0</p>
    <p class="s-credits"><span>Website produced by <a href="https://x.com/block2future" rel="noopener noreferrer">@block2future</a></span><a href="https://github.com/seanothis/bitcoin-migration-simulator" rel="noopener noreferrer">seanothis on GitHub</a></p>
  </footer>
 </div>
@@ -934,7 +993,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 </main>
 <script type="text/plain" id="x-modeldoc"># How the Bitcoin Migration Simulator works
 
-**Engine v3.2.5 · Interface 4.0.1 · 26 December 2026**
+**Engine v3.2.5 · Interface 4.1.0 · 27 December 2026**
 
 [Using the simulator](README.md) · [Comparisons with published data](COMPARISONS.md) · [Change history](CHANGELOG.md)
 
@@ -1020,11 +1079,15 @@ Independent or correlated failures of the alternative cryptography, and implemen
 
 ## Reading the interface
 
-The page ranks all five options. Start with **Reset**. It has six main controls and seven presets, including the starting settings. **Waystone wallets ready 7 months later** and **Hashstone wallets ready 7 months later** (which also delays DoubleStone wallets) are sensitivity scenarios, not predictions. The delayed-defaults preset changes only the rollout delay to 12 months. A preset preserves the fee rate and milestone target. Reset restores both.
+The page ranks all five options. Start with **Reset**. It has seven main controls and seven presets, including the starting settings. **Waystone wallets ready 7 months later** and **Hashstone wallets ready 7 months later** (which also delays DoubleStone wallets) are sensitivity scenarios, not predictions. The delayed-defaults preset changes only the rollout delay to 12 months. A preset preserves the fee rate and milestone target. Reset restores both.
 
 **More assumptions** holds eight further controls: wallet availability (`rP`, `rK`), migration behaviour (`paceW`, `temp`), wallet defaults (`covS`, `covO`) and DoubleStone or address flag (`vis`, `actD`). A badge counts how many differ from the start. `rP` and `rK` set underlying availability; the main **Wallet readiness** control adds delay for one design on top. A negative `paceW` means a shorter migration time under Waystone. When bare k1 wallets arrive before stronger-key ones, the page says whether early outputs can carry a backup, which depends on `commit`.
 
 **Settings without a control.** A link, a restored browser setting or a preset can carry other values. Every one stays in force and is listed above the results with its value. **Also changed** can alter exposure, **Reporting only** cannot, and **Stored but not in force** is kept for the rule that isn’t selected. Editing a control leaves them alone. Reset clears them.
+
+**Exposed keys on new bare k1 addresses.** This control sets `bareX`, a multiplier of the old-address public-key rate, in 31 steps from 0 to 3. The readout is the resulting share of BTC, rounded. A value from a link that lies between steps is kept until the control is moved. See [exposure on new bare paths](#exposed-keys-on-new-bare-k1-addresses).
+
+**Limitation.** The simulator compares outcomes under specified activation dates. It does not estimate the probability of reaching consensus, activation delays or an upgrade failing to activate. The “Early migration without a soft fork” section below the results includes a scenario where no upgrade activates by December 2030.
 
 **The shared bar scale.** Both cards use the smallest limit of 3, 6, 12 or 24 million BTC that fits every displayed amount. The limit is a plotting choice, independent of the modelled pool. When backup coverage falls from 90% to 60% at Reset, the limit doubles from 3M to 6M. The slow bars halve in width even though their BTC amounts are unchanged. Compare the printed amounts across settings.
 
@@ -1046,6 +1109,7 @@ A consensus flag is represented by the same visibility and delay settings as Dou
 |---|---|---|
 | Bare k1 preference | Share of potentially mobile BTC whose owners prefer bare k1, before the Waystone refusal rule | `bL`, `bM`, `bS` by size. Changing the common preference sets all three. A mixed value summarises the different rates. |
 | Initial Waystone refusal | Share of all modelled BTC | In linked mode `hold` is a percentage of the bare-preferring group. In fixed mode `holdFix` is a percentage of the entire modelled pool. |
+| Exposed keys on new bare k1 addresses | Share of BTC moving to new bare paths whose public key is already known | `bareX`, times the old-address rate, capped at 100%. |
 | Usable backup coverage | Changes ordinary and permanent coverage together | `backup` and `backupPerm`. The separate public-key rate `backupPub` does not change exposure. |
 | Acceptance of strict defaults | Share accepting when actually offered | `accept` is applied after wallet reach, among eligible owners, and from the offer date. At the start 90% acceptance times 65% reach gives 58.5% of persuadable BTC. |
 | Timing | Event date and relative wallet delay | Month 0 is December 2026. Activation, wallet support, default offers and backup use have separate dates. A configured rate can be inactive at the chosen date. |
@@ -1121,6 +1185,38 @@ This applies a 21 December rate to a 6 December population. It also uses the BTC
 - The starting `expMode` is `census`, which uses the calculation above. The stored value of 20% for `exp` takes effect only in manual mode (`free`).
 - `expMode = size` uses separate BTC and output rates. For counts in the 0.001–0.01 BTC band it borrows the next band's rate, affecting about 56% of included outputs. The function `fitN` adjusts count shares to keep average exposed and hidden output sizes within each band.
 - `bareX` multiplies the old-address public rate for new bare paths, capped at 100%. The default multiplier of one is an assumption about reuse. Paid moves to hide keys can subsequently reduce exposure.
+
+### Exposed keys on new bare k1 addresses
+
+At the starting settings, 19.86% of BTC moving to bare k1 is assumed to have an exposed public key. This applies the adjusted old-address rate to new bare k1 paths. The rate applies at migration. The model can reduce exposure through subsequent moves to fresh addresses but does not add exposure from later reuse.
+
+In the 21 December 2026 census, 977,559 of about 3.91 million BTC in outputs created since 8 November and still unspent had an exposed key or script. That is 25.0%, or 24.1% excluding Taproot. The corresponding figures were 17.8% for P2WPKH and 33.3% for P2WSH. A new output can pay an old address. These data cannot identify owners, establish why a key became public or estimate the rate for future P2MR outputs. Source: the [census at block 981,048 and its table of outputs created since 8 November](https://delvingbitcoin.org/t/unmigrated-coins-getting-the-data-on-the-table/3834?page=2).
+
+#### How much does public-key exposure matter?
+
+At the starting settings, lower exposure can put Hashstone with strict defaults ahead on both cards. Higher exposure can put Waystone ahead on both. The table is for December 2030 (month 48) with every other assumption at Reset. It compares Waystone with Hashstone with strict wallet defaults, which DoubleStone with strict defaults matches. It does not replace the five-way cards. Each entry is the option with less BTC at risk. At 0% the plain variants also share the lowest slow score.
+
+| Exposure | Slow break | Fast break |
+|---|---|---|
+| 0–4% | Strict Hashstone | Strict Hashstone |
+| 5–10% | Too close to call | Strict Hashstone |
+| 11–27% | Waystone | Strict Hashstone |
+| 28–34% | Waystone | Too close to call |
+| 35% and above | Waystone | Waystone |
+
+The table uses exact whole percentages, while slider labels are rounded. A practical tie is a gap of at most 50,000 BTC. With monthly steps the two options are equal at about 7.56% (slow) and 31.16% (fast). At 256 steps per month the figures are 7.61% and 31.43%. The interface keeps its monthly and 16-step comparison. The slider stop labelled about 28% is 27.81%. There the fast result falls inside the tie band with monthly steps and just outside it with 16, so the page marks it as not settled.
+
+#### How much does one month matter?
+
+If wallets arrive in June 2028, six months of migration have elapsed by December 2028. By December 2030, 30 months have elapsed. The same delay can matter much more early on. Everything else is at Reset. “By” is the difference in BTC at risk between Waystone and strict Hashstone, in favour of the option named, with monthly steps and a 50,000 BTC tie band.
+
+| Wallet arrival | Dec 2028 slow | Dec 2028 fast | Dec 2030 slow | Dec 2030 fast |
+|---|---|---|---|---|
+| Together | Waystone by 83k | Strict Hashstone by 109k | Waystone by 194k | Strict Hashstone by 160k |
+| Waystone 1 month later | Strict Hashstone by 90k | Strict Hashstone by 982k | Waystone by 165k | Strict Hashstone by 304k |
+| Hashstone 1 month later | Waystone by 245k | Waystone by 776k | Waystone by 221k | Too close to call |
+
+The Hashstone wallet delay also applies to DoubleStone. At the starting settings, delaying an upgrade by a month has the same effect on BTC at risk as delaying all its wallets by a month. Activation and wallet support remain different events, and the two delays need not share causes or dates. The equivalence is not claimed for custom settings.
 
 ### Behaviour and policy settings
 
@@ -1546,6 +1642,16 @@ Change only the listed values from the starting settings. The entries show **HX 
 | Same capacity, proportional allocation | `block=3, order=shared` | +375,974 |
 
 The first pair shows why wallet readiness and recovery capability should be estimated separately. The delayed-defaults row isolates the effect of when wallets start offering the policy. The final pair shows how the same number of available bytes can move very different BTC values. Neither pair establishes which combination is likely.
+
+## Early migration without a soft fork
+
+The simulator compares outcomes under specified activation dates. It does not estimate the probability of reaching consensus, activation delays or an upgrade failing to activate. The “Early migration without a soft fork” section below the results includes a scenario where no upgrade activates by December 2030.
+
+The collapsed section of this name is a separate example, not another upgrade proposal. It starts from the Reset assumptions and has three inputs of its own: the share of BTC protected under today’s rules by June 2028, the upgrade delay and the migration half-life. It does not read the main controls, except to say when they differ from Reset, and it changes none of them. It covers the fast break in December 2030 only, for Waystone and Hashstone with strict defaults.
+
+Let `f` be the effective early share, the same in every group and under both proposals, and `F` a fast score without early moves. The remaining risk is `(1 − f) × F` and the reduction is `f × F`. Early BTC protected is `f × pool`. With no activation by December 2030, `F` is the whole pool. With the same share on both schedules a delay adds `(1 − f) × (delayed F − on-time F)`. If only the delayed schedule has early protection, matching the unprotected on-time case needs `f = 1 − on-time F / delayed F`, as mathematical equality without the tie band.
+
+It assumes equal participation, protection and recovery that stay usable through December 2030, ample block space, unchanged behaviour by others and no transaction or implementation costs. It does not extend to limited block space or targeted uptake, and makes no claim about the security, feasibility or likely use of any method. The research companion is in [pqsb/](pqsb/PQSB.md).
 
 ## Reproduction
 
@@ -2338,7 +2444,7 @@ swap('json',()=>{current();let text=json();const extra=window.SIMHOME?.warnings(
 // The simulator's one page: assumptions, results and the analytical sections. It holds no model and no settings of its own:
 // every figure is sim() and KIND from the reviewed v3.2.5 engine, on the one settings object the reviewed code holds (window.SIMUI).
 (() => {
-const INTERFACE = '4.0.1';
+const INTERFACE = '4.1.0';
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], home = $('home');
 const ORDER = ['W', 'H', 'HX', 'D', 'DX'], KINDS = ['slow', 'fast'];
 const LABEL = { W: 'Waystone', H: 'Hashstone', HX: 'Hashstone + strict defaults', D: 'DoubleStone / flag', DX: 'DoubleStone / flag + strict defaults' };
@@ -2529,7 +2635,6 @@ function alsoChanged(s) {
   add('exposure', 'expMode', s.expMode === 'size' ? 'public keys measured by coin size' : s.expMode === 'free' ? 'one chosen public-key rate' : 'census public-key rate');
   if (s.expMode === 'free') out.exposure.push(`${s.exp}% of keys public`);    // in force even at its stored starting value
   else add('idle', 'exp', `${s.exp}% of keys public`);
-  add('exposure', 'bareX', `bare k1 keys public at ${s.bareX} times the old-address rate`);
   add('exposure', 'rot', `${s.rot}% a year hide a public key`);
   add('exposure', 'dorm', `${s.dorm}M BTC never moves`);
   add('exposure', 'minBand', `only coins of ${BANDS[s.minBand][0] / SAT} BTC or more counted at risk`);
@@ -2596,17 +2701,18 @@ function earlyText(s) {
 const CTL = {
   T: ['When k1 breaks', 1, 120, 0], wallet: ['Wallet readiness', -12, 12, 0],
   bar: ['Bare k1 preference', 0, 100, 1], refuse: ['Initial Waystone refusal', 0, 100, 1],
-  accept: ['Strict default acceptance', 0, 100, 1], backup: ['Usable backup coverage', 0, 100, 1],
+  accept: ['Strict default acceptance', 0, 100, 1], bareX: ['Exposed keys on new bare k1 addresses', 0, 3, 0], backup: ['Usable backup coverage', 0, 100, 1],
   vis: ['DoubleStone: extra uptake from visibility', 0, 100, 1], actD: ['DoubleStone: activation delay', -24, 24, 0],
   rP: ['Stronger-key wallets ready after activation', 0, 30, 0], rK: ['Bare k1 wallets ready after activation', 0, 30, 0],
   paceW: ['Relative migration time under Waystone', -50, 100, 1],
   temp: ['Refusers who later reconsider', 0, 100, 1], covS: ['Wallet coverage: single-signer', 0, 100, 1], covO: ['Wallet coverage: other wallets', 0, 100, 1]
 };
-const MAIN = ['T', 'wallet', 'bar', 'refuse', 'accept', 'backup'], MORE = ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'actD'];
+const MAIN = ['T', 'wallet', 'bar', 'refuse', 'accept', 'bareX', 'backup'], MORE = ['rP', 'rK', 'paceW', 'temp', 'covS', 'covO', 'vis', 'actD'];
 function help(k) {
   return {
     T: 'The hypothetical date when k1 becomes insecure. An earlier date gives wallets and owners less time to migrate. Nobody knows whether or when this will happen.',
-    wallet: 'When wallets for each proposal can create addresses, sign transactions and recover funds.\n\nEither proposal could take longer to support. The starting assumption is equal readiness.\n\nThis setting changes when wallets become available. Activation and subsequent migration speed are separate assumptions.',
+    wallet: 'When wallets can create addresses, sign and recover funds. At the starting settings, delaying an upgrade by a month has the same effect on BTC at risk as delaying all its wallets by a month. This slider changes wallet readiness. It leaves the activation date and subsequent migration speed unchanged.',
+    bareX: 'Share of BTC moving to new bare k1 addresses whose k1 public key is already known, for example through reuse or disclosure. This rate has not been measured for the proposed P2MR address type. Lower values favour Hashstone and DoubleStone relative to Waystone. Higher values favour Waystone. Both results can change.',
     bar: 'The share of BTC whose owners would choose bare k1 if allowed, before wallet defaults influence their decision.\n\nBare k1 means standalone k1. Spending with k1 signatures alone is possible, even if a separate backup also exists.\n\nThis excludes BTC whose owners would never migrate under any proposal.',
     refuse: 'The share of all modelled BTC whose owners initially refuse to migrate under Waystone because they want to retain bare k1.\n\nThis cannot exceed the amount of BTC whose owners prefer bare k1.\n\nRefusal changes automatically with bare k1 preference unless you choose Set separately. Some owners may reconsider later.',
     accept: 'With strict defaults, wallets select k1 and P-521 together unless the user opts out.\n\nThis setting determines how much BTC keeps that default when offered, among owners who prefer bare k1 but are open to stronger keys.\n\nWallet coverage determines how often the default is offered.',
@@ -2624,7 +2730,23 @@ function help(k) {
   }[k] ?? (k.startsWith('warn-') ? $('s-notes-' + k.slice(5)).textContent : '');
 }
 const infoButton = (k, name) => `<button type="button" class="s-q" data-xhelp="${k}" aria-expanded="false" aria-haspopup="dialog" aria-label="About ${name}">i</button>`;
+/* ---------- exposed keys on new bare k1 addresses: the model's bareX, a multiplier of the old-address rate ---------- */
+// The slider's 31 stops are whole tenths of the multiplier. A value from a link that lies between stops is kept as it is.
+const onStop = x => Math.abs(x * 10 - Math.round(x * 10)) < 1e-9;
+function stopFor(raw, cur) {                       // moving off a between-stops value goes to the next stop that way
+  const at = cur * 10;
+  return (onStop(cur) ? Math.round(raw) : raw > at ? Math.max(Math.round(raw), Math.ceil(at)) : Math.min(Math.round(raw), Math.floor(at))) / 10;
+}
+function exposureRead(s) {
+  const rate = pool(s).rate, x = 100 * Math.min(1, rate * s.bareX), times = `×${+s.bareX.toFixed(4)}`;
+  if (s.expMode === 'size') return { text: times, note: 'Varies by coin size. Moving scales every size.', spoken: `Varies by coin size. Multiplier ${s.bareX} times each size group’s old-address rate` };
+  const note = rate === 0 ? `Old-address rate is 0%. Multiplier ${times}.` : rate * s.bareX > 1 ? `Capped at 100%. Multiplier ${times}.`
+    : !onStop(s.bareX) ? `Custom multiplier ${times}, between slider stops.` : '';
+  return { text: `${Math.abs(x - Math.round(x)) < 1e-9 ? '' : '≈'}${Math.round(x)}%`, note, spoken: `${x.toFixed(2)}% of keys public, ${s.bareX} times the old-address rate` };
+}
 function ctl(k) {
+  if (k === 'bareX') { const label = CTL[k][0]; return `<div class="s-ctl" id="s-c-${k}"><div class="s-top"><span class="s-lab"><label for="s-r-${k}">${label}</label>${infoButton(k, label)}</span><span class="s-val"><output id="s-n-${k}" for="s-r-${k}"></output></span></div>
+  <input type="range" id="s-r-${k}" data-xs="${k}" min="0" max="30" step="1" aria-describedby="s-s-${k}"><p class="s-hint s-status" id="s-s-${k}" hidden></p></div>`; }
   const [label, lo, hi, pct] = CTL[k];
   const box = pct ? `<input type="number" id="s-n-${k}" data-xs="${k}" min="${lo}" max="${hi}" step="any" aria-label="${label}, percent"><span aria-hidden="true">%</span>`
     : `<select id="s-n-${k}" data-xs="${k}" aria-label="${label}, value"></select>`;
@@ -2634,7 +2756,8 @@ function ctl(k) {
 $('s-controls').innerHTML = MAIN.map(ctl).join('');
 $('s-adv').innerHTML = [['Wallet availability', ['rP', 'rK'], 'Underlying availability. The main Wallet readiness control adds design-specific delay.'], ['Migration behaviour', ['paceW', 'temp']], ['Wallet defaults', ['covS', 'covO']], ['DoubleStone / address flag', ['vis', 'actD']]]
   .map(([title, keys, hint]) => `<h3>${title}</h3>${hint ? `<p class="s-hint">${hint}</p>` : ''}${keys.map(ctl).join('')}`).join('')
-  + '<p class="s-hint s-advfoot">Any other setting carried by a link is kept and listed above the results.</p>';
+  + '<p class="s-hint s-advfoot">Any other setting carried by a link is kept and listed above the results.</p>'
+  + '<button type="button" class="s-link" id="s-early-go" aria-controls="s-early">Explore early migration →</button>';
 $('s-scenario').innerHTML = PRESETS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('') + '<option value="custom" disabled>Custom settings</option>';
 function options(k, list) { const e = $('s-n-' + k), key = list.join(); if (e.dataset.key !== key) { e.dataset.key = key; e.innerHTML = list.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); } }
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -2642,7 +2765,7 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 // one digit, can make a manually reproduced setting impossible. Only a
 // weighted summary of *different* rates should be rounded.
 const inputPercent = (k, v, mixed) => k === 'bar' && !mixed ? v : +v.toFixed(4);
-const values = () => ({ T: S.T, wallet: `${S.xW}/${S.xH}`, refuse: +refusing(S).toFixed(3), bar: `${S.bL}/${S.bM}/${S.bS}`, accept: S.accept, backup: `${S.backup}/${S.backupPerm}`, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW });
+const values = () => ({ bareX: S.bareX, T: S.T, wallet: `${S.xW}/${S.xH}`, refuse: +refusing(S).toFixed(3), bar: `${S.bL}/${S.bM}/${S.bS}`, accept: S.accept, backup: `${S.backup}/${S.backupPerm}`, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW });
 // Which wallets the chosen date is too early for, from the model's own dates for each option
 function availability(s) {
   const first = o => dates(s, o).first, names = { W: 'Waystone', H: 'Hashstone', D: 'DoubleStone' }, late = ['W', 'H', 'D'].filter(o => s.T < first(o));
@@ -2667,13 +2790,19 @@ function controls() {
   options('actD', range(-24, 24).map(v => [v, delayWords(v)]));
   for (const k of ['rP', 'rK']) options(k, range(0, 30).map(v => [v, `${mo(v)} after`]));
   const pref = prefShare(S), ref = refusing(S), mixedBar = !(S.bL === S.bM && S.bM === S.bS), mixedBackup = S.backup !== S.backupPerm, over = !linked(S) && S.holdFix > pref + 1e-9;
-  const vals = { T: S.T, wallet: locked ? 0 : wv, refuse: ref, bar: mixedBar ? willingPref(S) : S.bM, accept: S.accept, backup: S.backup, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW };
+  const vals = { bareX: S.bareX, T: S.T, wallet: locked ? 0 : wv, refuse: ref, bar: mixedBar ? willingPref(S) : S.bM, accept: S.accept, backup: S.backup, vis: S.vis, actD: S.actD, temp: S.temp, covS: S.covS, covO: S.covO, rP: S.rP, rK: S.rK, paceW: S.paceW };
   $('s-r-refuse').max = $('s-n-refuse').max = linked(S) ? 100 : 60;
   for (const k in CTL) {
     const r = $('s-r-' + k), n = $('s-n-' + k), v = vals[k];
     r.step = Number.isInteger(k === 'refuse' ? v * 2 : v) ? (k === 'refuse' ? .5 : 1) : 'any';    // a value from a link is never snapped
     r.value = v;
     if (n !== document.activeElement || n.tagName === 'SELECT') n.value = k === 'wallet' && locked ? 'x' : CTL[k][3] ? inputPercent(k, v, mixedBar) : v;
+    if (k === 'bareX') {
+      const e = exposureRead(S);
+      r.step = onStop(v) ? 1 : 'any'; r.value = onStop(v) ? Math.round(v * 10) : v * 10;
+      n.textContent = e.text; n.title = e.spoken; r.setAttribute('aria-valuetext', e.spoken);
+      continue;
+    }
     if (k === 'bar') {
       const shown = String(inputPercent(k, v, mixedBar));
       $('s-c-bar').classList.toggle('exact-rate', shown.length > 5);
@@ -2688,6 +2817,7 @@ function controls() {
   const avail = availability(S);
   // One short line each, always present, so nothing moves. Anything longer goes into the control's info box.
   const status = {
+    bareX: exposureRead(S).note,
     T: avail ? avail.short : 'Same date for both cards.',
     wallet: locked ? 'Custom delays.' : otherDates(S) ? 'Other settings move dates too.' : 'When wallet software is available.',
     bar: mixedBar ? 'Mixed by coin size; moving sets all.' : !linked(S) && prefMin(S) > 0 && S.bM <= prefMin(S) + 1e-6 ? 'Held up by the fixed refusal.' : 'Before wallet defaults.',
@@ -2701,7 +2831,7 @@ function controls() {
   if (note && note.at !== pack(S)) note = null;
   if (note) status[note.k] = note.text;
   $('s-s-rK').textContent = earlyText(S).replace(/^Bare k1 wallets arrive first \([^)]*\)\. /, '').replace(/; backup paths.*$/, '.');
-  for (const k of MAIN) { const e = $('s-s-' + k); e.textContent = status[k]; e.classList.toggle('s-noted', note?.k === k); }
+  for (const k of MAIN) { const e = $('s-s-' + k); e.textContent = status[k]; e.classList.toggle('s-noted', note?.k === k); if (k === 'bareX') e.hidden = !status[k]; }
   const now = values();
   if (lastValues) for (const k in now) if (now[k] !== lastValues.v[k] && lastValues.flash) { const e = $('s-c-' + k); e.classList.remove('s-flash'); void e.offsetWidth; e.classList.add('s-flash'); }
   lastValues = { v: now, flash: false };
@@ -2785,7 +2915,7 @@ function mark(said) {
   if (popKey && popKey.startsWith('warn-') && !$('s-notes-' + popKey.slice(5)).textContent) closeHelp();
 }
 function render() {
-  S = SIMUI.settings();
+  S = SIMUI.settings(); earlyNotice();
   // Undo only lasts while nothing else has changed, wherever the change was made. The fee is kept either way.
   if (undo && undo.after && pack({ ...S, fee: START.fee }) !== undo.after) undo = null;
   if (cleared && cleared.after !== SIMUI.share()) dropUndo();
@@ -3134,6 +3264,58 @@ let chartWidth = 0;
 new ResizeObserver(() => { const w = $('s-chart-diff').clientWidth; if (w && w !== chartWidth) { chartWidth = w; for (const id in charts) drawChart(id); } }).observe($('s-time'));
 
 
+/* ---------- early migration without a soft fork. app/build.py places this inside home.js ---------- */
+// An example of its own: it starts from START, not from the settings on screen, and changes none of them.
+// Four monthly runs on first use and after a delay or pace change. Nothing runs while the section is closed.
+let earlyScores = null, earlyExact = null;
+function earlyNotice() { if ($('s-early').open) $('s-e-notice').hidden = pack(SIMUI.settings()) === pack(START); }
+function earlyRuns(half, delay) {
+  if (earlyScores && earlyScores.half === half && earlyScores.delay === delay) return earlyScores;
+  const pair = extra => ['W', 'HX'].map(o => KIND.fast(sim({ ...START, half, act: START.act + extra }, o, 48)[48]));
+  return earlyScores = { half, delay, on: pair(0), late: pair(delay) };
+}
+const earlyPct = x => `${Math.round(x * 1000) / 10}%`;
+const earlyShort = n => n >= 999500 ? `${(n / 1e6).toFixed(2)}M` : n >= 10000 ? `${Math.round(n / 1000)}k` : whole(n);
+const earlyCell = n => `<td title="${whole(n)} BTC"><span aria-hidden="true">${earlyShort(n)}</span><span class="s-sr">${whole(n)} BTC</span></td>`;
+function drawEarly() {
+  const V = pool(START).V, q = $('s-e-q'), delay = +$('s-e-delay').value;
+  const f = earlyExact === null ? +q.value / 100 : earlyExact / V;
+  const { on, late } = earlyRuns(+$('s-e-pace').value, delay), totals = [on, late, [V, V]];
+  const rate = (earlyExact === null ? '' : '≈ ') + earlyPct(f), months = mo(delay);
+  $('s-e-rate').textContent = rate;
+  q.setAttribute('aria-valuetext', `${rate}, ${whole(f * V)} BTC`);
+  $('s-e-amount').textContent = `${whole(f * V)} of ${(V / 1e6).toFixed(2)} million modelled BTC`;
+  for (const [id, x] of [['s-e-none', 0], ['s-e-five', .05], ['s-e-fivem', 5e6 / V]]) $(id).setAttribute('aria-pressed', String(Math.abs(f - x) < 1e-10));
+  $('s-e-dates').textContent = `On time: activation ${month(START.act)}, wallets ${month(START.act + 6)}. ${months} late: activation ${month(START.act + delay)}, wallets ${month(START.act + delay + 6)}.`;
+  const lo = f * Math.min(...on), hi = f * Math.max(...on), rounded = x => whole(x >= 10000 ? 1000 * Math.round(x / 1000) : x);
+  $('s-e-story').textContent = f === 0 ? 'With no early moves, there is no reduction. Increase the early share to see how much it could help on each schedule.'
+    : `Without an upgrade, early moves reduce the amount at risk by about ${rounded(f * V)} BTC. With an on-time upgrade the reduction is about ${rounded(lo) === rounded(hi) ? rounded(lo) : `${rounded(lo)}–${rounded(hi)}`} BTC. ${hi < V * f / 2 ? 'Most' : 'Some'} of the BTC moved early would have been protected by the upgrade anyway.`;
+  $('s-e-with').textContent = `${rate} early`;
+  const lag = `${months} late`;
+  const row = (name, label, t, i) => `<tr><th scope="row">${name}<small>${label}</small></th>${earlyCell(totals[t][i])}${earlyCell((1 - f) * totals[t][i])}${earlyCell(f * totals[t][i])}</tr>`;
+  $('s-e-rows').innerHTML = row('Waystone', 'On time', 0, 0) + row('Hashstone', 'On time', 0, 1) + row('Waystone', lag, 1, 0) + row('Hashstone', lag, 1, 1) + row('No upgrade', 'by December 2030', 2, 0);
+  const cost = on.map((n, i) => (1 - f) * (late[i] - n)), limits = on.map((n, i) => 1 - n / late[i]), versus = on.map((n, i) => (1 - f) * late[i] - n);
+  $('s-e-cost').textContent = f === 1 ? 'At 100% effective protection, all schedules leave zero BTC at risk by assumption.'
+    : `With the same early share on both schedules, the ${delay}-month delay adds ${whole(cost[0])} BTC at risk under Waystone and ${whole(cost[1])} BTC under strict Hashstone.`;
+  $('s-e-threshold').textContent = `Now suppose only the delayed upgrade benefits from early moves. To match an on-time upgrade without them, ${earlyPct(limits[0])} of all modelled BTC must be protected early under Waystone and ${earlyPct(limits[1])} under strict Hashstone.`;
+  const gap = x => Math.abs(x) < .5 ? 'the same amount' : `${whole(Math.abs(x))} BTC ${x > 0 ? 'more' : 'less'}`;
+  $('s-e-result').textContent = `On that comparison, your delayed scenario leaves ${gap(versus[0])} at risk under Waystone and ${gap(versus[1])} under strict Hashstone.`;
+}
+function setEarly(value, btc = null) { earlyExact = btc; $('s-e-q').value = value; drawEarly(); }
+$('s-early').addEventListener('toggle', () => { if ($('s-early').open) { earlyNotice(); drawEarly(); } });
+$('s-e-q').addEventListener('input', () => { earlyExact = null; drawEarly(); });
+for (const id of ['s-e-delay', 's-e-pace']) $(id).addEventListener('change', drawEarly);
+$('s-e-none').addEventListener('click', () => setEarly(0));
+$('s-e-five').addEventListener('click', () => setEarly(5));
+$('s-e-fivem').addEventListener('click', () => setEarly((5e8 / pool(START).V).toFixed(1), 5e6));
+$('s-e-reset').addEventListener('click', () => { $('s-e-delay').value = '6'; $('s-e-pace').value = '9'; setEarly(5); });
+// The shortcut under More assumptions is navigation only. On a phone the panel closes first, by its normal route.
+$('s-early-go').addEventListener('click', () => {
+  const go = () => { const d = $('s-early'), s = d.querySelector('summary'); d.open = true; s.focus({ preventScroll: true }); s.scrollIntoView({ block: 'start' }); };
+  if (sheet.open) { sheet.addEventListener('close', go, { once: true }); closeSheet(); } else go();
+});
+
+
 /* ---------- sharing. Works even where the address bar or clipboard can't be written ---------- */
 const shareBox = $('x-sharebox'), shareBtn = $('x-share');
 // The public address of the published simulator, set in app/src/config.json. A private development address is never used in a post.
@@ -3290,7 +3472,7 @@ function summary() {
 
 /* ---------- events. The reviewed code's own click handler runs first ---------- */
 addEventListener('hashchange', () => { if (location.hash.length > 1) badLink(linkProblems(location.hash)); if (SIMUI.share() === location.hash.slice(1) && pack(SIMUI.settings()) === pack(S)) return; fresh(); picked = null; render(); });
-home.addEventListener('input', e => { const k = e.target.dataset.xs; if (k && e.target.type === 'range') input(k, +e.target.value); });
+home.addEventListener('input', e => { const k = e.target.dataset.xs; if (k && e.target.type === 'range') input(k, k === 'bareX' ? stopFor(+e.target.value, SIMUI.settings().bareX) : +e.target.value); });
 home.addEventListener('change', e => {
   if (e.target.id === 's-scenario') { const id = e.target.value; fresh(); lastValues = { v: values(), flash: true }; picked = id; if (id === 'labels') more(true); apply(s => presetState(id, s)); return; }
   const k = e.target.dataset.xs; if (!k || e.target.type === 'range') return;

@@ -2,7 +2,7 @@
 
 [Simulator guide](README.md) · [Model and assumptions](MODEL.md) · [Reproduction appendix](#reproduction-appendix)
 
-**Interface 4.0.1 · Engine v3.2.5 · 26 December 2026**
+**Interface 4.1.0 · Engine v3.2.5 · 27 December 2026**
 
 ChatGPT prepared this analysis for the simulator project. Citing a study implies no endorsement by its authors. This work does not constitute independent third-party validation. Behavioural inputs remain hypothetical.
 
@@ -128,6 +128,20 @@ The last three columns are mean absolute errors over the same 24 months, in perc
 **What failed to transfer.** The fitted curve beats a flat baseline on both series but misses the acceleration in native SegWit. It cannot capture reversals. From activation month through November 2026, the BTC share fell in 9 of 111 monthly intervals for native SegWit and 7 of 60 for Taproot. Coins can leave a format, supply changes, and receipt into a format need not represent a deliberate upgrade. The simulator instead follows cumulative first moves of a fixed stock. Historical voluntary upgrades also had different incentives and readiness delays. These errors measure how well a timing assumption transfers between contexts. They cannot measure the accuracy of a future migration forecast.
 
 **Within the unmodified model**, changing the common adoption half-life to 9, 18 and 36 months yields Δ fast of −160,009, −135,650 and −92,025 BTC respectively. Refusal equality moves from 16.62% to 16.14% to 15.88%. Slower adoption for both policies preserves this ranking. The history supplies no estimate of the relative delay of one policy versus the other.
+
+### Recent observations and the starting pace
+
+Once suitable wallets are ready, the starting nine-month half-life corresponds to 1 − 2^(−1/9), or about 7.41% of the remaining willing and eligible BTC per month, assuming sufficient capacity.
+
+Liu studied six events between December 2024 and April 2026. For active exposed keys, about 1.4% of the pre-event balance on average moved to previously unseen hash-protected addresses in 30 days. Each key carried equal weight. The study excluded identified exchange and custody keys, and transfers could include routine payments. It found no detectable increase attributable to the warnings. See Yulin Liu, pp. 3–5 and 17–18, including Fig. 2: [main finding](https://arxiv.org/pdf/2612.23015#page=4) and [methods, sample exclusions and equal weighting of keys](https://arxiv.org/pdf/2612.23015#page=18).
+
+[Bitview](https://bitview.space/blog/exposed-third/) recorded 7.27 million BTC with an exposed public key or script at the close of 3 December 2026 and 6.36 million on 12 December. This was a net fall of about 12.5% in nine days. Over the same period, it recorded about 1.50 million BTC moving from exposed addresses to addresses with hidden keys, including change. Gross transfers and changes in outstanding balances measure different things.
+
+Neither observation measures adoption of a new wallet type or validates the simulator's starting pace.
+
+### The 5 million BTC shortcut
+
+The 5 million BTC shortcut is a hypothetical example, about 27.6% of the modelled BTC. It is not an estimate of likely use. The June 2028 date and uniform participation are simulator assumptions.
 
 ## 4. Other migration models | Which differences survive matching?
 

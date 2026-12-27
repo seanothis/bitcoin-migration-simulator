@@ -1,5 +1,16 @@
 # Change log
 
+## 4.1.0 · 27 December 2026
+
+Engine v3.2.5 · Settings code `s323`
+
+- New main control, “Exposed keys on new bare k1 addresses” (`bareX`, 31 steps). Values from older links are kept exactly.
+- Two fixed reference tables under “What would change the result?”: how public-key exposure and one month of wallet delay affect the comparison.
+- New collapsed section, “Early migration without a soft fork”, with its own three inputs, and a shortcut to it under More assumptions.
+- Clearer wallet timing help, a stated limitation on activation risk, and new evidence notes in MODEL.md and COMPARISONS.md.
+- Adds the unchanged research companion in `pqsb/`.
+- The computational engine, starting values, ranges, scenarios, presets and settings codes are unchanged.
+
 ## 4.0.1 · 26 December 2026
 
 Engine v3.2.5 · Settings code `s323`

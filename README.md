@@ -1,6 +1,6 @@
 # Bitcoin Migration Simulator
 
-**4.0.1** · Engine **v3.2.5** · 26 December 2026
+**4.1.0** · Engine **v3.2.5** · 27 December 2026
 
 [Run the simulator](https://bitcoinmigration.org/) · [Mathematical overview](MODEL.md#mathematical-overview) · [Engine source](simulator/model.js)
 
@@ -41,7 +41,7 @@ Allow longer to follow the [worked example](MODEL.md#worked-example), [trace the
 1. Download the ZIP, extract it and open the top-level **index.html** in a browser. On GitHub, use **Download raw file** on [index.html](index.html) to get the same standalone page. It runs offline without a server or installation.
 2. Select **Reset**. On a phone, open **Adjust assumptions** first. The starting date is December 2030, month 48 measured from December 2026.
 3. In **Explore scenarios**, try two presets. With **Waystone wallets ready 7 months later**, strict Hashstone and strict DoubleStone lead both scenarios. With **Strict defaults 12 months later**, Waystone leads both.
-4. Open **What would change the result?** and **How does exposure change over time?** below the cards. The first gives interactive one-assumption reversal examples; the broader sensitivity analysis is in the technical simulator. [Reading the interface](MODEL.md#reading-the-interface) explains both.
+4. Open **What would change the result?**, **Early migration without a soft fork** and **How does exposure change over time?** below the cards. The first gives interactive one-assumption reversal examples and two fixed reference tables, on public-key exposure and on one month’s wallet delay. The second is a separate example with its own three inputs. The broader sensitivity analysis is in the technical simulator. [Reading the interface](MODEL.md#reading-the-interface) explains both.
 
 The simulator compares exposure under the assumptions you choose. It does not recommend an upgrade.
 
@@ -192,6 +192,10 @@ python app/tests/quick.py
 The example uses a POSIX shell. With Playwright and a browser already available, pass the browser executable as the first argument instead of downloading Chromium. The tests use local pages and intercept clipboard writes. [Test record and scope](test-results/REPORT.md) lists the checks run for this candidate.
 
 ## Limits and evidence
+
+The simulator compares outcomes under specified activation dates. It does not estimate the probability of reaching consensus, activation delays or an upgrade failing to activate. The “Early migration without a soft fork” section below the results includes a scenario where no upgrade activates by December 2030.
+
+The early migration section has its own assumptions and does not use edits made on the main page. Its research companion, with extended cost, capacity, participation and timing analyses, is [pqsb/PQSB.md](pqsb/PQSB.md) ([one-page PDF](pqsb/PQSB-overview.pdf)). That companion records a comparison with v4.0.1 and engine v3.2.5.
 
 Migration rates, refusal, wallet behaviour, custody practices and recovery success need evidence from implementers. BTC exposure does not measure market confidence, privacy, fungibility, coordination costs, political acceptability or resistance to confiscation. The simulator does not assess attack feasibility. The [comparison study](COMPARISONS.md) identifies which external figures can be checked and which behavioural questions remain open.
 

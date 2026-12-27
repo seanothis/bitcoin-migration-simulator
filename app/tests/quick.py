@@ -1,4 +1,4 @@
-"""Quick check for 4.0.1: page behavior, sharing, explainer, credits and responsive layout.
+"""Quick check for 4.1.0: page behavior, sharing, explainer, credits and responsive layout.
     python3 app/tests/quick.py [path to browser] [build to count calls in, for comparison]"""
 import hashlib, json, re, time, tempfile
 import atexit
@@ -7,11 +7,11 @@ from common import *
 # Optional screenshots go to a temporary folder, or to the current release record when requested.
 PUBLIC_URL = "https://bitcoinmigration.org/"
 shots = (ROOT / "test-results" / "screenshots" if os.getenv("RELEASE_SCREENSHOTS")
-         else pathlib.Path(tempfile.mkdtemp(prefix="migration-4.0.1-")) if os.getenv("RC8_SCREENSHOTS") else None)
+         else pathlib.Path(tempfile.mkdtemp(prefix="migration-4.1.0-")) if os.getenv("RC8_SCREENSHOTS") else None)
 if shots and os.getenv("RELEASE_SCREENSHOTS"): shots.mkdir(parents=True, exist_ok=True)
 def capture(g, name):
     if shots:
-        if os.getenv("RELEASE_SCREENSHOTS") and name.startswith("quick-"): name = "v4.0.1-" + name[6:]
+        if os.getenv("RELEASE_SCREENSHOTS") and name.startswith("quick-"): name = "v4.1.0-" + name[6:]
         g.screenshot(path=str(shots / name))
 START = time.time()
 OTHER = sys.argv[2] if len(sys.argv) > 2 else None
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     want = {"W": (475502, 2393763), "H": (920851, 2586838), "D": (920851, 2586838), "HX": (669262, 2233754), "DX": (669262, 2233754)}
     ok("All five slow/fast pairs", g.evaluate("SIMUI.settings().T") == 48 and all((got[0][o], got[1][o]) == v for o, v in want.items()), str(got))
     ok("One page: no mode switch, the reviewed interface out of sight and out of reach", not g.locator("[data-x-view], .x-modes").count() and g.evaluate("(()=>{const e=document.getElementById('x-engine');return e.inert&&!e.getClientRects().length&&!document.querySelector('#c1 svg').children.length})()"))
-    ok("Four sections, all closed and unbuilt", g.evaluate("[...document.querySelectorAll('.s-below>details')].map(d=>[d.querySelector('summary').textContent,d.open])") == [[t, False] for t in ("What would change the result?", "How does exposure change over time?", "Methodology and sources", "Downloads")] and not g.locator("#s-sens *, .s-chart *").count())
+    ok("Five sections, all closed and unbuilt", g.evaluate("[...document.querySelectorAll('.s-below>details')].map(d=>[d.querySelector('summary').textContent,d.open])") == [[t, False] for t in ("What would change the result?", "Early migration without a soft fork", "How does exposure change over time?", "Methodology and sources", "Downloads")] and not g.locator("#s-sens *, .s-chart *").count())
     ok("Seven presets, More assumptions closed with its eight controls", g.locator("#s-scenario option:not([disabled])").count() == 7 and g.locator("#s-adv").is_hidden() and g.evaluate("[...document.querySelectorAll('#s-adv .s-ctl')].map(e=>e.id.slice(4))") == ["rP", "rK", "paceW", "temp", "covS", "covO", "vis", "actD"] and g.locator("#s-adv .s-q").count() == 8)
 
     print("One settled edit, acceptance 90 to 89, sections closed")
@@ -213,7 +213,7 @@ with sync_playwright() as p:
     ok("Month 48 fast break: Waystone 62,362 BTC below strict Hashstone", round(v["HX"] - v["W"]) == 62362)
     typed(g, "accept", 70); g.click("#s-restore"); P.wait(g); h = at("s323-defStart-12")
     ok("Restore and link reload return the preset", code(g) == "s323-defStart-12" and h.input_value("#s-scenario") == "defaultslate" and fast(h) == v)
-    ok("Interface version is 4.0.1", g.evaluate("SIMHOME.version") == "4.0.1")
+    ok("Interface version is 4.1.0", g.evaluate("SIMHOME.version") == "4.1.0")
 
     def tidy_up():                              # finished pages are closed: keeping them all open can crash Chromium
         for c in b.contexts[1:]: c.close()
@@ -473,8 +473,8 @@ with sync_playwright() as p:
         g.context.close()
     print("17. 4.0.1 wording: information boxes, terminology, status lines, scenarios")
     OLD = re.compile(r"standalone[- ]k1 (preference|wallets|path)|k1-only|bare-k1|willing BTC|persuadable|eligible BTC|Everything else is at the start", re.I)
-    KEYS_ = ["T", "wallet", "bar", "refuse", "accept", "backup", "rP", "rK", "paceW", "temp", "covS", "covO", "vis", "actD"]
-    FIRST = {"T": "The hypothetical date when k1 becomes insecure.", "wallet": "When wallets for each proposal can create addresses", "bar": "The share of BTC whose owners would choose bare k1 if allowed",
+    KEYS_ = ["T", "wallet", "bar", "refuse", "accept", "bareX", "backup", "rP", "rK", "paceW", "temp", "covS", "covO", "vis", "actD"]
+    FIRST = {"T": "The hypothetical date when k1 becomes insecure.", "wallet": "When wallets can create addresses, sign and recover funds.", "bareX": "Share of BTC moving to new bare k1 addresses", "bar": "The share of BTC whose owners would choose bare k1 if allowed",
              "refuse": "The share of all modelled BTC whose owners initially refuse", "accept": "With strict defaults", "backup": "The share of qualifying bare k1 BTC", "rP": "How many months after activation",
              "rK": "How many months after activation", "paceW": "How quickly owners migrate under Waystone", "temp": "The share of initial Waystone refusers", "covS": "Of the BTC in single-signer wallets",
              "covO": "Of the BTC in multisignature", "vis": "The share of owners, weighted by BTC", "actD": "How much earlier or later DoubleStone"}
@@ -485,7 +485,7 @@ with sync_playwright() as p:
         return got
     g = P.open(APP, w=1366, h=768); plain = boxes(g)
     other = boxes(at("s323-T-24-defStart-12-use-12-covS-20-accept-35-hold-13-bL-10-xW-3"))
-    ok("All 14 information boxes show their definition", all(plain[k].startswith(v) for k, v in FIRST.items()), str([k for k, v in FIRST.items() if not plain[k].startswith(v)]))
+    ok("All 15 information boxes show their definition", all(plain[k].startswith(v) for k, v in FIRST.items()), str([k for k, v in FIRST.items() if not plain[k].startswith(v)]))
     ok("The boxes are static: identical under different settings, dates and availability", plain == other, str([k for k in KEYS_ if plain[k] != other[k]]))
     ok("Bare k1 is defined in the introduction, its information box and the explainer", "Bare k1 (standalone k1)" in words(g, ".s-lead") and "Bare k1 means standalone k1." in plain["bar"] and "Bare k1 means standalone k1." in words(g, "#x-how-dialog"))
     ok("The assumptions line says BTC weighting", "Owner preferences and decisions are weighted by BTC." in words(g, "#s-panel"))
@@ -587,6 +587,182 @@ with sync_playwright() as p:
     for c in ("s323-vis-30", "s323-vis-30-actD-1"):
         v = values(at(c), "fast"); gaps.append(round(v["DX"] - v["HX"]))
     ok("Visibility 30%: strict DoubleStone minus strict Hashstone, fast, without and with a month's delay", gaps == [-75144, 67165], str(gaps))
+    print("19. 4.1.0: exposed keys on new bare k1 addresses")
+    g = P.open(APP, w=1366, h=768)
+    order = g.evaluate("[...document.querySelectorAll('#s-controls .s-ctl')].map(e=>e.id.slice(4))")
+    ok("New slider immediately above Usable backup coverage; preference and refusal adjacent; eight More controls", order == ["T", "wallet", "bar", "refuse", "accept", "bareX", "backup"] and g.locator("#s-adv .s-ctl").count() == 8, str(order))
+    g.click("#s-c-bareX .s-q")
+    ok("Static help text", g.locator("#s-poptext").text_content() == "Share of BTC moving to new bare k1 addresses whose k1 public key is already known, for example through reuse or disclosure. This rate has not been measured for the proposed P2MR address type. Lower values favour Hashstone and DoubleStone relative to Waystone. Higher values favour Waystone. Both results can change.")
+    g.click("#s-popclose")
+    read = lambda g: words(g, "#s-n-bareX")
+    bx = lambda g: cfg(g)["bareX"]
+    def gap(g, k): v = g.evaluate("k=>Object.fromEntries([...document.querySelectorAll('.s-card.'+k+' .s-row')].map(e=>[e.dataset.so,+e.dataset.v]))", k); return v["HX"] - v["W"]
+    title = lambda g, k: words(g, f"#s-c{k} .s-title")
+    margin = lambda g, k: words(g, f"#s-c{k} .s-margin")
+    ST = "Hashstone & DoubleStone"
+    CASES = [(1.0, "s323", "≈20%", ("Waystone", "190k"), (ST, "160k")), (0.2, "s323-bareX-0p2", "≈4%", (ST, "56k"), (ST, "390k")),
+             (0.6, "s323-bareX-0p6", "≈12%", ("Waystone", "69k"), (ST, "270k")), (1.4, "s323-bareX-1p4", "≈28%", ("Waystone", "320k"), None),
+             (1.8, "s323-bareX-1p8", "≈36%", ("Waystone", "440k"), ("Waystone", "65k"))]
+    def shows(g, shown, slow, fast):
+        good = read(g) == shown and title(g, "slow") == slow[0] and slow[1] in margin(g, "slow")
+        if fast is None: return good and "Too close to call" in margin(g, "fast") and rough(g, "fast") and abs(-gap(g, "fast") - 47428) < 1
+        return good and title(g, "fast") == fast[0] and fast[1] in margin(g, "fast")
+    moved = P.open(APP, w=1366, h=768)
+    for value, c, shown, slow, fast in CASES:
+        x = at(c)
+        ok(f"Link {c}: readout and both results", shows(x, shown, slow, fast) and code(x) == c, f"{read(x)} | {title(x,'slow')} {margin(x,'slow')} | {title(x,'fast')} {margin(x,'fast')}")
+        moved.focus("#s-r-bareX"); want = round(value * 10); now = round(bx(moved) * 10)
+        for _ in range(abs(want - now)): moved.keyboard.press("ArrowRight" if want > now else "ArrowLeft")
+        P.wait(moved); moved.wait_for_timeout(500); P.wait(moved)
+        ok(f"Slider moved to {value}: same results and settings code", bx(moved) == value and code(moved) == c and shows(moved, shown, slow, fast), f"{bx(moved)} {code(moved)} {read(moved)}")
+    x = at("s323-bareX-1p4")
+    fine = x.evaluate("()=>{const S=SIMUI.settings(),f=o=>KIND.fast(sim(S,o,48,undefined,16)[48]);return f('W')-f('HX')}")
+    ok("1.4: fast HX advantage 47,428 monthly and 51,089 at 16 steps, with the time-step note", abs(fine - 51089) < 1 and "time step" in x.evaluate("document.getElementById('s-notes-fast').textContent"), f"{fine:.1f}")
+    x = at("s323-bareX-0p2"); x.click("#x-share"); x.click("#x-copyurl"); x.wait_for_function("window.copied")
+    ok("Share keeps bareX-0p2", x.evaluate("window.copied") == PUBLIC_URL + "#s323-bareX-0p2")
+    x = at("s323-exp-40-expMode-free-bareX-0p5")
+    ok("Chosen 40% rate at ×0.5 shows 20% and keeps the old rate", read(x) == "20%" and cfg(x)["exp"] == 40 and cfg(x)["expMode"] == "free" and "chosen public-key rate" in words(x, "#s-also"), read(x))
+    x = at("s323-expMode-size-bareX-1p4")
+    ok("By size: says it varies and gives the multiplier", read(x) == "×1.4" and "Varies by coin size" in words(x, "#s-s-bareX") and "Varies by coin size" in x.get_attribute("#s-r-bareX", "aria-valuetext"))
+    long_ = "s323-bareX-1p2585461535175484"; x = at(long_)
+    typed(x, "accept", 80); x.reload(); P.wait(x)
+    ok("A between-stops value shows 25% and survives an unrelated edit and reload", bx(x) == 1.2585461535175484 and read(x) == "25%" and "Custom multiplier" in words(x, "#s-s-bareX") and "25.00%" in x.get_attribute("#s-r-bareX", "aria-valuetext") and "bareX-1p2585461535175484" in code(x), f"{bx(x)} {read(x)}")
+    steps = []
+    for key in ("ArrowRight", "ArrowLeft"):
+        y = at(long_); y.focus("#s-r-bareX"); y.keyboard.press(key); P.wait(y); steps.append(bx(y))
+    ok("Only moving the slider snaps it, to the next stop in that direction", steps == [1.3, 1.2], str(steps))
+    x = at("s323-exp-50-expMode-free-bareX-3"); z = at("s323-exp-0-expMode-free-bareX-2")
+    ok("Capped at 100%, and a zero old rate, show the multiplier", read(x) == "100%" and "×3" in words(x, "#s-s-bareX") and read(z) == "0%" and "×2" in words(z, "#s-s-bareX"), f"{read(x)} {read(z)}")
+    x = P.open(APP, w=1366, h=768); x.focus("#s-r-bareX")
+    for _ in range(4): x.keyboard.press("ArrowLeft")
+    P.wait(x); x.click("#s-more")
+    ok("Not counted under More assumptions or listed as Also changed", x.locator("#s-hidden").is_hidden() and x.locator("#s-also").is_hidden() and code(x) == "s323-bareX-0p6")
+    csv = saved(x, "csv"); js = json.loads(saved(x, "json"))
+    ok("CSV and JSON carry it", "s323-bareX-0p6" in csv and js["settings"]["bareX"] == 0.6)
+    x.click("#s-reset"); P.wait(x); a = bx(x); x.click("#s-undo"); P.wait(x)
+    ok("Reset and Undo include it", a == 1 and bx(x) == 0.6 and code(x) == "s323-bareX-0p6")
+    x.select_option("#s-scenario", "waylate"); P.wait(x); ok("A preset starts it at 1", bx(x) == 1)
+    x.focus("#s-r-bareX"); x.keyboard.press("ArrowRight"); P.wait(x); x.click("#s-restore"); P.wait(x)
+    ok("Restore scenario includes it", bx(x) == 1 and code(x) == "s323-xW-7")
+
+    print("20. 4.1.0: reference tables and timing links")
+    x = P.open(APP, w=1366, h=768); x.evaluate(WATCH); x.click("#s-revs>summary"); x.wait_for_function("document.getElementById('s-revs').dataset.state==='done'")
+    tables = lambda g, s: g.evaluate("s=>[...document.querySelectorAll(s+' tbody tr')].map(r=>[...r.cells].map(c=>c.textContent.replace(/ \\(.*opens in a new tab\\)/,'')))", s)
+    ok("Exposure table", tables(x, "#s-ref-exposure") == [["0–4%", "Strict Hashstone", "Strict Hashstone"], ["5–10%", "Too close to call", "Strict Hashstone"], ["11–27%", "Waystone", "Strict Hashstone"], ["28–34%", "Waystone", "Too close to call"], ["35% and above", "Waystone", "Waystone"]])
+    bands = x.evaluate("""()=>{const out={slow:[],fast:[]};for(let p=0;p<=60;p++){const s={...START,bareX:p/(100*pool(START).rate)},W=sim(s,'W',48)[48],H=sim(s,'HX',48)[48];
+      for(const k of ['slow','fast']){const d=KIND[k](H)-KIND[k](W);out[k].push(Math.abs(d)<=50000?'T':d>0?'W':'H')}}return out}""")
+    ok("Exposure table matches the frozen engine at every whole percentage to 60", "".join(bands["slow"]) == "H" * 5 + "T" * 6 + "W" * 50 and "".join(bands["fast"]) == "H" * 28 + "T" * 7 + "W" * 26, str(bands)[:80])
+    calc = x.evaluate("""()=>{const rows=[];for(const m of [24,48])for(const w of [{},{xW:1},{xH:1}]){const s={...START,T:m,...w},W=sim(s,'W',m)[m],H=sim(s,'HX',m)[m];
+      rows.push(['slow','fast'].map(k=>KIND[k](H)-KIND[k](W)))}return rows}""")
+    say = lambda d: "Too close to call" if abs(d) <= 50000 else f"{'Waystone' if d > 0 else 'Strict Hashstone'} by {int(abs(d) / 1000 + .5)}k"
+    shown = tables(x, "#s-ref-wallet")
+    ok("Wallet table: all 12 entries match the engine, both dates, both breaks", [r[1:] for r in shown] == [[say(d) for d in r] for r in calc], str(shown))
+    ok("Delayed Hashstone, month 48 fast: 17,879 BTC, inside the tie band", round(abs(calc[5][1])) == 17879 and shown[5][2] == "Too close to call")
+    links = x.evaluate("[...document.querySelectorAll('#s-ref-wallet a')].map(a=>[a.getAttribute('href'),a.target,a.rel])")
+    codes = ["s323-T-24", "s323-T-24-xW-1", "s323-T-24-xH-1", "s323", "s323-xW-1", "s323-xH-1"]
+    ok("Six relative timing links, new tab, noopener", links == [["#" + c, "_blank", "noopener"] for c in codes], str(links))
+    typed(x, "accept", 80); mine = code(x)
+    for i, c in enumerate(codes):
+        with x.context.expect_page() as popped: x.locator("#s-ref-wallet a").nth(i).click()
+        y = popped.value; P.wait(y); month_ = 24 if "T-24" in c else 48
+        opened = y.evaluate("[SIMUI.share(),SIMUI.settings().T]"); got = [gap(y, "slow"), gap(y, "fast")]
+        ok(f"Link {c} opens offline with those settings and results; this page keeps its own", opened == [c, month_] and all(abs(a_ - b_) < .5 for a_, b_ in zip(got, calc[i])) and code(x) == mine, str(opened))
+        y.close()
+    x.evaluate("calls=0"); typed(x, "accept", 90)
+    ok("The fixed tables need no simulations", tables(x, "#s-ref-wallet") == shown)
+    x.focus("#s-r-wallet"); x.keyboard.press("ArrowRight"); P.wait(x); one = [x.input_value("#s-r-wallet"), code(x)]; x.keyboard.press("ArrowLeft"); P.wait(x)
+    ok("Wallet slider still moves and restores", one == ["1", "s323-xW-1"] and x.input_value("#s-r-wallet") == "0" and code(x) == "s323", str(one))
+
+    print("21. 4.1.0: early migration without a soft fork")
+    snapshot = lambda g: g.evaluate("JSON.stringify([location.hash,SIMUI.share(),SIMUI.settings(),[...document.querySelectorAll('.s-row')].map(e=>e.dataset.v),document.getElementById('s-undo').classList.contains('on')])")
+    cells = lambda g: g.evaluate("[...document.querySelectorAll('#s-e-rows tr')].map(r=>[...r.querySelectorAll('td [aria-hidden]')].map(e=>e.textContent))")
+    whole_ = lambda g: g.evaluate("[...document.querySelectorAll('#s-e-rows tr')].map(r=>[...r.querySelectorAll('td')].map(e=>+e.title.replace(/\\D/g,'')))")
+    heads = lambda g: g.evaluate("[...document.querySelectorAll('#s-e-rows th')].map(e=>e.childNodes[0].textContent+' | '+e.querySelector('small').textContent)")
+    notice = lambda g: g.locator("#s-e-notice").is_visible()
+    x = P.open(APP, w=1366, h=768); x.evaluate(WATCH)
+    ok("Title visible with every section closed; one instance", x.locator("#s-early>summary").is_visible() and x.locator("#s-early").count() == 1 and x.locator("#s-early-go").count() == 1 and x.evaluate("![...document.querySelectorAll('.s-below>details')].some(d=>d.open)"))
+    typed(x, "accept", 80); typed(x, "accept", 90); x.evaluate("calls=0"); typed(x, "accept", 89); closed = x.evaluate("calls"); typed(x, "accept", 90)
+    ok("Closed: a settled ordinary edit uses at most 20 sim() calls and draws nothing here", 0 < closed <= 20 and x.evaluate("!document.getElementById('s-e-rows').children.length"), str(closed))
+    before = snapshot(x); x.evaluate("calls=0"); x.click("#s-early>summary"); x.wait_for_timeout(150)
+    ok("First opening runs four simulations", x.evaluate("calls") == 4, str(x.evaluate("calls")))
+    want = [["2.39M", "2.27M", "120k"], ["2.23M", "2.12M", "112k"], ["3.44M", "3.27M", "172k"], ["3.27M", "3.11M", "164k"], ["18.09M", "17.19M", "905k"]]
+    ok("All 15 example cells", cells(x) == want, str(cells(x)))
+    ok("Rows, one no-upgrade row, delay wording and headers", heads(x) == ["Waystone | On time", "Hashstone | On time", "Waystone | 6 months late", "Hashstone | 6 months late", "No upgrade | by December 2030"] and words(x, "#s-e-with") == "5% early" and words(x, "#s-e-h") == "BTC at risk in a fast break in December 2030")
+    ok("Summary sentence", words(x, "#s-e-story") == "Without an upgrade, early moves reduce the amount at risk by about 905,000 BTC. With an on-time upgrade the reduction is about 112,000–120,000 BTC. Most of the BTC moved early would have been protected by the upgrade anyway.", words(x, "#s-e-story"))
+    w = whole_(x)
+    ok("Exact figures: protected, reductions, no-upgrade remainder", words(x, "#s-e-amount").startswith("904,557 of 18.09 million") and [r[2] for r in w] == [119688, 111688, 172133, 163637, 904557] and w[4][1] == 17186584, str(w))
+    ok("Delay adds 996,443 / 987,031; thresholds 30.5% / 31.7%", "adds 996,443 BTC" in words(x, "#s-e-cost") and "987,031 BTC" in words(x, "#s-e-cost") and "30.5%" in words(x, "#s-e-threshold") and "31.7%" in words(x, "#s-e-threshold"))
+    body = x.locator("#s-early").text_content()
+    ok("Calendar dates, no month numbers or winner labels", all(s in body for s in ("June 2028", "December 2027", "activation June 2028, wallets December 2028")) and not re.search(r"\bmonth \d|winner|lowest|\bT[-+ ]?\d", body, re.I))
+    x.evaluate("calls=0"); x.focus("#s-e-q"); x.keyboard.press("ArrowRight")
+    ok("Keyboard moves the share by 0.1 without new runs", words(x, "#s-e-rate") == "5.1%" and x.evaluate("calls") == 0)
+    x.click("#s-e-fivem"); w = whole_(x); r5 = words(x, "#s-e-result")
+    ok("5 million BTC: exact, marked 27.6%, no-upgrade 13,091,141", words(x, "#s-e-rate") == "≈ 27.6%" and words(x, "#s-e-amount").startswith("5,000,000 of") and w[4] == [18091141, 13091141, 5000000] and x.get_attribute("#s-e-fivem", "aria-pressed") == "true", str(w[4]))
+    ok("5 million, 9 months: delayed case 97,413 / 134,467 above on-time", "97,413 BTC more" in r5 and "134,467 BTC more" in r5, r5)
+    x.select_option("#s-e-pace", "18"); r5 = words(x, "#s-e-result")
+    ok("5 million kept through pace and delay; 18 months: 659,244 / 618,620 below", "659,244 BTC less" in r5 and "618,620 BTC less" in r5 and words(x, "#s-e-amount").startswith("5,000,000 of"), r5)
+    bad_ = []
+    for half in (9, 18, 36):
+        x.select_option("#s-e-pace", str(half))
+        for delay in (1, 3, 6, 12):
+            x.select_option("#s-e-delay", str(delay))
+            ref = x.evaluate("""([h,d])=>{const V=pool(START).V,f=5e6/V,go=x=>['W','HX'].map(o=>KIND.fast(sim({...START,half:h,act:START.act+x},o,48)[48])),out=[...go(0),...go(d),V];return out.map(F=>[F,(1-f)*F,f*F].map(Math.round))}""", [half, delay])
+            if whole_(x) != ref or words(x, "#s-e-amount")[:9] != "5,000,000" or heads(x)[2] != f"Waystone | {delay} month{'' if delay == 1 else 's'} late": bad_.append((half, delay))
+    ok("Every pace and delay matches the frozen engine; singular '1 month late'", not bad_, str(bad_))
+    x.click("#s-e-reset"); x.select_option("#s-e-pace", "36")
+    ok("36 months: 'Some', not 'Most'", "Some of the BTC moved early" in words(x, "#s-e-story") and "Most of" not in words(x, "#s-e-story"))
+    x.click("#s-e-reset"); x.click("#s-e-fivem"); x.focus("#s-e-q"); x.keyboard.press("ArrowRight")
+    ok("A slider edit replaces the exact 5 million", words(x, "#s-e-rate") == "27.7%" and not words(x, "#s-e-amount").startswith("5,000,000"))
+    x.click("#s-e-none")
+    ok("At 0% every reduction is zero", [r[2] for r in whole_(x)] == [0] * 5 and words(x, "#s-e-story").startswith("With no early moves, there is no reduction"))
+    x.fill("#s-e-q", "100"); ok("At 100% every remaining amount is zero", [r[1] for r in whole_(x)] == [0] * 5 and "zero BTC at risk" in words(x, "#s-e-cost"))
+    x.click("#s-e-five"); ok("Main settings, results, link and undo untouched throughout", snapshot(x) == before)
+    ok("No notice at Reset", not notice(x))
+    typed(x, "backup", 60); ok("Main change shows the notice; the example is unchanged", notice(x) and cells(x) == want)
+    x.click("#s-e-reset"); ok("Reset example neither creates nor dismisses the notice", notice(x))
+    x.click("#s-reset"); P.wait(x); ok("Main Reset clears the notice", not notice(x))
+    x.click("#s-undo"); P.wait(x); ok("Undo reset brings it back with the settings", notice(x))
+    x.click("#s-reset"); P.wait(x); x.click("#s-revs>summary"); x.wait_for_function("document.getElementById('s-revs').dataset.state==='done'")
+    x.locator("#s-revs [data-xtry]").first.click(); P.wait(x); a_ = notice(x); x.locator("#s-revs [data-xundo]").first.click(); P.wait(x)
+    ok("Undoing an applied change clears the notice", a_ and not notice(x))
+    x.select_option("#s-scenario", "defaultslate"); P.wait(x); a_ = notice(x); typed(x, "accept", 70); x.click("#s-restore"); P.wait(x); b_ = notice(x); x.click("#s-reset"); P.wait(x)
+    ok("Preset and Restore show the notice", a_ and b_ and not notice(x))
+    x.click("#s-e-fivem"); x.click("#s-early>summary"); typed(x, "backup", 60); x.click("#s-early>summary"); x.wait_for_timeout(150)
+    ok("Reopened after a main edit: notice shown, local choice kept", notice(x) and words(x, "#s-e-amount").startswith("5,000,000"))
+    x.click("#s-reset"); P.wait(x); ok("Main Reset leaves the local choices", not notice(x) and words(x, "#s-e-amount").startswith("5,000,000"))
+    ok("Links with custom settings show the notice on opening", all([(lambda y: (y.click("#s-early>summary"), y.wait_for_timeout(150), notice(y))[2])(at(c)) for c in ("s323-backup-60-backupPerm-60", "s323-defStart-12")]))
+
+    def arrived(g):
+        g.wait_for_timeout(400)
+        return g.evaluate("""()=>{const d=document.getElementById('s-early'),s=d.querySelector('summary'),r=s.getBoundingClientRect();
+          return d.open&&document.activeElement===s&&r.top>=0&&r.bottom<=innerHeight&&s.contains(document.elementFromPoint(r.left+30,r.top+r.height/2))&&!document.getElementById('s-sheet').open}""")
+    for w_, h_ in ((1366, 768), (390, 660), (320, 640)):
+        extra_ = {} if w_ > 860 else {"has_touch": True, "is_mobile": True}
+        for route in ("direct", "shortcut"):
+            y = at("s323-defStart-12", w_, h_, **extra_); y.evaluate(WATCH); before = snapshot(y); files = (saved(y, "csv"), json.loads(saved(y, "json"))["settings"])
+            y.evaluate("document.getElementById('s-downloads').open=false")
+            if route == "direct": y.locator("#s-early>summary").click(); y.wait_for_timeout(150); there = y.evaluate("document.getElementById('s-early').open")
+            else:
+                if w_ <= 860: y.click("#s-adjust")
+                y.click("#s-more"); capture(y, f"quick-{w_}-shortcut.png"); y.focus("#s-early-go"); y.keyboard.press("Enter"); there = arrived(y)
+            ok(f"{w_}x{h_} {route}: the section opens" + (" with focus, in view, nothing covering it" if route == "shortcut" else ""), there)
+            y.focus("#s-e-q"); y.keyboard.press("ArrowRight"); y.select_option("#s-e-delay", "12"); y.select_option("#s-e-pace", "18"); y.click("#s-e-reset")
+            y.fill("#s-e-q", "20"); y.click("#s-early>summary"); y.click("#x-how"); y.click("#x-ov-open"); y.click("#x-how-close"); P.wait(y)
+            same_ = snapshot(y) == before and files == (saved(y, "csv"), json.loads(saved(y, "json"))["settings"])
+            y.reload(); P.wait(y)
+            ok(f"{w_}x{h_} {route}: defStart=12 link, cards, settings, exports and undo unchanged, also after reload", same_ and snapshot(y) == before and y.evaluate("location.hash") == "#s323-defStart-12")
+            y.context.close()
+        y = P.open(APP, w=w_, h=h_, **extra_)
+        if w_ > 860: y.click("#s-more"); y.click("#s-early-go"); ok("With More assumptions open the sticky cards don't cover it, twice over", arrived(y) and (y.click("#s-early-go"), arrived(y))[1])
+        y.evaluate("document.querySelectorAll('.s-below>details').forEach(d=>d.open=true);document.querySelector('.s-e-how').open=true"); y.wait_for_function("document.getElementById('s-revs').dataset.state==='done'"); y.wait_for_timeout(300)
+        clip = y.evaluate("""()=>[...document.querySelectorAll('#s-early label,#s-early output,#s-early button,#s-early select,#s-early table,#s-ref-exposure table,#s-ref-wallet table')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.left<-.5||r.right>innerWidth+.5)}).map(e=>e.id||e.textContent.slice(0,30))""")
+        ok(f"{w_}x{h_}: tables and the section open with no clipping or sideways scroll", not clip and y.evaluate("document.documentElement.scrollWidth<=innerWidth"), str(clip))
+        if w_ > 320 and shots:
+            for sel, name in (("#s-ref-exposure", "ref-exposure"), ("#s-ref-wallet", "ref-wallet"), ("#s-early", "early")):
+                y.locator(sel).screenshot(path=str(shots / f"v4.1.0-{w_}-{name}.png"))
+            if w_ <= 860: y.click("#s-adjust"); y.wait_for_timeout(200)
+            y.locator("#s-c-bareX").scroll_into_view_if_needed(); capture(y, f"quick-{w_}-control.png")
+        y.context.close()
     ok("No script errors and no network requests", not P.errors and not P.network, str((P.errors + P.network)[:3]))
     b.close()
 print(f"      elapsed {time.time() - START:.0f} s")

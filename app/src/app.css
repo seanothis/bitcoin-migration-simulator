@@ -174,6 +174,19 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-foot .s-credits a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
 #home .s-sums,#home .s-adjust,#home .s-showing{display:none}
 #home dialog{display:none}
+#home #s-c-bareX output{min-width:52px;text-align:right}
+#home #s-early-go{display:block;min-height:40px;margin-top:6px;font-size:13px}
+#home .s-body h3{margin-top:12px;font:700 14px Inter,sans-serif}#home .s-body h3.s-refh{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#home .s-body table.s-ref{margin-top:8px}#home .s-ref caption{text-align:left;font-weight:700;font-size:12.5px;padding-bottom:2px}#home .s-body table.s-ref :where(th,td){vertical-align:middle;padding-top:6px;padding-bottom:6px}
+#home .s-ref a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+#home #s-early>summary{scroll-margin-top:8px}#home #s-early{scroll-margin-top:8px}
+#home .s-e-set{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;max-width:640px;margin-top:10px;padding:14px;background:var(--panel);border-radius:12px}#home .s-e-set>*{min-width:0}
+#home .s-e-pair{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}#home .s-e-pair output{font-size:19px;font-weight:700;white-space:nowrap}
+#home .s-e-selects{display:grid;gap:10px;align-content:start}#home .s-e-selects label{display:block;font-weight:600}#home .s-e-selects select{display:block;width:100%;min-height:38px;margin-top:3px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+#home #s-e-table td{white-space:nowrap}#home #s-e-table th small{display:block;font-weight:400;font-size:11.5px}
+#home .s-e-how{margin-top:12px}#home .s-e-how summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:600}
+@media(max-width:860px){#home .s-e-set{grid-template-columns:1fr;gap:12px;padding:12px}#home #s-early-go{min-height:44px}#home .s-ref a{display:inline-block;padding:4px 0}}
+@media(max-width:360px){#home .s-body table.s-ref :where(th,td){font-size:11.5px;padding-left:4px}#home #s-e-table :where(th,td){font-size:11px}#home #s-e-table :where(th:first-child){padding-left:0}}
 @media(min-width:861px) and (max-height:820px){
  #home .s-intro{padding-top:6px;padding-bottom:24px}#home h1{font-size:26px}#home .s-lead{margin-top:6px;font-size:14px;line-height:1.5}#home .s-defs{font-size:12.5px;margin-top:3px}
  #home .s-rt{font-size:20px}#home .s-chead{padding:6px 14px}#home .s-chead h3{font-size:17px}#home .s-concl{padding-top:6px;margin:0 14px}#home .s-title{font-size:21px}

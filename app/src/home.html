@@ -37,9 +37,54 @@
   </div>
  <section class="s-below" aria-label="More detail">
   <details class="s-detail" id="s-revs"><summary>What would change the result?</summary><div class="s-body">
+   <h3>From your current settings</h3>
    <p>These examples show how changing one assumption at a time can change which option has the least BTC at risk. Each example gives the same conclusion at both numerical time steps. Other changes may also reverse the result.</p>
    <div class="s-revs"><div class="s-rev slow"><h3>Slow break</h3><div id="s-rev-slow" tabindex="-1" aria-live="polite"></div></div><div class="s-rev fast"><h3>Fast break</h3><div id="s-rev-fast" tabindex="-1" aria-live="polite"></div></div></div>
-   <p class="s-note2" id="s-rev-omit"></p></div></details>
+   <p class="s-note2" id="s-rev-omit"></p>
+   <div id="s-ref-exposure"><h3 class="s-refh">How much does public-key exposure matter?</h3>
+   <p>At the starting settings, lower exposure can put Hashstone with strict defaults ahead on both cards. Higher exposure can put Waystone ahead on both.</p>
+   <p class="s-note2">Fixed reference, not your current settings: December 2030, everything else at Reset. Waystone against Hashstone with strict wallet defaults, which DoubleStone with strict defaults matches. Each entry is the option with less BTC at risk. A practical tie is a gap of at most 50,000 BTC. At 0%, the options without strict defaults also share the lowest slow-break result.</p>
+   <table class="s-ref"><thead><tr><th scope="col">Exposure</th><th scope="col">Slow break</th><th scope="col">Fast break</th></tr></thead><tbody><tr><th scope="row">0–4%</th><td>Strict Hashstone</td><td>Strict Hashstone</td></tr><tr><th scope="row">5–10%</th><td>Too close to call</td><td>Strict Hashstone</td></tr><tr><th scope="row">11–27%</th><td>Waystone</td><td>Strict Hashstone</td></tr><tr><th scope="row">28–34%</th><td>Waystone</td><td>Too close to call</td></tr><tr><th scope="row">35% and above</th><td>Waystone</td><td>Waystone</td></tr></tbody></table>
+   <p class="s-note2">The table uses exact whole percentages. Slider labels are rounded, so a stop near a boundary can differ.</p></div>
+   <div id="s-ref-wallet"><h3 class="s-refh">How much does one month matter?</h3>
+   <p>If wallets arrive in June 2028, six months of migration have elapsed by December 2028. By December 2030, 30 months have elapsed. The same delay can matter much more early on.</p>
+   <p class="s-note2">Fixed reference: everything else at Reset. Waystone against Hashstone with strict wallet defaults, which strict DoubleStone matches. “By” is the difference in BTC at risk, in favour of the option named. Monthly steps, 50,000 BTC tie band.</p>
+   <table class="s-ref"><caption>December 2028</caption><thead><tr><th scope="col">Wallet arrival</th><th scope="col">Slow break</th><th scope="col">Fast break</th></tr></thead><tbody><tr><th scope="row"><a href="#s323-T-24" target="_blank" rel="noopener">Together<span class="s-sr"> (December 2028, opens in a new tab)</span></a></th><td>Waystone by 83k</td><td>Strict Hashstone by 109k</td></tr><tr><th scope="row"><a href="#s323-T-24-xW-1" target="_blank" rel="noopener">Waystone 1 month later<span class="s-sr"> (December 2028, opens in a new tab)</span></a></th><td>Strict Hashstone by 90k</td><td>Strict Hashstone by 982k</td></tr><tr><th scope="row"><a href="#s323-T-24-xH-1" target="_blank" rel="noopener">Hashstone 1 month later<span class="s-sr"> (December 2028, opens in a new tab)</span></a></th><td>Waystone by 245k</td><td>Waystone by 776k</td></tr></tbody></table>
+   <table class="s-ref"><caption>December 2030</caption><thead><tr><th scope="col">Wallet arrival</th><th scope="col">Slow break</th><th scope="col">Fast break</th></tr></thead><tbody><tr><th scope="row"><a href="#s323" target="_blank" rel="noopener">Together<span class="s-sr"> (December 2030, opens in a new tab)</span></a></th><td>Waystone by 194k</td><td>Strict Hashstone by 160k</td></tr><tr><th scope="row"><a href="#s323-xW-1" target="_blank" rel="noopener">Waystone 1 month later<span class="s-sr"> (December 2030, opens in a new tab)</span></a></th><td>Waystone by 165k</td><td>Strict Hashstone by 304k</td></tr><tr><th scope="row"><a href="#s323-xH-1" target="_blank" rel="noopener">Hashstone 1 month later<span class="s-sr"> (December 2030, opens in a new tab)</span></a></th><td>Waystone by 221k</td><td>Too close to call</td></tr></tbody></table>
+   <p class="s-note2">Each link opens a new tab with the starting settings plus that date and wallet delay. This page keeps yours.</p></div></div></details>
+  <details class="s-detail" id="s-early"><summary>Early migration without a soft fork</summary><div class="s-body">
+   <p>What if some bitcoin could be protected under today’s rules? Practical Quantum Safe Bitcoin (PQSB) is one experimental example.</p>
+   <p>These settings change only the results in this section. The two main results above stay the same. The initial 5% is illustrative.</p>
+   <p class="s-note" id="s-e-notice" role="status" hidden>The main settings differ from Reset. This example still uses the starting assumptions apart from the three settings below.</p>
+   <div class="s-e-set" role="group" aria-label="Early migration assumptions">
+    <div>
+     <div class="s-e-pair"><label for="s-e-q">Protected by June 2028</label><output id="s-e-rate" for="s-e-q"></output></div>
+     <input type="range" id="s-e-q" min="0" max="100" step="0.1" value="5" autocomplete="off" aria-describedby="s-e-amount">
+     <div class="s-row3"><button type="button" class="s-btn" id="s-e-none">None</button><button type="button" class="s-btn" id="s-e-five">5%</button><button type="button" class="s-btn" id="s-e-fivem">5 million BTC</button></div>
+     <p id="s-e-amount"></p>
+    </div>
+    <div class="s-e-selects">
+     <label>Upgrade delay<select id="s-e-delay" autocomplete="off"><option value="1">1 month</option><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></label>
+     <label>Time for half the remaining willing and able BTC to move<select id="s-e-pace" autocomplete="off"><option value="9" selected>9 months</option><option value="18">18 months</option><option value="36">36 months</option></select></label>
+     <button type="button" class="s-btn" id="s-e-reset">Reset example</button>
+    </div>
+   </div>
+   <p class="s-note2" id="s-e-dates"></p>
+   <h3 id="s-e-h">BTC at risk in a fast break in December 2030</h3>
+   <p id="s-e-story" aria-live="polite" aria-atomic="true"></p>
+   <p class="s-note2" id="s-e-cond">Both Hashstone rows use strict wallet defaults. Each row compares the same schedule with and without early protection.</p>
+   <table class="s-ref" id="s-e-table" aria-labelledby="s-e-h" aria-describedby="s-e-cond s-e-units"><thead><tr><th scope="col">Schedule</th><th scope="col">No early moves</th><th scope="col" id="s-e-with"></th><th scope="col">Reduction</th></tr></thead><tbody id="s-e-rows"></tbody></table>
+   <p class="s-note2" id="s-e-units">Figures are rounded separately. M means million BTC and k means thousand BTC.</p>
+   <p id="s-e-cost"></p>
+   <p class="s-note2">Every group has the same share protected early, so risk falls by the same percentage for both proposals. The gap can shrink to a tie. Uniform coverage alone cannot reverse their order.</p>
+   <div class="s-e-contrast"><h3>Could early moves offset the delay?</h3><p id="s-e-threshold"></p><p id="s-e-result"></p></div>
+   <details class="s-e-how"><summary>How this calculation works</summary>
+    <p>On-time activation is December 2027 and wallets arrive six months later, in June 2028. A delay moves both. Moving under existing rules lets holders act without waiting. The example counts protection achieved by June 2028 even if some of those moves happen after activation.</p>
+    <p>A fast break makes it unsafe even to reveal a k1 key to spend. The score counts BTC with exposed keys plus hidden-key BTC without a safe way to spend. It does not predict theft. The score without early moves is multiplied by the fraction left unprotected. With no upgrade by December 2030 it starts as the whole modelled pool.</p>
+    <p>It assumes every group takes part equally, protection and recovery stay usable through December 2030, there is ample block space, everyone else behaves as at Reset, and there are no transaction or implementation costs. Proportional scaling does not carry over to limited block space or to uneven uptake.</p>
+    <p>To match an on-time upgrade without early protection, the delayed schedule needs a share equal to one minus the on-time score divided by the delayed score, both without early moves. This is mathematical equality, without the main tie band.</p>
+    <p>These figures describe hypothetical coverage. They do not assess the security, availability or likely use of any method.</p>
+   </details></div></details>
   <details class="s-detail" id="s-time"><summary>How does exposure change over time?</summary><div class="s-body">
    <div class="s-selects">
     <label>Break <select id="s-time-kind"><option value="fast">Fast break</option><option value="slow">Slow break</option></select></label>
@@ -74,7 +119,7 @@
  </section>
  <footer class="s-foot">
   <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered. Lowest exposure is not an overall recommendation.</p>
-   <p>Model v3.2.5 · interface 4.0.1</p>
+   <p>Model v3.2.5 · interface 4.1.0</p>
    <p class="s-credits"><span>Website produced by <a href="https://x.com/block2future" rel="noopener noreferrer">@block2future</a></span><a href="https://github.com/seanothis/bitcoin-migration-simulator" rel="noopener noreferrer">seanothis on GitHub</a></p>
  </footer>
 </div>

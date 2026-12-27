@@ -5,7 +5,7 @@ Frozen files
 Starting figures, month 48, whole BTC
   pass  All five slow/fast pairs  [[{'W': 475502, 'H': 920851, 'HX': 669262, 'D': 920851, 'DX': 669262}, {'W': 2393763, 'H': 2586838, 'HX': 2233754, 'D': 2586838, 'DX': 2233754}]]
   pass  One page: no mode switch, the reviewed interface out of sight and out of reach
-  pass  Four sections, all closed and unbuilt
+  pass  Five sections, all closed and unbuilt
   pass  Seven presets, More assumptions closed with its eight controls
 One settled edit, acceptance 90 to 89, sections closed
   pass  No section or hidden work, observed 1.5 s past settling  [sim() calls: 20; changes: 0]
@@ -65,7 +65,7 @@ How it works, footer links and public credits
   pass  Added beside the six, loads defStart=12
   pass  Month 48 fast break: Waystone 62,362 BTC below strict Hashstone
   pass  Restore and link reload return the preset
-  pass  Interface version is 4.0.1
+  pass  Interface version is 4.1.0
 8. Reset
   pass  The starting point for Reset differs in figures and leaders
   pass  Reset restores the starting settings and scenario  [s323]
@@ -135,11 +135,11 @@ How it works, footer links and public credits
   pass  Closing mid-search cancels it
   pass  Reopening searches the current settings
 Desktop: results stay in view with More assumptions open
-  pass  1366x768: cards in view down the whole panel, sections never covered  [[True, 0, 0, 23]]
+  pass  1366x768: cards in view down the whole panel, sections never covered  [[True, 0, 0, 26]]
   pass  1366x768: closed again, the layout is as before
-  pass  900x700: cards in view down the whole panel, sections never covered  [[True, 0, 0, 28]]
+  pass  900x700: cards in view down the whole panel, sections never covered  [[True, 0, 0, 31]]
   pass  900x700: closed again, the layout is as before
-  pass  1366x480: too short, so the page scrolls normally  [[False, 0, 29, 30]]
+  pass  1366x480: too short, so the page scrolls normally  [[False, 0, 32, 33]]
   pass  1366x480: closed again, the layout is as before
 14. Settings without a control
   pass  Disclosed by name and value  [Also changed: block space 3%, shared allocation.]
@@ -197,7 +197,7 @@ One desktop and one phone view
   pass  320x640: Close works
   pass  320px credits stack naturally without overflow  [{'stacked': True, 'wrap': 'wrap', 'gap': '24px', 'overflow': False}]
 17. 4.0.1 wording: information boxes, terminology, status lines, scenarios
-  pass  All 14 information boxes show their definition  [[]]
+  pass  All 15 information boxes show their definition  [[]]
   pass  The boxes are static: identical under different settings, dates and availability  [[]]
   pass  Bare k1 is defined in the introduction, its information box and the explainer
   pass  The assumptions line says BTC weighting
@@ -248,8 +248,93 @@ One desktop and one phone view
   pass  Month 6 uses 0–24M
   pass  Waystone wallets 7 months later: strict Hashstone and strict DoubleStone lowest on both cards  [(['DX', 'HX'], ['DX', 'HX'])]
   pass  Visibility 30%: strict DoubleStone minus strict Hashstone, fast, without and with a month's delay  [[-75144, 67165]]
+19. 4.1.0: exposed keys on new bare k1 addresses
+  pass  New slider immediately above Usable backup coverage; preference and refusal adjacent; eight More controls  [['T', 'wallet', 'bar', 'refuse', 'accept', 'bareX', 'backup']]
+  pass  Static help text
+  pass  Link s323: readout and both results  [≈20% | Waystone ≈ 190k BTC less at risk than Hashstone & DoubleStone (strict) | Hashstone & DoubleStone ≈ 160k BTC less at risk than Waystone]
+  pass  Slider moved to 1.0: same results and settings code  [1 s323 ≈20%]
+  pass  Link s323-bareX-0p2: readout and both results  [≈4% | Hashstone & DoubleStone ≈ 56k BTC less at risk than Waystone | Hashstone & DoubleStone ≈ 390k BTC less at risk than Waystone]
+  pass  Slider moved to 0.2: same results and settings code  [0.2 s323-bareX-0p2 ≈4%]
+  pass  Link s323-bareX-0p6: readout and both results  [≈12% | Waystone ≈ 69k BTC less at risk than Hashstone & DoubleStone (strict) | Hashstone & DoubleStone ≈ 270k BTC less at risk than Waystone]
+  pass  Slider moved to 0.6: same results and settings code  [0.6 s323-bareX-0p6 ≈12%]
+  pass  Link s323-bareX-1p4: readout and both results  [≈28% | Waystone ≈ 320k BTC less at risk than Hashstone & DoubleStone (strict) | Waystone, Hashstone & DoubleStone Too close to call (within 50,000 BTC)]
+  pass  Slider moved to 1.4: same results and settings code  [1.4 s323-bareX-1p4 ≈28%]
+  pass  Link s323-bareX-1p8: readout and both results  [≈36% | Waystone ≈ 440k BTC less at risk than Hashstone & DoubleStone (strict) | Waystone ≈ 65k BTC less at risk than Hashstone & DoubleStone (strict)]
+  pass  Slider moved to 1.8: same results and settings code  [1.8 s323-bareX-1p8 ≈36%]
+  pass  1.4: fast HX advantage 47,428 monthly and 51,089 at 16 steps, with the time-step note  [51089.5]
+  pass  Share keeps bareX-0p2
+  pass  Chosen 40% rate at ×0.5 shows 20% and keeps the old rate  [20%]
+  pass  By size: says it varies and gives the multiplier
+  pass  A between-stops value shows 25% and survives an unrelated edit and reload  [1.2585461535175484 25%]
+  pass  Only moving the slider snaps it, to the next stop in that direction  [[1.3, 1.2]]
+  pass  Capped at 100%, and a zero old rate, show the multiplier  [100% 0%]
+  pass  Not counted under More assumptions or listed as Also changed
+  pass  CSV and JSON carry it
+  pass  Reset and Undo include it
+  pass  A preset starts it at 1
+  pass  Restore scenario includes it
+20. 4.1.0: reference tables and timing links
+  pass  Exposure table
+  pass  Exposure table matches the frozen engine at every whole percentage to 60  [{'slow': ['H', 'H', 'H', 'H', 'H', 'T', 'T', 'T', 'T', 'T', 'T', 'W', 'W', 'W', ]
+  pass  Wallet table: all 12 entries match the engine, both dates, both breaks  [[['Together', 'Waystone by 83k', 'Strict Hashstone by 109k'], ['Waystone 1 month later', 'Strict Hashstone by 90k', 'Strict Hashstone by 982k'], ['Hashstone 1 month later', 'Waystone by 245k', 'Waystone by 776k'], ['Together', 'Waystone by 194k', 'Strict Hashstone by 160k'], ['Waystone 1 month later', 'Waystone by 165k', 'Strict Hashstone by 304k'], ['Hashstone 1 month later', 'Waystone by 221k', 'Too close to call']]]
+  pass  Delayed Hashstone, month 48 fast: 17,879 BTC, inside the tie band
+  pass  Six relative timing links, new tab, noopener  [[['#s323-T-24', '_blank', 'noopener'], ['#s323-T-24-xW-1', '_blank', 'noopener'], ['#s323-T-24-xH-1', '_blank', 'noopener'], ['#s323', '_blank', 'noopener'], ['#s323-xW-1', '_blank', 'noopener'], ['#s323-xH-1', '_blank', 'noopener']]]
+  pass  Link s323-T-24 opens offline with those settings and results; this page keeps its own  [['s323-T-24', 24]]
+  pass  Link s323-T-24-xW-1 opens offline with those settings and results; this page keeps its own  [['s323-T-24-xW-1', 24]]
+  pass  Link s323-T-24-xH-1 opens offline with those settings and results; this page keeps its own  [['s323-T-24-xH-1', 24]]
+  pass  Link s323 opens offline with those settings and results; this page keeps its own  [['s323', 48]]
+  pass  Link s323-xW-1 opens offline with those settings and results; this page keeps its own  [['s323-xW-1', 48]]
+  pass  Link s323-xH-1 opens offline with those settings and results; this page keeps its own  [['s323-xH-1', 48]]
+  pass  The fixed tables need no simulations
+  pass  Wallet slider still moves and restores  [['1', 's323-xW-1']]
+21. 4.1.0: early migration without a soft fork
+  pass  Title visible with every section closed; one instance
+  pass  Closed: a settled ordinary edit uses at most 20 sim() calls and draws nothing here  [20]
+  pass  First opening runs four simulations  [4]
+  pass  All 15 example cells  [[['2.39M', '2.27M', '120k'], ['2.23M', '2.12M', '112k'], ['3.44M', '3.27M', '172k'], ['3.27M', '3.11M', '164k'], ['18.09M', '17.19M', '905k']]]
+  pass  Rows, one no-upgrade row, delay wording and headers
+  pass  Summary sentence  [Without an upgrade, early moves reduce the amount at risk by about 905,000 BTC. With an on-time upgrade the reduction is about 112,000–120,000 BTC. Most of the BTC moved early would have been protected by the upgrade anyway.]
+  pass  Exact figures: protected, reductions, no-upgrade remainder  [[[2393763, 2274075, 119688], [2233754, 2122066, 111688], [3442651, 3270518, 172133], [3272734, 3109097, 163637], [18091141, 17186584, 904557]]]
+  pass  Delay adds 996,443 / 987,031; thresholds 30.5% / 31.7%
+  pass  Calendar dates, no month numbers or winner labels
+  pass  Keyboard moves the share by 0.1 without new runs
+  pass  5 million BTC: exact, marked 27.6%, no-upgrade 13,091,141  [[18091141, 13091141, 5000000]]
+  pass  5 million, 9 months: delayed case 97,413 / 134,467 above on-time  [On that comparison, your delayed scenario leaves 97,413 BTC more at risk under Waystone and 134,467 BTC more under strict Hashstone.]
+  pass  5 million kept through pace and delay; 18 months: 659,244 / 618,620 below  [On that comparison, your delayed scenario leaves 659,244 BTC less at risk under Waystone and 618,620 BTC less under strict Hashstone.]
+  pass  Every pace and delay matches the frozen engine; singular '1 month late'  [[]]
+  pass  36 months: 'Some', not 'Most'
+  pass  A slider edit replaces the exact 5 million
+  pass  At 0% every reduction is zero
+  pass  At 100% every remaining amount is zero
+  pass  Main settings, results, link and undo untouched throughout
+  pass  No notice at Reset
+  pass  Main change shows the notice; the example is unchanged
+  pass  Reset example neither creates nor dismisses the notice
+  pass  Main Reset clears the notice
+  pass  Undo reset brings it back with the settings
+  pass  Undoing an applied change clears the notice
+  pass  Preset and Restore show the notice
+  pass  Reopened after a main edit: notice shown, local choice kept
+  pass  Main Reset leaves the local choices
+  pass  Links with custom settings show the notice on opening
+  pass  1366x768 direct: the section opens
+  pass  1366x768 direct: defStart=12 link, cards, settings, exports and undo unchanged, also after reload
+  pass  1366x768 shortcut: the section opens with focus, in view, nothing covering it
+  pass  1366x768 shortcut: defStart=12 link, cards, settings, exports and undo unchanged, also after reload
+  pass  With More assumptions open the sticky cards don't cover it, twice over
+  pass  1366x768: tables and the section open with no clipping or sideways scroll  [[]]
+  pass  390x660 direct: the section opens
+  pass  390x660 direct: defStart=12 link, cards, settings, exports and undo unchanged, also after reload
+  pass  390x660 shortcut: the section opens with focus, in view, nothing covering it
+  pass  390x660 shortcut: defStart=12 link, cards, settings, exports and undo unchanged, also after reload
+  pass  390x660: tables and the section open with no clipping or sideways scroll  [[]]
+  pass  320x640 direct: the section opens
+  pass  320x640 direct: defStart=12 link, cards, settings, exports and undo unchanged, also after reload
+  pass  320x640 shortcut: the section opens with focus, in view, nothing covering it
+  pass  320x640 shortcut: defStart=12 link, cards, settings, exports and undo unchanged, also after reload
+  pass  320x640: tables and the section open with no clipping or sideways scroll  [[]]
   pass  No script errors and no network requests  [[]]
-      elapsed 202 s
+      elapsed 204 s
 Screenshots: test-results/screenshots
 
-226 of 226 passed
+308 of 308 passed

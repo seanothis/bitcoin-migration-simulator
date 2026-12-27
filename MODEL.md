@@ -1,6 +1,6 @@
 # How the Bitcoin Migration Simulator works
 
-**Engine v3.2.5 · Interface 4.0.1 · 26 December 2026**
+**Engine v3.2.5 · Interface 4.1.0 · 27 December 2026**
 
 [Using the simulator](README.md) · [Comparisons with published data](COMPARISONS.md) · [Change history](CHANGELOG.md)
 
@@ -86,11 +86,15 @@ Independent or correlated failures of the alternative cryptography, and implemen
 
 ## Reading the interface
 
-The page ranks all five options. Start with **Reset**. It has six main controls and seven presets, including the starting settings. **Waystone wallets ready 7 months later** and **Hashstone wallets ready 7 months later** (which also delays DoubleStone wallets) are sensitivity scenarios, not predictions. The delayed-defaults preset changes only the rollout delay to 12 months. A preset preserves the fee rate and milestone target. Reset restores both.
+The page ranks all five options. Start with **Reset**. It has seven main controls and seven presets, including the starting settings. **Waystone wallets ready 7 months later** and **Hashstone wallets ready 7 months later** (which also delays DoubleStone wallets) are sensitivity scenarios, not predictions. The delayed-defaults preset changes only the rollout delay to 12 months. A preset preserves the fee rate and milestone target. Reset restores both.
 
 **More assumptions** holds eight further controls: wallet availability (`rP`, `rK`), migration behaviour (`paceW`, `temp`), wallet defaults (`covS`, `covO`) and DoubleStone or address flag (`vis`, `actD`). A badge counts how many differ from the start. `rP` and `rK` set underlying availability; the main **Wallet readiness** control adds delay for one design on top. A negative `paceW` means a shorter migration time under Waystone. When bare k1 wallets arrive before stronger-key ones, the page says whether early outputs can carry a backup, which depends on `commit`.
 
 **Settings without a control.** A link, a restored browser setting or a preset can carry other values. Every one stays in force and is listed above the results with its value. **Also changed** can alter exposure, **Reporting only** cannot, and **Stored but not in force** is kept for the rule that isn’t selected. Editing a control leaves them alone. Reset clears them.
+
+**Exposed keys on new bare k1 addresses.** This control sets `bareX`, a multiplier of the old-address public-key rate, in 31 steps from 0 to 3. The readout is the resulting share of BTC, rounded. A value from a link that lies between steps is kept until the control is moved. See [exposure on new bare paths](#exposed-keys-on-new-bare-k1-addresses).
+
+**Limitation.** The simulator compares outcomes under specified activation dates. It does not estimate the probability of reaching consensus, activation delays or an upgrade failing to activate. The “Early migration without a soft fork” section below the results includes a scenario where no upgrade activates by December 2030.
 
 **The shared bar scale.** Both cards use the smallest limit of 3, 6, 12 or 24 million BTC that fits every displayed amount. The limit is a plotting choice, independent of the modelled pool. When backup coverage falls from 90% to 60% at Reset, the limit doubles from 3M to 6M. The slow bars halve in width even though their BTC amounts are unchanged. Compare the printed amounts across settings.
 
@@ -112,6 +116,7 @@ A consensus flag is represented by the same visibility and delay settings as Dou
 |---|---|---|
 | Bare k1 preference | Share of potentially mobile BTC whose owners prefer bare k1, before the Waystone refusal rule | `bL`, `bM`, `bS` by size. Changing the common preference sets all three. A mixed value summarises the different rates. |
 | Initial Waystone refusal | Share of all modelled BTC | In linked mode `hold` is a percentage of the bare-preferring group. In fixed mode `holdFix` is a percentage of the entire modelled pool. |
+| Exposed keys on new bare k1 addresses | Share of BTC moving to new bare paths whose public key is already known | `bareX`, times the old-address rate, capped at 100%. |
 | Usable backup coverage | Changes ordinary and permanent coverage together | `backup` and `backupPerm`. The separate public-key rate `backupPub` does not change exposure. |
 | Acceptance of strict defaults | Share accepting when actually offered | `accept` is applied after wallet reach, among eligible owners, and from the offer date. At the start 90% acceptance times 65% reach gives 58.5% of persuadable BTC. |
 | Timing | Event date and relative wallet delay | Month 0 is December 2026. Activation, wallet support, default offers and backup use have separate dates. A configured rate can be inactive at the chosen date. |
@@ -187,6 +192,38 @@ This applies a 21 December rate to a 6 December population. It also uses the BTC
 - The starting `expMode` is `census`, which uses the calculation above. The stored value of 20% for `exp` takes effect only in manual mode (`free`).
 - `expMode = size` uses separate BTC and output rates. For counts in the 0.001–0.01 BTC band it borrows the next band's rate, affecting about 56% of included outputs. The function `fitN` adjusts count shares to keep average exposed and hidden output sizes within each band.
 - `bareX` multiplies the old-address public rate for new bare paths, capped at 100%. The default multiplier of one is an assumption about reuse. Paid moves to hide keys can subsequently reduce exposure.
+
+### Exposed keys on new bare k1 addresses
+
+At the starting settings, 19.86% of BTC moving to bare k1 is assumed to have an exposed public key. This applies the adjusted old-address rate to new bare k1 paths. The rate applies at migration. The model can reduce exposure through subsequent moves to fresh addresses but does not add exposure from later reuse.
+
+In the 21 December 2026 census, 977,559 of about 3.91 million BTC in outputs created since 8 November and still unspent had an exposed key or script. That is 25.0%, or 24.1% excluding Taproot. The corresponding figures were 17.8% for P2WPKH and 33.3% for P2WSH. A new output can pay an old address. These data cannot identify owners, establish why a key became public or estimate the rate for future P2MR outputs. Source: the [census at block 981,048 and its table of outputs created since 8 November](https://delvingbitcoin.org/t/unmigrated-coins-getting-the-data-on-the-table/3834?page=2).
+
+#### How much does public-key exposure matter?
+
+At the starting settings, lower exposure can put Hashstone with strict defaults ahead on both cards. Higher exposure can put Waystone ahead on both. The table is for December 2030 (month 48) with every other assumption at Reset. It compares Waystone with Hashstone with strict wallet defaults, which DoubleStone with strict defaults matches. It does not replace the five-way cards. Each entry is the option with less BTC at risk. At 0% the plain variants also share the lowest slow score.
+
+| Exposure | Slow break | Fast break |
+|---|---|---|
+| 0–4% | Strict Hashstone | Strict Hashstone |
+| 5–10% | Too close to call | Strict Hashstone |
+| 11–27% | Waystone | Strict Hashstone |
+| 28–34% | Waystone | Too close to call |
+| 35% and above | Waystone | Waystone |
+
+The table uses exact whole percentages, while slider labels are rounded. A practical tie is a gap of at most 50,000 BTC. With monthly steps the two options are equal at about 7.56% (slow) and 31.16% (fast). At 256 steps per month the figures are 7.61% and 31.43%. The interface keeps its monthly and 16-step comparison. The slider stop labelled about 28% is 27.81%. There the fast result falls inside the tie band with monthly steps and just outside it with 16, so the page marks it as not settled.
+
+#### How much does one month matter?
+
+If wallets arrive in June 2028, six months of migration have elapsed by December 2028. By December 2030, 30 months have elapsed. The same delay can matter much more early on. Everything else is at Reset. “By” is the difference in BTC at risk between Waystone and strict Hashstone, in favour of the option named, with monthly steps and a 50,000 BTC tie band.
+
+| Wallet arrival | Dec 2028 slow | Dec 2028 fast | Dec 2030 slow | Dec 2030 fast |
+|---|---|---|---|---|
+| Together | Waystone by 83k | Strict Hashstone by 109k | Waystone by 194k | Strict Hashstone by 160k |
+| Waystone 1 month later | Strict Hashstone by 90k | Strict Hashstone by 982k | Waystone by 165k | Strict Hashstone by 304k |
+| Hashstone 1 month later | Waystone by 245k | Waystone by 776k | Waystone by 221k | Too close to call |
+
+The Hashstone wallet delay also applies to DoubleStone. At the starting settings, delaying an upgrade by a month has the same effect on BTC at risk as delaying all its wallets by a month. Activation and wallet support remain different events, and the two delays need not share causes or dates. The equivalence is not claimed for custom settings.
 
 ### Behaviour and policy settings
 
@@ -612,6 +649,16 @@ Change only the listed values from the starting settings. The entries show **HX 
 | Same capacity, proportional allocation | `block=3, order=shared` | +375,974 |
 
 The first pair shows why wallet readiness and recovery capability should be estimated separately. The delayed-defaults row isolates the effect of when wallets start offering the policy. The final pair shows how the same number of available bytes can move very different BTC values. Neither pair establishes which combination is likely.
+
+## Early migration without a soft fork
+
+The simulator compares outcomes under specified activation dates. It does not estimate the probability of reaching consensus, activation delays or an upgrade failing to activate. The “Early migration without a soft fork” section below the results includes a scenario where no upgrade activates by December 2030.
+
+The collapsed section of this name is a separate example, not another upgrade proposal. It starts from the Reset assumptions and has three inputs of its own: the share of BTC protected under today’s rules by June 2028, the upgrade delay and the migration half-life. It does not read the main controls, except to say when they differ from Reset, and it changes none of them. It covers the fast break in December 2030 only, for Waystone and Hashstone with strict defaults.
+
+Let `f` be the effective early share, the same in every group and under both proposals, and `F` a fast score without early moves. The remaining risk is `(1 − f) × F` and the reduction is `f × F`. Early BTC protected is `f × pool`. With no activation by December 2030, `F` is the whole pool. With the same share on both schedules a delay adds `(1 − f) × (delayed F − on-time F)`. If only the delayed schedule has early protection, matching the unprotected on-time case needs `f = 1 − on-time F / delayed F`, as mathematical equality without the tie band.
+
+It assumes equal participation, protection and recovery that stay usable through December 2030, ample block space, unchanged behaviour by others and no transaction or implementation costs. It does not extend to limited block space or targeted uptake, and makes no claim about the security, feasibility or likely use of any method. The research companion is in [pqsb/](pqsb/PQSB.md).
 
 ## Reproduction
 

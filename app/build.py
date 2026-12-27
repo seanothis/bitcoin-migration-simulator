@@ -92,7 +92,7 @@ jumps = [(i, n) for i, n, _ in analysis_parts] + [("x-scenarios", "All scenarios
 jumps = [("x-reversals", "Reversal examples")] + jumps[:-1] + [("x-doublestone", "DoubleStone"), jumps[-1]]
 docs = f'''<section class="band alt"><div class="in">
 <h2>Documentation and source</h2>
-<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.0.1.</p>
+<p>This offline page contains the three frozen v3.2.5 scripts, the input records and the model guide for interface 4.1.0.</p>
 <p style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px">
 <button class="x-link" data-x-read="x-modeldoc" aria-expanded="false" aria-controls="x-doc">Read how the model works (MODEL.md)</button>
 <button class="x-link" data-x-read="x-inputs" aria-expanded="false" aria-controls="x-doc">Read the inputs and their sources (inputs.json)</button></p>
@@ -131,7 +131,7 @@ assert not any("</script" in t.lower() for t in texts.values())
 kept = "".join(f'<script type="text/plain" id="{i}">{t}</script>\n' for i, t in texts.items())
 scripts = (kept + '<script id="model">\n' + rd(sim / "model.js") + '</script>\n<script id="state">\n' + rd(sim / "state.js") +
            '</script>\n<script id="checks-code">\n' + rd(sim / "checks.js") + '</script>\n<script id="reviewed-ui">\n' + ui_bridged +
-           '</script>\n<script id="home-ui">\n' + once(rd(app / "src" / "home.js"), "/*@@ANALYSIS@@*/", rd(app / "src" / "analysis.js")) + "</script>")
+           '</script>\n<script id="home-ui">\n' + once(once(rd(app / "src" / "home.js"), "/*@@ANALYSIS@@*/", rd(app / "src" / "analysis.js")), "/*@@EARLY@@*/", rd(app / "src" / "early.js")) + "</script>")
 
 analysis_html = re.sub(r"<style>.*?</style>", "", analysis + freeze, flags=re.S)
 # One term on this page: the reviewed text's hyphenated form is written as "bare k1". The reviewed files are untouched.

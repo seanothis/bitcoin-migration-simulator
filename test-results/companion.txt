@@ -1,0 +1,1 @@
+Passed 360 comparisons across 36 timing scenarios.
