@@ -1,6 +1,13 @@
 <div data-view="home" id="home">
 <header class="s-wrap s-intro">
  <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
+ <aside class="s-notice" aria-labelledby="s-notice-h">
+  <h2 id="s-notice-h">Update · 30 December 2026</h2>
+  <p>Waystone has been revised to permit standalone secp256k1 (bare k1), substantially narrowing its differences with Hashstone.</p>
+  <p>This simulator compares the earlier proposals. References to Waystone below mean the 17 December proposal, which excluded bare k1 from the new address type.</p>
+  <p><a id="s-current" href="../">Explore the current migration simulator</a></p>
+  <p><a href="https://delvingbitcoin.org/t/waystone-updates/4108" target="_blank" rel="noopener noreferrer">Read the Waystone announcement <span aria-hidden="true">↗</span><span class="s-sr"> (opens in a new tab)</span></a></p>
+ </aside>
  <p class="s-lead"><b>Bare k1</b> (standalone k1) means you can spend with k1 signatures alone. <b>Waystone</b> excludes it from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed. Strict wallet defaults could help. <b>DoubleStone</b> models two address types, as proposed in Stonecover. One allows bare k1 and the other excludes it. A consensus-enforced <b>address flag</b> could do the same.</p>
  <p class="s-defs">We assume only k1 (secp256k1) fails. P-521 and SHRINCS remain secure.</p>
 </header>

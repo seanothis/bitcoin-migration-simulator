@@ -657,7 +657,11 @@ function postText(s, link) {
 }
 // Only the configured public website can receive a full link. Unconfigured copies
 // expose only the settings code, never the current host or local path.
-const shareBase = () => publicURL();
+// A preview or local copy gets a link to the page being viewed, to try out. It is never offered to X, and a
+// reviewer is never sent to an address on the live website that may not be published yet.
+function preview() { return !!publicURL() && /\.(replit\.dev|repl\.co)$|^localhost$|^127\./.test(location.hostname); }
+const shareBase = () => preview() ? location.origin + location.pathname : publicURL();
+if (location.protocol === 'file:') $('x-current').href = $('s-current').href = '../index.html';     // the companion file
 // The one place a shared link is built
 const shareURL = () => shareBase() + '#' + SIMUI.share();
 const OFFLINE_HELP = 'Share this code with someone who has their own copy of the simulator. They can add it to the end of their simulator’s address and press Enter.';
@@ -669,7 +673,7 @@ function buildLink() {
   SIMUI.flush();
   const s = SIMUI.settings(), lost = unusable(s);
   if (lost.length) return { lost };
-  const code = SIMUI.share(), pub = publicURL();
+  const code = SIMUI.share(), pub = preview() ? '' : publicURL();
   return { code, pub, url: shareURL() };
 }
 const lostText = lost => `These settings can’t be saved in a link: ${lost.join(', ')} is outside what this version can read.`;
@@ -686,8 +690,10 @@ function refreshShare() {
   $('x-private').textContent = codeOnly ? OFFLINE_HELP : HOSTED_HELP;
   $('x-url').value = url; $('x-copyurl').disabled = !url;
   if (l.lost) $('x-shared').textContent = lostText(l.lost);
+  if (preview()) $('x-private').textContent = 'Preview link: it works only in this preview.';
   $('x-private').hidden = !!l.pub;
   $('x-post').disabled = !(l.pub && url); $('x-nolink').hidden = !$('x-post').disabled;
+  if (preview()) $('x-nolink').textContent = 'Share on X is available on the published website.';
 }
 async function copyURL() {
   const l = buildLink(); refreshShare();

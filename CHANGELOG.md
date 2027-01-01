@@ -1,5 +1,17 @@
 # Change log
 
+## 5.0.0 · build dated 31 December 2026
+
+Engine v3.2.5 · Settings codes `wallet-v1` (wallet strategies) and `s323` (Original Comparison)
+
+- The new main page compares three wallet strategies under the revised Waystone draft, which permits bare k1. A has no strong defaults. B introduces them at wallet launch. C lets you choose when they begin. Separate controls delay B’s whole release or C’s default.
+- Results for k1 alone, slow break and fast break; a chart over 120 months; a slower-migration comparison for B; a migration-target calculator; sharing, CSV and JSON.
+- Explanations of the 18.09M BTC modelled pool and the excluded 2.02M BTC. New method document, [WALLET-MODEL.md](WALLET-MODEL.md).
+- The five-option comparison moves to `original/`, with a dated notice that it describes the earlier proposals. Old `#s…` links on the root page are forwarded to it.
+- `app/index.html` is now identical to `original/index.html`, not to the root page.
+- Unreadable or repeated settings in links are refused with a warning.
+- The computational engine, `simulator/`, `baseline/`, licences and MODEL.md are unchanged.
+
 ## 4.1.0 · 27 December 2026
 
 Engine v3.2.5 · Settings code `s323`

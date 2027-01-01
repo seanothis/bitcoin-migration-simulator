@@ -1,4 +1,5 @@
-"""Builds the redesigned single-file page: python3 app/build.py
+"""Builds the two single-file pages: python3 app/build.py
+index.html is the wallet-strategy page; original/index.html (and app/index.html) the five-way comparison it replaced.
 
 Reads the reviewed release in simulator/ and never writes there. The engine, saved-state code, checks and fonts go in unchanged.
 The reviewed interface code goes in with app/src/bridge.js appended inside its closing brace and the edits in app/src/gates.json.
@@ -110,8 +111,11 @@ freeze = re.search(r"<details><summary>What an address shows.*?</details>", meas
 measured = once(measured, freeze, "")
 method = (styles(above) + f'<section class="band"><div class="in">{carter}</div></section>' + limits + measured + docs + sources).replace("@@NOTICES@@", notes)
 
-public = json.loads(rd(app / "src" / "config.json"))["publicUrl"]
-assert public == "" or (public.startswith("https://") and not re.search(r"replit\.dev|repl\.co|localhost|[\"<>#]", public)), "publicUrl must be a public https address"
+config = json.loads(rd(app / "src" / "config.json"))
+public = config["publicUrl"]                  # the original comparison
+for address in (public, config["walletUrl"]):
+    assert address == "" or (address.startswith("https://") and not re.search(r"replit\.dev|repl\.co|localhost|[\"<>#]", address)), "public addresses must be public https addresses"
+base_head = head = once(head, '<meta charset="utf-8">\n', '<meta charset="utf-8">\n<link rel="icon" href="data:,">\n')     # no icon request, so no 404
 head = once(head, "<title>", f'<meta name="public-url" content="{public}">\n<title>')
 new_css = rd(app / "src" / "app.css")
 head = head.replace("@@FONTS@@", fonts)
@@ -147,6 +151,25 @@ page = (head + "\n" + page_styles + "\n<style>\n" + new_css + "</style>\n</head>
 ids = re.findall(r'<[a-z][^<>]*?\sid="([A-Za-z0-9_-]+)"', re.sub(r"<script.*?</script>", "", page, flags=re.S))
 assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})
 assert "@@" not in page.replace("@@ -", "")
-for target in (app / "index.html", app.parent / "index.html"):
+(app.parent / "original").mkdir(exist_ok=True)
+for target in (app / "index.html", app.parent / "original" / "index.html"):
     target.write_bytes(page.encode("utf-8"))
-print(len(page), "characters")
+print(len(page), "characters: original comparison")
+
+# ---- the wallet-strategy page, served at the root. Same frozen engine, its own comparison and view code ----
+wallet = app / "src" / "wallet"
+title = "How much bitcoin could remain exposed if k1 fails? | Bitcoin Migration Simulator"
+about = "Compare three wallet-default strategies under the revised Waystone proposal and see how much bitcoin k1 alone could still spend. Not a forecast."
+whead = once(base_head, "<title>", f'<meta name="public-url" content="{config["walletUrl"]}">\n<title>').replace("@@FONTS@@", fonts)
+whead = once(whead, "<title>Waystone vs Hashstone: Bitcoin migration simulator</title>", f'<title>{title}</title>\n<meta name="description" content="{about}">')
+whead = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", whead)
+whead = once(whead, '<meta charset="utf-8">\n', '<meta charset="utf-8">\n<script id="legacy">\n' + rd(wallet / "legacy.js") + '</script>\n')     # first, before anything else
+wscripts = "".join(f'<script id="{i}">\n' + rd(f) + '</script>\n' for i, f in (
+    ("model", sim / "model.js"), ("state", sim / "state.js"), ("checks-code", sim / "checks.js"), ("wallet-core", wallet / "core.js"), ("wallet-view", wallet / "view.js")))
+body = once(rd(wallet / "page.html"), "@@NOTICES@@", notes)
+wpage = (whead + "\n" + page_styles + "\n<style>\n" + new_css + rd(wallet / "wallet.css") + "</style>\n</head>\n<body>\n"
+         '<a class="x-skip" href="#main">Skip to the simulator</a>\n<noscript><p>This simulator needs JavaScript.</p></noscript>\n' + body + wscripts + "</body>\n</html>\n")
+ids = re.findall(r'<[a-z][^<>]*?\sid="([A-Za-z0-9_-]+)"', re.sub(r"<script.*?</script>", "", wpage, flags=re.S))
+assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})
+(app.parent / "index.html").write_bytes(wpage.encode("utf-8"))
+print(len(wpage), "characters: wallet strategies")

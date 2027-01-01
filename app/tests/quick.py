@@ -5,7 +5,7 @@ import atexit
 from common import *
 
 # Optional screenshots go to a temporary folder, or to the current release record when requested.
-PUBLIC_URL = "https://bitcoinmigration.org/"
+PUBLIC_URL = "https://bitcoinmigration.org/original/"     # the comparison moved here in 5.0.0
 shots = (ROOT / "test-results" / "screenshots" if os.getenv("RELEASE_SCREENSHOTS")
          else pathlib.Path(tempfile.mkdtemp(prefix="migration-4.1.0-")) if os.getenv("RC8_SCREENSHOTS") else None)
 if shots and os.getenv("RELEASE_SCREENSHOTS"): shots.mkdir(parents=True, exist_ok=True)
@@ -259,7 +259,7 @@ with sync_playwright() as p:
     ok("Production page advertises one canonical public link", g.input_value("#x-url") == PUBLIC_URL + "#s323-accept-72" and g.locator("#x-private").is_hidden() and not g.is_disabled("#x-post"))
     ok("Opening Share does not post or open a window", g.evaluate("window.opened.length") == 0)
     g.click("#x-post")
-    ok("X opens a prepared canonical-link draft only after clicking", g.evaluate("window.opened.length===1 && new URL(window.opened[0][0]).hostname==='x.com' && new URLSearchParams(new URL(window.opened[0][0]).search).get('text').includes('https://bitcoinmigration.org/#s323-accept-72')"))
+    ok("X opens a prepared canonical-link draft only after clicking", g.evaluate("window.opened.length===1 && new URL(window.opened[0][0]).hostname==='x.com' && new URLSearchParams(new URL(window.opened[0][0]).search).get('text').includes('https://bitcoinmigration.org/original/#s323-accept-72')"))
     c.close()
     g = P.open(APP + "#s323-hold-14p01")
     g.evaluate(DENY); g.click("#x-share"); g.click("#x-copyurl"); P.wait(g)
@@ -358,14 +358,24 @@ with sync_playwright() as p:
     tidy_up()
 
     print("Desktop: results stay in view with More assumptions open")
-    STICK = """()=>{const R=e=>document.querySelector(e).getBoundingClientRect();let overlap=0,hidden=0,n=0;const max=document.documentElement.scrollHeight-innerHeight,end=R('#s-slot').bottom+scrollY;
-     for(let y=0;y<=max;y+=40){scrollTo(0,y);const c=R('.s-results'),k=R('#s-cards');overlap=Math.max(overlap,c.bottom-R('.s-below').top);if(y>80&&y<end-innerHeight){n++;if(k.top<0||k.bottom>innerHeight)hidden++}}
-     scrollTo(0,0);return [document.querySelector('.s-grid').classList.contains('s-stick'),Math.round(overlap),hidden,n]}"""
+    # Pinning starts where the results' own place in the page, less the sticky inset, reaches the top, and ends when their
+    # column runs out. Both come from the layout, so anything added above the results (such as a notice) moves them with it.
+    STICK = """()=>{const q=e=>document.querySelector(e),R=e=>q(e).getBoundingClientRect(),res=q('.s-results');scrollTo(0,0);
+     const max=document.documentElement.scrollHeight-innerHeight,end=R('#s-slot').bottom+scrollY;
+     res.style.position='static';const flow=R('.s-results').top+scrollY,height=R('.s-results').height;res.style.position='';
+     const inset=parseFloat(getComputedStyle(res).top)||0,from=Math.ceil(flow-inset),to=Math.min(max,Math.floor(end-Math.max(height+inset,innerHeight)));
+     const at=new Set([0,max,from,to]);for(let y=0;y<=max;y+=40)at.add(y);
+     let overlap=0,hidden=0,n=0,early=0;
+     for(const y of [...at].filter(y=>y>=0&&y<=max).sort((a,b)=>a-b)){scrollTo(0,y);const c=R('.s-results'),k=R('#s-cards');overlap=Math.max(overlap,c.bottom-R('.s-below').top);
+      if(y<from&&Math.abs(c.top-(flow-y))>1)early++;
+      if(y>=from&&y<=to){n++;if(k.top<0||k.bottom>innerHeight)hidden++}}
+     scrollTo(0,0);const top=R('#home h1').top>=0;
+     return [q('.s-grid').classList.contains('s-stick'),Math.round(overlap),hidden,n,from,early,top]}"""
     BOXES = "JSON.stringify(['#s-slot','.s-results','.s-below'].map(e=>{const r=document.querySelector(e).getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height]}))"
     for w, h_ in ((1366, 768), (900, 700), (1366, 480)):
         g = P.open(APP, w=w, h=h_); closed = g.evaluate(BOXES); g.click("#s-more"); g.evaluate("document.querySelectorAll('.s-below>details').forEach(d=>d.open=true)")
         g.wait_for_function("['s-revs','s-time'].every(i=>document.getElementById(i).dataset.state==='done')"); g.wait_for_timeout(300); r = g.evaluate(STICK)
-        if h_ >= 700: ok(f"{w}x{h_}: cards in view down the whole panel, sections never covered", r[0] and r[1] <= 0 and r[2] == 0 and r[3] > 5, str(r))
+        if h_ >= 700: ok(f"{w}x{h_}: cards in view down the whole panel, sections never covered", r[0] and r[1] <= 0 and r[2] == 0 and r[3] > 5 and r[5] == 0 and r[6], str(r))
         else: ok(f"{w}x{h_}: too short, so the page scrolls normally", not r[0] and r[1] <= 0, str(r))
         g.evaluate("document.querySelectorAll('.s-below>details').forEach(d=>d.open=false)"); g.click("#s-more"); g.evaluate("scrollTo(0,0)"); g.wait_for_timeout(300)
         ok(f"{w}x{h_}: closed again, the layout is as before", g.evaluate(BOXES) == closed and not g.evaluate("document.querySelector('.s-grid').classList.contains('s-stick')"))

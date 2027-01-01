@@ -1,0 +1,221 @@
+<header class="x-top">
+ <a class="x-how x-nav" id="x-other" href="original/">Original Comparison</a>
+ <button class="x-how" id="x-how" type="button" aria-haspopup="dialog" aria-controls="x-how-dialog">How it works</button>
+ <button class="x-share" id="x-share" aria-expanded="false" aria-controls="x-sharebox">Share</button>
+ <div class="x-sharebox" id="x-sharebox" hidden role="dialog" aria-label="Share these settings">
+  <label for="x-url">Link to these settings</label><input id="x-url" readonly>
+  <p id="x-private"></p>
+  <p id="x-shared" role="status"></p>
+  <div><button id="x-copyurl">Copy scenario link</button><button id="x-post" aria-describedby="x-nolink">Share on X</button><button id="x-closeshare">Close</button></div>
+  <p id="x-nolink">Share on X is available on the published website.</p>
+ </div>
+</header>
+<dialog class="x-how-dialog" id="x-how-dialog" aria-labelledby="x-how-title">
+ <div class="x-how-head">
+  <h2 id="x-how-title">How it works</h2>
+  <span class="x-how-actions"><button class="x-how-close" id="x-ov-back" type="button" aria-label="Back to How it works" hidden>← Back</button>
+  <button class="x-how-close" id="x-how-close" type="button">Close</button></span>
+ </div>
+ <div class="x-how-body">
+  <div id="x-how-main">
+  <section>
+   <h3>What changed?</h3>
+   <p>On 30 December 2026 the Waystone authors announced a revision that permits bare k1 on new addresses, and recommend stronger signatures on every spending path. See the <a href="https://delvingbitcoin.org/t/waystone-updates/4108" target="_blank" rel="noopener noreferrer">announcement</a> and the <a href="https://github.com/BitcoinWaystone/bips/blob/e656aaba7c9838165a531de302e754f3c4307cac/bip-waystone.md" target="_blank" rel="noopener noreferrer">draft, especially footnote 7</a>.</p>
+   <p>It is a draft. This simulator compares wallet policies under rules that permit bare k1. It does not predict activation, theft or losses, does not measure actual wallet adoption, and does not distinguish the security of different stronger signature combinations.</p>
+  </section>
+  <section>
+   <h3>What are the three strategies?</h3>
+   <p><b>A. No strong defaults.</b> Wallets launch on the common schedule. Owners can still choose stronger keys. This is a hypothetical baseline with no extra default intervention, not an estimate of current wallet policy.</p>
+   <p><b>B. Strong defaults from launch.</b> Wallets make stronger keys the default from the day they launch. If that extra work holds up the release, B’s whole release is late, for both kinds of key.</p>
+   <p><b>C. Choose when strong defaults begin.</b> Wallets launch on the common schedule and owners can choose stronger keys from the outset. The default begins at launch if the delay is zero, or later if a delay is set. Turning it on does not change the spending conditions of outputs that already exist.</p>
+   <p>All other assumptions are identical in the three runs. A wallet that preselects stronger paths may still offer bare k1. The model does not predict how owners would respond if their wallet omitted that option. Even a spend may leave unused paths hidden. The <a href="original/" id="ex-original">Original Comparison</a> includes the older Waystone proposal that excluded bare k1.</p>
+  </section>
+  <section>
+   <h3>How are launch dates and moves handled?</h3>
+   <p>The wallet launch date is an assumption. The Wallet launch control sets the wait from activation to the first wallets that support both kinds of key, and Upgrade activation is under More assumptions. B can add a delay to its entire release. C delays only the change in defaults.</p>
+   <p>The migration half-life is the time for half the remaining willing and able BTC to move once compatible wallets arrive, subject to block space. A move can leave a k1-only spending path in place, even alongside a stronger option. A default change cannot rewrite existing outputs. The model groups stronger signatures together and cannot rank particular combinations.</p>
+<p>The speed control applies to all three strategies in the main comparison. All output sizes use the same pace. Larger outputs moving at a different speed could change total exposure substantially.</p>
+<p>The timing section below the chart tests a longer migration half-life for B alone. A longer half-life means it takes longer for half of the remaining eligible BTC to move, subject to block space. The change applies to the whole strategy. It is an illustration, not an estimate of wallet behaviour.</p>
+  </section>
+  <section>
+   <h3>What can a guideline change?</h3>
+   <p>A guideline affects the results only if it changes wallet defaults, how many owners keep them, or when things happen. At the starting settings, B’s fast-break figure with 40% default coverage is <b id="v-how-40"></b>, and with 65% coverage <b id="v-how-65"></b>: <b id="v-how-gap"></b> BTC less. Both figures already include defaults; neither gap against A is an improvement from 40% to 65%.</p>
+  </section>
+  <section>
+   <h3>What do the results mean?</h3>
+   <p>The headline compares strong defaults from launch (B) with no strong defaults (A) in a fast break. The table also counts BTC that can be spent with k1 signatures alone: coins still on old addresses plus coins moved to new addresses that keep a bare-k1 path, even where a stronger alternative also exists. It measures available spending paths, not amounts expected to be stolen.</p>
+   <h4>Slow break</h4>
+   <p>Of that BTC, the part whose public key is already exposed.</p>
+   <h4>Fast break</h4>
+   <p>Public exposure plus impaired spending: BTC with a hidden key whose owner has no usable alternative and may find it difficult to spend safely. The model weights both harms equally and counts no BTC twice.</p>
+   <p>Results use monthly balances and round independently. A gap of up to 50,000 BTC either way is a practical tie between strategies, and equal figures are marked separately. The model checks each comparison again using 16 steps per month.</p>
+   <p>In the main comparison, green means less exposure than A and red means more. Grey marks a practical tie or no change. Amber and an asterisk (*) flag a change in direction or tie status at finer time steps. In the timing tables, the headings show which strategies are compared. These colours do not indicate whether a balance is safe.</p>
+   <p>A working fallback is a second, stronger spending path the owner can actually use. It helps while the k1 key stays hidden, and leaves the k1 route in place.</p>
+   <p>The migration target table checks whether each balance is strictly below the amount you choose, before rounding. That target is separate from the tie band.</p>
+  </section>
+  <section>
+   <h3>How much bitcoin is included?</h3>
+   <p>Bitcoin’s maximum supply is 21 million BTC. The simulator uses a fixed snapshot from 6 December 2026.</p>
+   <table class="v-pooltable"><tbody>
+    <tr><th scope="row">Maximum supply</th><td>21.00M BTC</td></tr>
+    <tr><th scope="row">Yet to be mined at snapshot</th><td>−0.88M BTC</td></tr>
+    <tr><th scope="row">Existing supply</th><td>20.12M BTC</td></tr>
+    <tr><th scope="row">Very small outputs</th><td>−0.01M BTC</td></tr>
+    <tr><th scope="row">Assumed permanently inactive</th><td>−2.02M BTC</td></tr>
+    <tr><th scope="row">Modelled pool</th><td>18.09M BTC</td></tr>
+   </tbody></table>
+   <p><b>Very small outputs:</b> Outputs below 0.001 BTC account for approximately 76% of unspent outputs but only 0.05% of their total BTC value. They are excluded as a modelling simplification.</p>
+   <p><b>Permanently inactive BTC:</b> A December 2026 public-key census identified approximately 2.02M BTC in publicly exposed outputs at least ten years old. We assume these never move. Their age alone does not establish that they are permanently lost.</p>
+   <p>These coins remain publicly exposed under every strategy. Including them as fixed exposure increases absolute totals equally. The differences measured in BTC remain unchanged, although percentage comparisons change.</p>
+   <p>BTC mined after the snapshot is outside the model. All displayed amounts are rounded.</p>
+   <p id="v-how-never"></p>
+  </section>
+  <section>
+   <h3>What is fixed?</h3>
+   <ul>
+    <li>Month 0 is December 2026. Blockchain data are from December 2026.</li>
+    <li>Within each strategy, both kinds of key launch together. B can delay its whole release. C delays only the default.</li>
+    <li>At the starting settings 90% of those reached by a default accept it, equivalent to 58.5% of the flexible group initially preferring bare k1.</li>
+    <li>The annual later-upgrade rate applies to eligible flexible bare-k1 balances.</li>
+    <li>Half of initial resisters later reconsider, and half of those do so within 18 months. No BTC is set to never move beyond the separate 2.02M.</li>
+    <li>Strong default coverage starts at 65% of eligible BTC.</li>
+    <li>The starting rate of exposure for new bare paths is assumed to match that of old addresses. You can set a different percentage. A first move takes 146 vB; the largest coins move first when block space is short.</li>
+    <li>Outputs below 0.001 BTC are excluded. Nobody hides an exposed key, no early migration happens without the upgrade, and backups can be added once stronger-key wallets exist.</li>
+   </ul>
+   <p>Coin sizes and historical on-chain exposure are measured. Dates, wallets and behaviour are assumptions.</p>
+  </section>
+  <section class="x-how-check">
+   <h3>Want to check the maths?</h3>
+   <p>See how each figure is counted and follow a worked example.</p>
+   <button class="x-ov-open" id="x-ov-open" type="button">View mathematical overview</button>
+   <p><a href="https://github.com/seanothis/bitcoin-migration-simulator/blob/v4.0.0/simulator/model.js" target="_blank" rel="noopener noreferrer">View the engine source on GitHub ↗</a></p>
+  </section>
+  </div>
+  <div id="x-overview" hidden>
+   <h3 id="x-ov-title" tabindex="-1">Mathematical overview</h3>
+   <p>The reviewed v3.2.5 engine follows one pool of bitcoin month by month, three times, changing only the default policy and its timing.</p>
+   <h4>Who moves</h4>
+   <p>Once suitable wallets exist, willing owners move gradually. With half-life <code>H</code> months, the share of a waiting group that decides to move in <code>x</code> months is:</p>
+   <pre><code>1 − 2^(−x / H)</code></pre>
+   <p>A share <code>b</code> of BTC belongs to owners who initially prefer bare k1. A share <code>r</code> of those resist stronger keys. A default wins over <code>coverage × acceptance</code> of the rest, once it is offered. Some resisters later reconsider and join the rest.</p>
+   <h4>What is counted</h4>
+   <pre><code>old          = BTC still on old addresses
+migratedBare = BTC on new addresses that keep a bare-k1 path
+k1-only path = old + migratedBare
+slow break   = BTC with a k1-only path and an exposed public key
+impaired     = BTC with a hidden key and no usable way to spend safely
+fast break   = slow break + impaired
+migrated     = all − old
+no k1-only path = all − old − migratedBare</code></pre>
+   <p>Sums and differences use unrounded values. A difference of at most 50,000 BTC is a practical tie. Each comparison is repeated at 16 steps a month and marked if its direction or tie result changes.</p>
+   <h4>Worked example: starting settings, December 2030</h4>
+   <div class="x-ov-table"><table><thead><tr><th scope="col">BTC</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead><tbody id="v-worked"></tbody></table></div>
+  </div>
+ </div>
+</dialog>
+<div id="x-badlink" role="alert" hidden><p id="x-badtext"></p><button id="x-dismiss">Dismiss</button></div>
+<main id="main">
+<div data-view="home" id="home">
+<header class="s-wrap s-intro">
+ <h1>How much bitcoin could remain exposed if k1 fails?</h1>
+ <p class="s-lead"><b>Bare k1</b> means bitcoin can be spent with secp256k1 (k1) signatures alone. The <a href="https://github.com/BitcoinWaystone/bips/blob/e656aaba7c9838165a531de302e754f3c4307cac/bip-waystone.md" target="_blank" rel="noopener noreferrer">revised Waystone draft<span class="s-sr"> (opens in a new tab)</span></a> allows it on new addresses and recommends stronger signatures on every spending path.</p>
+ <p class="s-lead res-extra">A new address can still allow bare k1. The blockchain alone can’t tell us how much migrated bitcoin keeps that option.</p>
+ <p class="s-defs">Only k1 fails in this model. P-521 and SHRINCS remain secure. Exposure is not a forecast of losses.</p>
+</header>
+<div class="s-wrap s-grid">
+ <div class="s-slot" id="s-slot">
+  <section class="s-panel" id="s-panel" aria-label="Your assumptions">
+   <div class="s-scen">
+    <div class="s-ph"><label for="s-scenario">Explore scenarios</label><span><button type="button" class="s-undo" id="s-undo">Undo reset</button><button type="button" class="s-reset" id="s-reset"><span aria-hidden="true">↺</span> Reset</button></span></div>
+    <select id="s-scenario" aria-describedby="s-desc"></select>
+    <div class="s-scentext"><p class="s-hint" id="s-desc"></p></div>
+    <p class="s-hint">Choosing a scenario resets all inputs.</p>
+   </div>
+   <div id="s-controls"></div>
+   <button class="s-more" type="button" id="s-tm" aria-expanded="false" aria-controls="v-timing"><span>Strategy timing <em id="v-tm-changed" hidden>Changed</em></span><span id="v-tm-sign" aria-hidden="true">+</span></button>
+   <p class="s-hint" id="v-tmini"></p>
+   <div class="s-adv" id="v-timing" hidden></div>
+   <button class="s-more" type="button" id="s-more" aria-expanded="false" aria-controls="s-adv"><span>More assumptions <em id="s-hidden" hidden>Changed</em></span><span id="s-sign" aria-hidden="true">+</span></button>
+   <div class="s-adv" id="s-adv" hidden></div>
+   <p class="s-hint w-weight">Shares are weighted by BTC. Coverage refers to eligible balances.</p>
+   <p class="s-hint w-guide" id="v-guide"></p>
+  </section>
+ </div>
+ <div class="w-main">
+  <article class="w-card" id="v-result" aria-label="Results">
+   <div class="w-top">
+    <div class="w-bar"><div class="res-caption"><h2 id="v-head">Fast-break exposure</h2><div class="v-snap"><p id="v-snapshot"></p><button type="button" class="s-q" id="v-poolq" data-xhelp="pool" aria-expanded="false" aria-haspopup="dialog" aria-label="Why 18.09M BTC?">i</button></div></div><span class="res-hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 5h4m4 0h8M2 14h9m4 0h3"/><circle cx="8" cy="5" r="2"/><circle cx="13" cy="14" r="2"/></svg>Updates with your inputs</span><button class="s-adjust" type="button" id="s-adjust" aria-haspopup="dialog">Adjust inputs</button></div>
+    <div id="v-take"></div>
+   </div>
+   <h2 class="w-chap"><span aria-hidden="true">1</span>How much has moved?</h2>
+   <p class="w-text" id="v-timeframe"></p>
+   <div id="v-progress"></div>
+   <p class="w-bridge" id="v-bridge"></p>
+   <h2 class="w-chap w-rule"><span aria-hidden="true">2</span>How do wallet defaults affect exposure?</h2>
+   <p class="w-text"><b>Lower is better.</b> Changes are relative to A.</p>
+   <table class="w-matrix"><caption class="s-sr" id="v-caption"></caption><thead><tr><th scope="col">BTC</th><th scope="col"><i class="v-A">A</i> No strong<br>defaults</th><th scope="col"><i class="v-B">B</i> Strong<br>at launch<span id="v-late"></span></th><th scope="col"><i class="v-C">C</i> Strong<br><span id="v-later"></span></th></tr></thead><tbody id="v-matrix"></tbody></table>
+   <p class="w-note" id="v-base"></p>
+   <p class="w-note w-phone"><b>Slow</b> counts BTC with a k1-only path and a visible public key. <b>Fast</b> also counts BTC with hidden keys and no usable alternative.</p>
+   <p class="w-note">The rows overlap, so don’t add them. Spendable paths are not amounts expected to be stolen.</p>
+   <p class="v-why" id="v-why" role="status" hidden></p>
+   <p class="v-rough" id="v-rough-path" role="status"></p><p class="v-rough" id="v-rough-slow" role="status"></p><p class="v-rough" id="v-rough-fast" role="status"></p>
+   <h2 class="w-chap w-rule"><span aria-hidden="true">3</span>What is still exposed under B?</h2>
+   <div class="w-split">
+    <p class="w-between"><strong id="v-captionB">Fast break · Strong defaults</strong><b id="v-total"></b></p>
+    <div id="v-track" aria-hidden="true"><i id="v-oldbar"></i></div>
+    <div class="w-between w-buckets"><p><b id="v-left"></b><span>Still on old addresses</span></p><p><b id="v-right"></b><span>Moved and kept bare k1</span></p></div>
+    <p class="w-note" id="v-source"></p>
+   </div>
+   <p class="w-note" id="v-scope"></p>
+   <details class="w-more" id="v-target"><summary>How fast would bitcoin have to move?</summary>
+    <p class="w-note" id="v-gtitle"></p>
+    <form id="v-gform" novalidate><label for="v-goal">Exposure below</label><input id="v-goal" type="number" step="1" value="1000000" autocomplete="off" aria-describedby="v-gstatus"><span>BTC</span><button type="submit" class="s-btn">Compare</button></form>
+    <p class="w-status" id="v-gstatus" role="status"></p>
+    <div id="v-gout"></div>
+    <p class="w-note" id="v-gnote"></p>
+   </details>
+   <details class="w-more" id="v-brk"><summary>Breakdown and whole BTC figures</summary><div id="v-breakdown"></div></details>
+  </article>
+  <p class="s-sr" id="s-live" role="status"></p>
+  <article class="w-card v-time" id="timeline" aria-labelledby="v-time-h">
+   <div class="w-charthead"><h2 id="v-time-h">What if k1 fails earlier or later?</h2>
+    <div class="w-filters"><select id="v-measure" aria-label="Chart measure"><option value="path">k1 alone</option><option value="slow">Slow break</option><option value="fast" selected>Fast break</option></select><select id="v-view" aria-label="Chart view"><option value="diff">Difference vs A</option><option value="total">Totals</option></select></div></div>
+   <div id="v-story"></div>
+   <div class="t-read"><p id="v-explain"></p><span id="v-how" aria-hidden="true"></span></div>
+   <div id="v-chart" class="s-chart" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Inspect month on chart" aria-valuemin="0" aria-valuemax="120" aria-describedby="v-a11y"></div>
+   <p class="s-sr" id="v-a11y">Use arrow keys for one month or Page Up and Page Down for a year. Home and End go to the ends. Escape returns to the selected date. Exploring leaves the inputs unchanged.</p>
+   <div id="v-nudge" class="t-nudge"><button id="v-prev" type="button" aria-label="Previous month">‹</button><button type="button" id="v-back">Back to date</button><button id="v-next" type="button" aria-label="Next month">›</button></div>
+   <table class="t-legend" id="v-legend">
+    <thead><tr><th id="v-when" scope="col"></th><th id="v-metric" scope="col"></th><th scope="col">vs A</th></tr></thead><tbody id="v-rows"></tbody>
+   </table>
+   <p id="v-disclaim" class="t-small"></p>
+   <details class="w-more" id="v-data"><summary>Chart data</summary><p class="w-note" id="v-overlap"></p><p class="w-bridge" id="v-peak" hidden></p><div class="s-tablewrap w-tall" id="v-table" tabindex="0"></div></details>
+  </article>
+  <section class="s-below" aria-label="More detail">
+   <details class="s-detail" id="s-revs"><summary>What if strong defaults delay launch or slow migration?</summary><div class="s-body">
+    <h3>What if B’s wallets launch later?</h3><p>Vary B’s release delay and keep the migration pace the same. In both tables, a gap of up to 50,000 BTC counts as a practical tie.</p>
+    <div class="s-tablewrap" id="v-sens"></div>
+   <section id="sp-card" aria-labelledby="sp-title"><h3 id="sp-title">What if people take longer to migrate under B?</h3>
+   <div id="sp-result"></div></section></div></details>
+   <details class="s-detail" id="s-methods"><summary>Methodology and sources</summary><div class="s-body">
+   <p>Figures come from the reviewed v3.2.5 engine, unchanged. “At risk” is not the same as stolen, and this is not a forecast.</p>
+   <p>The starting data on coin sizes and exposed public keys come from the blockchain. Exposure on new paths is an assumption. Coin-size data from Bitview and public-key shares from Written in Bitcoin: CC BY 4.0. Code: MIT licence. Inter and Spectral fonts: SIL Open Font License.</p>
+   <p><a href="https://github.com/seanothis/bitcoin-migration-simulator" target="_blank" rel="noopener noreferrer">View source code on GitHub</a></p>
+   <details class="s-detail"><summary>Licences and notices</summary><div class="s-method">@@NOTICES@@</div></details></div></details>
+  <details class="s-detail" id="s-downloads"><summary>Downloads</summary><div class="s-body"><p>These use the settings on screen.</p>
+   <p class="s-row3"><button class="s-btn" type="button" data-x-run="csv">Download results (CSV)</button><button class="s-btn" type="button" data-x-run="json">Download settings and results (JSON)</button></p></div></details>
+  </section>
+  <footer class="s-foot">
+  <p>Illustrative assumptions. Modelled exposure is not a forecast of losses. Only a failure of k1 is considered.</p>
+  <p>Model v3.2.5 · simulator 5.0.0</p>
+  <p class="s-credits"><span>Website produced by <a href="https://x.com/block2future" target="_blank" rel="noopener noreferrer">@block2future</a></span><a href="https://github.com/seanothis/bitcoin-migration-simulator" target="_blank" rel="noopener noreferrer">seanothis on GitHub</a></p>
+ </footer>
+ </div>
+</div>
+<dialog id="s-sheet" aria-labelledby="s-sheeth">
+ <div class="s-sheethead"><h2 id="s-sheeth">Adjust assumptions</h2><button class="s-btn" type="button" id="s-done">Done</button></div>
+ <div class="s-pin" id="s-pin"></div>
+ <div class="s-sheetbody" id="s-sheetbody"></div>
+</dialog>
+</div>
+</main>

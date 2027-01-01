@@ -1,10 +1,71 @@
-# Release checks · Bitcoin Migration Simulator 4.1.0
+# Release checks · Bitcoin Migration Simulator 5.0.0
+
+**Build tested 31 December 2026 · Engine v3.2.5**
+
+[Start here](../README.md) · [Changes](../CHANGELOG.md) · [Wallet-strategy model](../WALLET-MODEL.md) · [Engine model](../MODEL.md)
+
+## Result
+
+These checks establish reproducibility for the cases checked. Adoption, wallet behaviour and fallback coverage remain hypothetical.
+
+| Check | Outcome |
+|---|---|
+| Clean build (`python3 app/build.py`) | `index.html`, `original/index.html` and `app/index.html` match the hashes below |
+| Engine identity | The three frozen scripts match their reviewed hashes; `simulator/` matches its manifest. `simulator/`, `baseline/`, licences and MODEL.md are unchanged. |
+| Quick integrity check | 33/33 on `index.html`, `original/index.html` and `simulator/` |
+| Wallet figures (`app/tests/wallet-figures.cjs`) | 109/109 |
+| Wallet browser suite (`app/tests/wallet.py`) | 486/486: both pages, shared links, legacy `#s…` links, offline navigation with no network request, CSV and JSON, sharing, desktop and narrow layouts |
+| Original Comparison browser suite (`app/tests/quick.py`) | 308/308 |
+| Mathematical overview (`tests/check-overview.cjs`) | Passed |
+
+December 2030 fast-break totals at the starting settings: A 2,586,838, B 2,233,754, C 2,456,125 BTC.
+
+Environment: Python 3.12.16, Node 22.24.0, Playwright 1.66.1, Chromium 159.0.8154.58 on Linux.
+
+## Hashes
+
+| Page | SHA-256 |
+|---|---|
+| `index.html` | `38b1f83911499b722854290ae9d51728f901bd6fd0347be14e2d17c724e29928` |
+| `original/index.html` and `app/index.html` | `83c41ce631f9bfbb9712cce1563a07c2ba1fe82903717f5fdd0e52c81bccbd36` |
+
+[SHA256SUMS](../SHA256SUMS) covers every file in the repository except itself.
+
+```sh
+python3 app/build.py
+cmp original/index.html app/index.html
+sha256sum -c SHA256SUMS
+```
+
+## Hosted-only checks
+
+The website serves copies of these two pages with a visit-counting script and a privacy note added. That hosting step is not part of this repository, so these checks cannot be run from it. They were run separately against hosted copies built from the pages above:
+
+- 14 browser checks: the script is added once with its privacy note; loading links, legacy redirects, reset, undo and refused entries record nothing; six named actions are recorded with no attached values; a preview address records nothing; settings are stripped from the address and referrer sent.
+- A further mocked analytics check: 29/29.
+
+These checks used local copies and sent no events to a live service. They do not verify production deployment or delivery of live analytics.
+
+## Scope
+
+- Chromium only. Phone layouts use emulation, not Safari or physical devices.
+- The X composer was intercepted; nothing was posted.
+- The older scripts `legacy_browser.py`, `equivalence.py`, `ui.py`, `stability.py` and `rc4.py` in `app/tests` were written for earlier layouts. They fail on the current comparison page and were not rerun on this tree.
+- The exhaustive engine audit was not rerun; the engine is byte-identical.
+
+---
+
+# Earlier record: version 4.1.0
+
+Kept as published. Its commands and page hash describe the 4.1.0 layout, in which `app/index.html` matched the root page.
+
+## Release checks · Bitcoin Migration Simulator 4.1.0
 
 **27 December 2026 · Engine v3.2.5**
 
 [Start here](../README.md) · [Changes](../CHANGELOG.md) · [Model](../MODEL.md) · [Comparison study](../COMPARISONS.md)
 
-## Result
+### Result
 
 These checks establish reproducibility for the cases checked. Estimates of adoption, refusal, wallet implementation and effective backup coverage remain hypothetical.
 
@@ -24,7 +85,7 @@ These checks establish reproducibility for the cases checked. Estimates of adopt
 
 The `v4.0.*`, `rc*` and `quick-*` images are retained from earlier versions.
 
-### Earlier RC5 evidence, not rerun
+#### Earlier RC5 evidence, not rerun
 
 The engine, scenarios and presets have not changed since these were recorded.
 
@@ -33,7 +94,7 @@ The engine, scenarios and presets have not changed since these were recorded.
 | Documentation | All five starting rows, seven preset outcomes, both worked examples and the refusal tables. | [Presets](presets.txt) · [Worked examples](model-examples.txt) |
 | Comparison appendix | Three analyses reran using four saved inputs with matching digests. | [Output](comparisons.txt) · [Data and instructions](../COMPARISONS.md#reproduction-appendix) |
 
-## Reproduction and integrity
+### Reproduction and integrity
 
 From the repository root, using a POSIX shell and GNU SHA utilities:
 
@@ -52,7 +113,7 @@ python3 app/tests/quick.py
 
 The generated `index.html` and `app/index.html` pages have SHA-256 `a46986a7b721ca5bf3b4107d0bb50bd46eef017032de76e7c81b03a3cfcebb7a`. The hosted copy at bitcoinmigration.org adds the analytics helper and a footer note, so its bytes differ from these. The [root manifest](../SHA256SUMS) covers every release file except itself and `.devcontainer.json`, which is Codespaces configuration rather than simulator content. Install Playwright and its Chromium build, or supply a compatible Chromium executable as described in the [README](../README.md#build-and-check). This run used Python 3.12.16, Node 22.24.0, Playwright 1.66.1 and Chromium 159.0.8154.58 on Linux. Phone runs used touch emulation. The browser log records screenshots by repository-relative folder.
 
-## Scope
+### Scope
 
 - Chromium was the only browser tested. Phone emulation does not cover Safari or physical iOS devices.
 - Configured sharing was checked with pages served from memory. The X composer was intercepted; nothing was posted. Custom analytics events on the hosted copy were not verified.

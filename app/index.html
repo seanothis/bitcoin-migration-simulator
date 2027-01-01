@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="public-url" content="https://bitcoinmigration.org/">
+<meta name="public-url" content="https://bitcoinmigration.org/original/">
 <title>Bitcoin Migration Simulator | Waystone, Hashstone and DoubleStone</title>
 <meta name="description" content="Explore how much bitcoin each proposed upgrade would leave at risk, under assumptions you choose. Not a forecast.">
 <style>
@@ -106,6 +107,9 @@ body[data-mode=home]{font-size:14px;line-height:1.45}
 .x-modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .x-how,.x-share,.x-sharebox button{border:1px solid var(--rule);border-radius:9px;font-weight:600}
 .x-sharebox button:disabled{opacity:.55;cursor:default}
+.x-nav{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+@media(max-width:860px){.x-nav{min-height:44px}}
+@media(max-width:400px){.x-top{gap:5px;padding-left:8px;padding-right:8px;font-size:13px}.x-top .x-how,.x-top .x-share{padding:0 8px;white-space:nowrap}}
 .x-sharebox{position:absolute;top:100%;right:max(16px,calc((100% - 1320px)/2 + 28px));z-index:30;width:min(380px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:12px;box-shadow:0 12px 32px rgb(0 0 0/.18)}
 .x-sharebox label{font-weight:600}.x-sharebox input{display:block;width:100%;margin:6px 0;height:40px;padding:0 8px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);font:12.5px ui-monospace,Menlo,monospace}
 .x-sharebox p{font-size:12.5px;color:var(--soft);min-height:18px;margin:0 0 6px}.x-sharebox div{display:flex;flex-wrap:wrap;gap:8px}#x-nolink{min-height:0;margin:8px 0 0}#x-private{margin:0}
@@ -163,8 +167,13 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 #home .s-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #home .s-wrap{max-width:1320px;margin:0 auto;padding-left:28px;padding-right:28px}
 #home .s-intro{padding-top:10px;padding-bottom:28px}#home h1{font-size:30px}
-@media(min-width:1200px){#home h1{padding-right:300px;min-height:42px}}
+@media(min-width:1200px){#home h1{padding-right:420px;min-height:42px}}
 #home .s-lead{margin-top:10px;font-size:15px;line-height:1.55}
+/* dated notice under the main heading */
+#home .s-notice{margin-top:10px;padding:8px 12px;background:var(--blueT);border:1px solid color-mix(in srgb,var(--blue) 30%,transparent);border-radius:8px;font-size:13px;line-height:1.45}
+#home .s-notice h2{font:700 13px/1.4 Inter,sans-serif}#home .s-notice p{margin-top:2px}
+#home .s-notice a{display:inline-block;min-height:24px;line-height:24px;color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:860px){#home .s-notice{margin-top:6px;padding:6px 9px;font-size:12px;line-height:1.38}#home .s-notice h2{font-size:12px}}
 #home .s-defs{font-size:13px;line-height:1.5;color:var(--soft);margin-top:5px}
 #home .s-grid{display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:22px;align-items:start}
 #home .s-slot{grid-column:1;grid-row:1/span 3}#home .s-results{grid-column:2;grid-row:1}
@@ -370,6 +379,7 @@ body[data-mode=home]{background:light-dark(#f6f4f0,#12120f)}
 <a class="x-skip" href="#main">Skip to the simulator</a>
 <div id="x-toast" role="status" aria-live="polite"></div>
 <header class="x-top">
+ <a class="x-how x-nav" id="x-current" href="../">Current Simulator</a>
  <button class="x-how" id="x-how" type="button" aria-haspopup="dialog" aria-controls="x-how-dialog">How it works</button>
  <button class="x-share" id="x-share" aria-expanded="false" aria-controls="x-sharebox">Share</button>
  <div class="x-sharebox" id="x-sharebox" hidden role="dialog" aria-label="Share these settings">
@@ -471,6 +481,13 @@ U = (1 − e) × (old + 0.10 × bare)</code></pre><div class="x-ov-table"><table
 <div data-view="home" id="home">
 <header class="s-wrap s-intro">
  <h1>Which Bitcoin upgrade leaves the least BTC at risk?</h1>
+ <aside class="s-notice" aria-labelledby="s-notice-h">
+  <h2 id="s-notice-h">Update · 30 December 2026</h2>
+  <p>Waystone has been revised to permit standalone secp256k1 (bare k1), substantially narrowing its differences with Hashstone.</p>
+  <p>This simulator compares the earlier proposals. References to Waystone below mean the 17 December proposal, which excluded bare k1 from the new address type.</p>
+  <p><a id="s-current" href="../">Explore the current migration simulator</a></p>
+  <p><a href="https://delvingbitcoin.org/t/waystone-updates/4108" target="_blank" rel="noopener noreferrer">Read the Waystone announcement <span aria-hidden="true">↗</span><span class="s-sr"> (opens in a new tab)</span></a></p>
+ </aside>
  <p class="s-lead"><b>Bare k1</b> (standalone k1) means you can spend with k1 signatures alone. <b>Waystone</b> excludes it from new addresses, which may slow migration. <b>Hashstone</b> allows it, which may leave more BTC exposed. Strict wallet defaults could help. <b>DoubleStone</b> models two address types, as proposed in Stonecover. One allows bare k1 and the other excludes it. A consensus-enforced <b>address flag</b> could do the same.</p>
  <p class="s-defs">We assume only k1 (secp256k1) fails. P-521 and SHRINCS remain secure.</p>
 </header>
@@ -3349,7 +3366,11 @@ function postText(s, link) {
 }
 // Only the configured public website can receive a full link. Unconfigured copies
 // expose only the settings code, never the current host or local path.
-const shareBase = () => publicURL();
+// A preview or local copy gets a link to the page being viewed, to try out. It is never offered to X, and a
+// reviewer is never sent to an address on the live website that may not be published yet.
+function preview() { return !!publicURL() && /\.(replit\.dev|repl\.co)$|^localhost$|^127\./.test(location.hostname); }
+const shareBase = () => preview() ? location.origin + location.pathname : publicURL();
+if (location.protocol === 'file:') $('x-current').href = $('s-current').href = '../index.html';     // the companion file
 // The one place a shared link is built
 const shareURL = () => shareBase() + '#' + SIMUI.share();
 const OFFLINE_HELP = 'Share this code with someone who has their own copy of the simulator. They can add it to the end of their simulator’s address and press Enter.';
@@ -3361,7 +3382,7 @@ function buildLink() {
   SIMUI.flush();
   const s = SIMUI.settings(), lost = unusable(s);
   if (lost.length) return { lost };
-  const code = SIMUI.share(), pub = publicURL();
+  const code = SIMUI.share(), pub = preview() ? '' : publicURL();
   return { code, pub, url: shareURL() };
 }
 const lostText = lost => `These settings can’t be saved in a link: ${lost.join(', ')} is outside what this version can read.`;
@@ -3378,8 +3399,10 @@ function refreshShare() {
   $('x-private').textContent = codeOnly ? OFFLINE_HELP : HOSTED_HELP;
   $('x-url').value = url; $('x-copyurl').disabled = !url;
   if (l.lost) $('x-shared').textContent = lostText(l.lost);
+  if (preview()) $('x-private').textContent = 'Preview link: it works only in this preview.';
   $('x-private').hidden = !!l.pub;
   $('x-post').disabled = !(l.pub && url); $('x-nolink').hidden = !$('x-post').disabled;
+  if (preview()) $('x-nolink').textContent = 'Share on X is available on the published website.';
 }
 async function copyURL() {
   const l = buildLink(); refreshShare();
